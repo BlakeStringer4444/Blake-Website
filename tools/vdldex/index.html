@@ -130,6 +130,7 @@
     .res.Silver { color: var(--silver); }
     .res.Nominee { color: var(--dim); font-weight: 400; }
     .who { font-weight: 500; }
+    .by { color: var(--text); }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .card { background: var(--bg2); border: 1px solid var(--border); padding: 16px; }
     .card ol { list-style: none; margin: 0; padding: 0; }
@@ -480,7 +481,7 @@
     const all = ents.flatMap(e => e.awards);
     const writer = ents.map(e => e.playwright).find(Boolean);
     view.innerHTML = crumb('<a href="#plays">Plays</a>', `<em>${esc(p.name)}</em>`) + `<h2>${esc(p.name)}</h2>
-    <p class="lede">${writer ? 'By ' + esc(writer) + ' · ' : ''}Staged ${ents.length === 1 ? 'once' : ents.length + ' times'} at the VDL</p>
+    <p class="lede">${writer ? 'By ' + L.people(writer) + ' · ' : ''}Staged ${ents.length === 1 ? 'once' : ents.length + ' times'} at the VDL</p>
     <div class="tally"><div class="g"><b>${golds(all)}</b><span>Gold</span></div><div class="s"><b>${count(all, 'Silver')}</b><span>Silver</span></div><div><b>${all.length}</b><span>Nominations</span></div><div><b>${ents.length}</b><span>Productions</span></div></div>
     <div class="stack">${ents.map(e => `<div class="card"><h3>${e.year} · ${L.company(e.company)}</h3><p class="lede" style="margin-bottom:8px">${e.director ? 'Directed by ' + L.people(e.director) : esc(e.genre)}</p>${e.awards.length ? `<div class="list">${[...e.awards].sort((a, b) => RANK[a.result] - RANK[b.result]).map(a => awardRow(a, 'person', { hideShow: true })).join('')}</div>` : '<p class="meta" style="margin:0">No nominations</p>'}</div>`).join('')}</div>`;
   }
@@ -505,6 +506,7 @@
   ];
   const ps = { area: 'all', sort: 'wins', decade: 'all', gender: 'all' };   // People list settings
   const cs = { sort: 'az' };                                                 // Companies list settings
+  const pls = { view: 'plays', genre: 'all', decade: 'all', sort: 'az' };   // Plays list settings
   const dirTerm = {};                                                         // search text kept per list
   function directory(kind) {
     const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
@@ -515,6 +517,42 @@
       plays: { title: 'Plays', map: plays, link: 'play', score: x => x.entries.length * 100 + gPlay(x), sub: x => `${plural(x.entries.length, 'production')} · ${gPlay(x)} Gold · ${sPlay(x)} Silver` },
     }[kind];
     let all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
+    if (kind === 'plays') {
+      /* Two views: plays, or their playwrights. Genre and decade narrow the
+         productions counted; A–Z by default, the other sorts rank. */
+      const dec = DECADES.find(d => d.key === pls.decade) || DECADES[0];
+      const keep = e => (pls.genre === 'all' || e.genre === pls.genre) && (dec.key === 'all' || (e.year >= dec.from && e.year <= dec.from + 9));
+      const tallies = r => `${plural(r.en.length, 'production')} · ${golds(r.aw)} Gold · ${count(r.aw, 'Silver')} Silver · ${plural(r.aw.length, 'nomination')}`;
+      let rows;
+      if (pls.view === 'plays') {
+        rows = [...plays.values()].map(x => {
+          const en = x.entries.filter(keep), writer = (x.entries.find(e => e.playwright) || {}).playwright || '';
+          return { x, en, aw: en.flatMap(e => e.awards), find: slug(x.name + ' ' + writer),
+            sub: (writer ? `<span class="by">by ${L.people(writer)}</span> · ` : '') + tallies({ en, aw: en.flatMap(e => e.awards) }) };
+        });
+      } else {
+        rows = [...people.values()].filter(x => x.wrote.length).map(x => {
+          const en = x.wrote.filter(keep), titles = new Set(en.map(e => slug(e.prod))).size;
+          return { x, en, aw: en.flatMap(e => e.awards), find: x.slug, href: `#person-${x.slug}`, plain: true,
+            sub: `${plural(titles, 'play')} · ` + tallies({ en, aw: en.flatMap(e => e.awards) }) };
+        });
+      }
+      const cmp = {
+        az: () => 0,
+        prods: (a, b) => b.en.length - a.en.length || wins(b.aw) - wins(a.aw),
+        wins: (a, b) => wins(b.aw) - wins(a.aw) || golds(b.aw) - golds(a.aw) || b.aw.length - a.aw.length,
+        noms: (a, b) => b.aw.length - a.aw.length || wins(b.aw) - wins(a.aw) || golds(b.aw) - golds(a.aw),
+      }[pls.sort];
+      const key = {
+        az: () => '',
+        prods: r => [r.en.length, wins(r.aw)].join('|'),
+        wins: r => wins(r.aw) ? [wins(r.aw), golds(r.aw), r.aw.length].join('|') : '',
+        noms: r => r.aw.length ? [r.aw.length, wins(r.aw), golds(r.aw)].join('|') : '',
+      }[pls.sort];
+      all = rows.filter(r => r.en.length).sort((a, b) => cmp(a, b) || a.x.name.localeCompare(b.x.name))
+        .map(r => Object.assign(Object.create(r.x), { rankKey: key(r), areaSub: r.sub, find: r.find, href: r.href, plain: r.plain }));
+      conf.sub = x => x.areaSub;
+    }
     if (kind === 'companies') {
       /* A–Z by default; the other sorts rank, with ties broken as on People. */
       const cmp = {
@@ -569,7 +607,7 @@
     };
     const SORT_HINT = { wins: 'Gold and Silver combined. Ties go to whoever has more Golds.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
     const peopleChanged = ps.area !== 'all' || ps.decade !== 'all' || ps.sort !== 'wins' || ps.gender !== 'all';
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997.'}</p>
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997, and the playwrights behind them.'}</p>
     <div class="panel">
       ${kind === 'people' ? `
       ${group('Show', seg('area', AREAS.map(a => [a.key, a.key === 'all' ? 'Everything' : a.label]), ps.area), ps.area === 'acting' ? 'Lead, supporting and minor roles together.' : '')}
@@ -577,7 +615,12 @@
       ${group('Decade', seg('decade', DECADES.map(d => [d.key, d.key === 'all' ? 'All years' : d.label]), ps.decade))}
       ${group('Sort by', seg('sort', [['wins', 'Wins'], ['noms', 'Nominations'], ['az', 'A–Z']], ps.sort), SORT_HINT[ps.sort])}` : ''}
       ${kind === 'companies' ? group('Sort by', seg('csort', [['az', 'A–Z'], ['entries', 'Entries'], ['wins', 'Wins'], ['noms', 'Nominations']], cs.sort), { az: 'Alphabetical.', entries: 'Most productions entered since 1997.', wins: SORT_HINT.wins, noms: SORT_HINT.noms }[cs.sort]) : ''}
-      ${group('Search', `<input class="filter" id="df" type="search" placeholder="Type a ${kind === 'people' ? 'name' : kind === 'companies' ? 'company' : 'play title'}" autocomplete="off" value="${esc(dirTerm[kind] || '')}">`, '', 'df')}
+      ${kind === 'plays' ? `
+      ${group('Show', seg('pview', [['plays', 'Plays'], ['writers', 'Playwrights']], pls.view), pls.view === 'writers' ? 'Every playwright whose work has been entered, with how their plays have done.' : '')}
+      ${group('Genre', seg('pgenre', [['all', 'All'], ['Comedy', 'Comedy'], ['Drama', 'Drama']], pls.genre))}
+      ${group('Decade', seg('pdecade', DECADES.map(d => [d.key, d.key === 'all' ? 'All years' : d.label]), pls.decade))}
+      ${group('Sort by', seg('psort', [['az', 'A–Z'], ['prods', 'Productions'], ['wins', 'Wins'], ['noms', 'Nominations']], pls.sort), { az: 'Alphabetical.', prods: 'Most productions at the VDL.', wins: SORT_HINT.wins, noms: SORT_HINT.noms }[pls.sort])}` : ''}
+      ${group('Search', `<input class="filter" id="df" type="search" placeholder="Type a ${kind === 'people' ? 'name' : kind === 'companies' ? 'company' : pls.view === 'writers' ? 'playwright' : 'play title or playwright'}" autocomplete="off" value="${esc(dirTerm[kind] || '')}">`, '', 'df')}
       ${footer(`<span id="dcount"></span>`, false)}
     </div>
     <div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
@@ -586,21 +629,22 @@
       wireSegs(set);
     }
     if (kind === 'companies') wireSegs((k, v) => { cs.sort = v; directory('companies'); });
-    $('#reset').onclick = () => { if (kind === 'people') Object.assign(ps, { area: 'all', sort: 'wins', decade: 'all', gender: 'all' }); if (kind === 'companies') cs.sort = 'az'; dirTerm[kind] = ''; directory(kind); };
+    if (kind === 'plays') wireSegs((k, v) => { pls[{ pview: 'view', pgenre: 'genre', pdecade: 'decade', psort: 'sort' }[k]] = v; directory('plays'); });
+    $('#reset').onclick = () => { if (kind === 'people') Object.assign(ps, { area: 'all', sort: 'wins', decade: 'all', gender: 'all' }); if (kind === 'companies') cs.sort = 'az'; if (kind === 'plays') Object.assign(pls, { view: 'plays', genre: 'all', decade: 'all', sort: 'az' }); dirTerm[kind] = ''; directory(kind); };
     /* Ranks are worked out on the full list (ties share a number), so a name
        keeps its rank while the list is filtered. Nothing ranked = no number. */
     const rankOf = new Map();
-    const keyOf = x => kind === 'plays' ? String(conf.score(x) || '') : x.rankKey;
+    const keyOf = x => x.rankKey;
     let prev = null, rank = 0;
     all.forEach((x, i) => { const k = keyOf(x); if (!k) return; if (k !== prev) rank = i + 1; prev = k; rankOf.set(x, rank); });
     let limit = 100, term = dirTerm[kind] || '';
     const draw = () => {
-      const f = all.filter(x => !term || x.slug.includes(slug(term)));
-      $('#reset').hidden = !(term || (kind === 'people' && peopleChanged) || (kind === 'companies' && cs.sort !== 'az'));
+      const f = all.filter(x => !term || (x.find || x.slug).includes(slug(term)));
+      $('#reset').hidden = !(term || (kind === 'people' && peopleChanged) || (kind === 'companies' && cs.sort !== 'az') || (kind === 'plays' && (pls.view !== 'plays' || pls.genre !== 'all' || pls.decade !== 'all' || pls.sort !== 'az')));
       $('#dcount').textContent = kind === 'people'
         ? (term ? `${f.length.toLocaleString()} of ` : '') + peopleLede()
-        : `${term ? f.length.toLocaleString() + ' of ' : ''}${all.length.toLocaleString()} ${kind}`;
-      $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
+        : `${term ? f.length.toLocaleString() + ' of ' : ''}${all.length.toLocaleString()} ${kind === 'plays' ? (pls.view === 'writers' ? 'playwrights' : 'plays') + (pls.genre === 'all' ? '' : ' · ' + pls.genre) + (pls.decade === 'all' ? '' : ' · ' + pls.decade) : kind}`;
+      $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="${x.href || '#' + conf.link + '-' + x.slug}">${kind === 'plays' && !x.plain ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
       const m = $('#dm');
       m.hidden = f.length > 0 && f.length <= limit;
       m.innerHTML = !f.length ? 'No matches.' : `Showing ${Math.min(limit, f.length).toLocaleString()} of ${f.length.toLocaleString()} <button class="chip" id="dmore" style="margin-left:10px">Show ${Math.min(100, f.length - limit)} more</button>`;
