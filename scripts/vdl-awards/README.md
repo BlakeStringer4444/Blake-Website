@@ -56,6 +56,7 @@ Agents, donors, trophy names, presenters and adjudicator awards are not captured
 |---|---|---|
 | `COMPANY_ALIASES` | VDL company names that can't be matched automatically | "Werribee Theatre Co." → Wyndham |
 | `TITLE_ALIASES` | Stylised titles | *W;t* = *Wit* |
-| `NAME_FIXES` | Confirmed corrections to people's names | 2006's Geraldine Clayton-Teychenné. Also the place to settle a spelling from `typos.md` once you've decided it. |
+| `NAME_FIXES` | Confirmed corrections to people's names, applied in every year | Colin Mortley → Colin Morley |
+| `ROLE_FIXES` | Confirmed corrections to a role, keyed by year, person and role | 2005 Joan Crosland: Rebecca Nurse → The Receptionist |
 
 `typos.md` records every spelling decision made so far.
