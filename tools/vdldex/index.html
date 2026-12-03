@@ -131,6 +131,8 @@
     .res.Nominee { color: var(--dim); font-weight: 400; }
     .who { font-weight: 500; }
     .by { color: var(--text); }
+    h4.sub { font: 500 14px/1.3 'DM Mono', monospace; margin: 18px 0 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    h4.sub .meta { font-weight: 400; }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .card { background: var(--bg2); border: 1px solid var(--border); padding: 16px; }
     .card ol { list-style: none; margin: 0; padding: 0; }
@@ -450,15 +452,22 @@
   }
 
   /* ── Profiles ── */
+  /* A person's awards, split into sections; a section with nothing in it is left out. */
+  const AWARD_SECTIONS = [
+    ['Directing', c => c === 'Director'],
+    ['Acting', c => /^(Lead|Supporting|Minor Role) /.test(c)],
+    ['Design', c => ['Set', 'Lighting', 'Sound', 'Costume', 'Props'].includes(c)],
+    ['Production', c => c === 'Production'],
+  ];
   function personPage(s) {
     const p = people.get(s);
     if (!p) return notFound();
     const aw = [...p.awards].sort(byYearDesc);
     const years = [...aw.map(a => a.year), ...p.directed.map(e => e.year)];
     view.innerHTML = crumb('<a href="#people">People</a>', esc(p.name)) + `<h2>${esc(p.name)}</h2>
-    <p class="lede">${years.length ? `At the VDL ${Math.min(...years)}–${Math.max(...years)}` : 'Playwright'}</p>
+    <p class="lede">${years.length ? (Math.min(...years) === Math.max(...years) ? `In ${years[0]}` : `Between ${Math.min(...years)} and ${Math.max(...years)}`) : 'Playwright'}</p>
     <div class="tally">${aw.length ? `<div class="g"><b>${golds(aw)}</b><span>Gold</span></div><div class="s"><b>${count(aw, 'Silver')}</b><span>Silver</span></div><div><b>${aw.length}</b><span>Nominations</span></div>` : ''}${p.directed.length ? `<div><b>${p.directed.length}</b><span>Directed</span></div>` : ''}${p.wrote.length ? `<div><b>${p.wrote.length}</b><span>Plays entered</span></div>` : ''}</div>
-    ${aw.length ? `<h3>Awards</h3>${paged(aw.map(a => awardRow(a, 'play')))}` : ''}
+    ${aw.length ? `<h3>Awards</h3>${AWARD_SECTIONS.map(([title, test]) => { const r = aw.filter(a => test(a.cat)); return r.length ? `<h4 class="sub">${title} <span class="meta">${golds(r)} Gold · ${count(r, 'Silver')} Silver · ${plural(r.length, 'nomination')}</span></h4>${paged(r.map(a => awardRow(a, 'play')))}` : ''; }).join('')}` : ''}
     ${p.directed.length ? `<div class="section"><h3>Directed</h3>${paged([...p.directed].sort((a, b) => b.year - a.year).map(e => entryRow(e)))}</div>` : ''}
     ${p.wrote.length ? `<div class="section"><h3>Their plays at the VDL</h3>${paged([...p.wrote].sort((a, b) => b.year - a.year).map(e => entryRow(e)))}</div>` : ''}`;
   }
