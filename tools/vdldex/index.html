@@ -143,6 +143,21 @@
     .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; padding: 5px 0; }
     .bar .track { grid-column: 1 / -1; height: 6px; background: var(--border); }
     .bar .track i { display: block; height: 100%; background: var(--purple); }
+    /* Filter panel: every control has a visible label; short choices are buttons */
+    .panel { background: var(--bg2); border: 1px solid var(--border); padding: 14px 16px; margin: 14px 0 18px; display: grid; gap: 14px; }
+    .fg { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 6px 14px; align-items: start; }
+    .fl { font-size: 13px; color: var(--dim); padding-top: 9px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg button { border: 1px solid var(--border); background: var(--bg); padding: 7px 13px; min-height: 38px; border-radius: 2px; cursor: pointer; font-size: 13px; }
+    .seg button:hover { border-color: var(--purple); }
+    .seg button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: var(--lime); }
+    .seg button:focus-visible, .panel select:focus-visible, .panel input:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+    .hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
+    .panel select, .panel .filter { width: 100%; max-width: 380px; }
+    .pfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; font-size: 13px; color: var(--dim); }
+    .reset { background: none; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 13px; padding: 6px 12px; min-height: 36px; border-radius: 2px; }
+    .reset:hover { border-color: var(--purple); }
+    @media (max-width: 600px) { .fg { grid-template-columns: minmax(0, 1fr); gap: 6px; } .fl { padding-top: 0; } }
     .quiz { max-width: 640px; }
     .q { font-size: 18px; line-height: 1.45; margin: 8px 0 16px; }
     .opts { display: grid; gap: 10px; }
@@ -372,6 +387,13 @@
     if (p.shown >= p.rows.length) m.remove(); else m.innerHTML = pageMsg(id);
   });
 
+  /* ── Filter panel pieces ── */
+  const seg = (name, opts, cur) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" data-seg="${name}" data-v="${esc(v)}" aria-pressed="${v === cur}">${t}</button>`).join('')}</div>`;
+  const group = (label, control, hint, forId) => `<div class="fg">${forId ? `<label class="fl" for="${forId}">${label}</label>` : `<span class="fl">${label}</span>`}<div>${control}${hint ? `<div class="hint">${hint}</div>` : ''}</div></div>`;
+  const selectBox = (id, opts, cur) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const footer = (summary, showReset) => `<div class="pfoot"><span>${summary}</span><button type="button" class="reset" id="reset" ${showReset ? '' : 'hidden'}>Reset filters</button></div>`;
+  const wireSegs = set => view.querySelectorAll('[data-seg]').forEach(b => { b.onclick = () => set(b.dataset.seg, b.dataset.v); });
+
   /* ── Entries ── */
   const entryState = { year: 'all', company: 'all', genre: 'all' };
   function entries() {
@@ -382,17 +404,20 @@
     const list = E.filter(e => (s.year === 'all' || e.year === +s.year) && (s.company === 'all' || slug(e.company) === s.company)
       && (s.genre === 'all' || e.genre === s.genre))
       .sort((a, b) => b.year - a.year || a.prod.localeCompare(b.prod));
-    view.innerHTML = crumb('Entries') + `<h2>Entries</h2><p class="lede">${plural(list.length, 'production')} · tap a play, company or person to open them</p>
-    <div class="row">
-      <select id="ey" aria-label="Year"><option value="all">All years</option>${years.map(y => `<option ${String(y) === String(s.year) ? 'selected' : ''}>${y}</option>`).join('')}</select>
-      <select id="ec" aria-label="Company"><option value="all">All companies</option>${cos.map(c => `<option value="${c.slug}" ${c.slug === s.company ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
-      <select id="eg" aria-label="Genre"><option value="all">All genres</option>${genres.map(g => `<option ${g === s.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+    const changed = s.year !== 'all' || s.company !== 'all' || s.genre !== 'all';
+    view.innerHTML = crumb('Entries') + `<h2>Entries</h2><p class="lede">Every production entered since 1997. Tap a play, company or person to open them.</p>
+    <div class="panel">
+      ${group('Year', selectBox('ey', [['all', 'All years'], ...years.map(y => [y, y])], s.year), '', 'ey')}
+      ${group('Company', selectBox('ec', [['all', 'All companies'], ...cos.map(c => [c.slug, c.name])], s.company), '', 'ec')}
+      ${group('Genre', seg('genre', [['all', 'All'], ...genres.map(g => [g, g])], s.genre))}
+      ${footer(plural(list.length, 'production'), changed)}
     </div>
     ${paged(list.map(e => entryRow(e)), '<p class="msg">Nothing matches those filters.</p>')}`;
     const redo = (k, v) => { s[k] = v; entries(); };
     $('#ey').onchange = e => redo('year', e.target.value);
     $('#ec').onchange = e => redo('company', e.target.value);
-    $('#eg').onchange = e => redo('genre', e.target.value);
+    wireSegs(redo);
+    $('#reset').onclick = () => { Object.assign(s, { year: 'all', company: 'all', genre: 'all' }); entries(); };
   }
 
   /* ── Awards ── */
@@ -406,8 +431,10 @@
       if (r.length) groups.push({ c, g, r });
     }
     view.innerHTML = crumb(`<a href="#awards-${years[0]}">Awards</a>`, year) + `<h2>${year} Awards</h2>
-    <div class="row"><select id="ay" aria-label="Year">${years.map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select>
-    <select id="ac" aria-label="Follow one award over time"><option value="">…or follow one award over time</option>${CATS.map(c => `<option value="${slug(c)}">${CATLABEL[c]}</option>`).join('')}</select></div>
+    <div class="panel">
+      ${group('Year', selectBox('ay', years.map(y => [y, y]), year), 'See every result from one festival', 'ay')}
+      ${group('One award', selectBox('ac', [['', 'Choose an award…'], ...CATS.map(c => [slug(c), CATLABEL[c]])], ''), 'Or see every Gold winner of one award since 1997', 'ac')}
+    </div>
     <div class="cards">${groups.map(({ c, g, r }) => `<div class="card"><h3>${label(c, g)}</h3><ol>${r.map(a => `<li class="${a.result === 'Nominee' ? 'nom' : ''}"><span class="res ${a.result}">${a.result === 'Nominee' ? 'Nom.' : a.result}</span><span><span class="who">${a.name ? L.people(a.name) : L.play(a.prod)}</span>${a.role ? ` <span class="meta">as ${esc(a.role)}</span>` : ''}<br><span class="meta">${a.name ? L.play(a.prod) + ' — ' : ''}${L.company(a.company)}</span></span></li>`).join('')}</ol></div>`).join('')}</div>`;
     $('#ay').onchange = e => { location.hash = 'awards-' + e.target.value; };
     $('#ac').onchange = e => { if (e.target.value) location.hash = 'award-' + e.target.value; };
@@ -477,6 +504,7 @@
     { key: '1990s', label: '1990s', from: 1990 },
   ];
   const ps = { area: 'all', sort: 'wins', decade: 'all', gender: 'all' };   // People list settings
+  const dirTerm = {};                                                         // search text kept per list
   function directory(kind) {
     const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
     const sPlay = x => x.entries.reduce((n, e) => n + count(e.awards, 'Silver'), 0);
@@ -522,31 +550,37 @@
         : (w => `with ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} nomination`)((ps.area === 'acting' && ps.gender !== 'all' ? ps.gender + ' ' : '') + AREAS.find(x => x.key === ps.area).label.toLowerCase());
       return `${all.length.toLocaleString()} ${what}${ps.decade === 'all' ? '' : ' in the ' + ps.decade}`;
     };
-    const sel = (id, label, opts, cur) => `<select id="${id}" aria-label="${label}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? peopleLede() : all.length.toLocaleString() + ' in the archive'}</p>
-    ${kind === 'people' ? `<div class="row">
-      ${sel('da', 'Show results for', AREAS.map(a => [a.key, a.key === 'all' ? 'All results' : a.label]), ps.area)}
-      ${ps.area === 'acting' ? sel('dg', 'Gender', [['all', 'Female and male'], ['female', 'Female'], ['male', 'Male']], ps.gender) : ''}
-      ${sel('dd', 'Decade', DECADES.map(d => [d.key, d.label]), ps.decade)}
-      ${sel('ds', 'Sort by', [['wins', 'Sort: Wins'], ['noms', 'Sort: Nominations'], ['az', 'Sort: A–Z']], ps.sort)}
-    </div>` : ''}
-    <div class="row"><input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
+    const SORT_HINT = { wins: 'Gold and Silver combined. Ties go to whoever has more Golds.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
+    const peopleChanged = ps.area !== 'all' || ps.decade !== 'all' || ps.sort !== 'wins' || ps.gender !== 'all';
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997.'}</p>
+    <div class="panel">
+      ${kind === 'people' ? `
+      ${group('Show', seg('area', AREAS.map(a => [a.key, a.key === 'all' ? 'Everything' : a.label]), ps.area), ps.area === 'acting' ? 'Lead, supporting and minor roles together.' : '')}
+      ${ps.area === 'acting' ? group('Gender', seg('gender', [['all', 'All'], ['female', 'Female'], ['male', 'Male']], ps.gender), 'Based on the award category: Actress or Actor.') : ''}
+      ${group('Decade', seg('decade', DECADES.map(d => [d.key, d.key === 'all' ? 'All years' : d.label]), ps.decade))}
+      ${group('Sort by', seg('sort', [['wins', 'Wins'], ['noms', 'Nominations'], ['az', 'A–Z']], ps.sort), SORT_HINT[ps.sort])}` : ''}
+      ${group('Search', `<input class="filter" id="df" type="search" placeholder="Type a ${kind === 'people' ? 'name' : kind === 'companies' ? 'company' : 'play title'}" autocomplete="off" value="${esc(dirTerm[kind] || '')}">`, '', 'df')}
+      ${footer(`<span id="dcount"></span>`, false)}
+    </div>
+    <div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
     if (kind === 'people') {
       const set = (k, v) => { ps[k] = v; if (k === 'area' && v !== 'acting') ps.gender = 'all'; directory('people'); };
-      $('#da').onchange = e => set('area', e.target.value);
-      $('#dd').onchange = e => set('decade', e.target.value);
-      $('#ds').onchange = e => set('sort', e.target.value);
-      if ($('#dg')) $('#dg').onchange = e => set('gender', e.target.value);
+      wireSegs(set);
     }
+    $('#reset').onclick = () => { if (kind === 'people') Object.assign(ps, { area: 'all', sort: 'wins', decade: 'all', gender: 'all' }); dirTerm[kind] = ''; directory(kind); };
     /* Ranks are worked out on the full list (ties share a number), so a name
        keeps its rank while the list is filtered. Nothing ranked = no number. */
     const rankOf = new Map();
     const keyOf = x => kind === 'people' ? x.rankKey : String(conf.score(x) || '');
     let prev = null, rank = 0;
     all.forEach((x, i) => { const k = keyOf(x); if (!k) return; if (k !== prev) rank = i + 1; prev = k; rankOf.set(x, rank); });
-    let limit = 100, term = '';
+    let limit = 100, term = dirTerm[kind] || '';
     const draw = () => {
       const f = all.filter(x => !term || x.slug.includes(slug(term)));
+      $('#reset').hidden = !(term || (kind === 'people' && peopleChanged));
+      $('#dcount').textContent = kind === 'people'
+        ? (term ? `${f.length.toLocaleString()} of ` : '') + peopleLede()
+        : `${term ? f.length.toLocaleString() + ' of ' : ''}${all.length.toLocaleString()} ${kind}`;
       $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
       const m = $('#dm');
       m.hidden = f.length > 0 && f.length <= limit;
@@ -554,7 +588,7 @@
       if ($('#dmore')) $('#dmore').onclick = () => { limit += 100; draw(); };
     };
     draw();
-    $('#df').oninput = e => { term = e.target.value; limit = 100; draw(); };
+    $('#df').oninput = e => { term = dirTerm[kind] = e.target.value; limit = 100; draw(); };
   }
 
   /* ── Stats ── */
