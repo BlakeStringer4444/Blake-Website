@@ -1272,7 +1272,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2012	Lead Male	Drama	Nominee	Kieran Tracey	Morris Townsend	The Heiress	Mordialloc	BEST ACTOR in a DRAMA
 2012	Lead Male	Drama	Nominee	Ian Tweeddale	Howie	Rabbit Hole	Sherbrooke	BEST ACTOR in a DRAMA
 2012	Lead Male	Drama	Nominee	Che Timmins	John Proctor	The Crucible	Gemco	BEST ACTOR in a DRAMA
-2012	Lead Male	Drama	Nominee	Ben Rose	Brett Ricko' Ricketson	Blackrock	Purely Pensive	BEST ACTOR in a DRAMA
+2012	Lead Male	Drama	Nominee	Ben Rose	Brett 'Ricko' Ricketson	Blackrock	Purely Pensive	BEST ACTOR in a DRAMA
 2012	Lead Male	Drama	Nominee	Julian Campobasso	John Bender	The Breakfast Club	ARC	BEST ACTOR in a DRAMA
 2012	Director	Comedy	Gold	Laura Bradley		Daisy Pulls It Off	Hartwell	BEST DIRECTOR of a COMEDY Production
 2012	Director	Comedy	Nominee	Peter Newling		Sylvia	Encore	BEST DIRECTOR of a COMEDY Production
@@ -1687,3 +1687,80 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2008	Production	Drama	Nominee			Dancing at Lughnasa	Williamstown	BEST DRAMA PRODUCTION
 2008	Production	Drama	Nominee			Blue Remembered Hills	FAMDA	BEST DRAMA PRODUCTION
 2008	Production	Drama	Nominee			Remembrance	Mount Players	BEST DRAMA PRODUCTION
+2007	Set		Gold	David Dare		The Grapes of Wrath	Heidelberg	BEST SET DESIGN in a COMEDY or a DRAMA
+2007	Set		Silver	John Shelbourn		Shadowlands	Encore	BEST SET DESIGN in a COMEDY or a DRAMA
+2007	Set		Nominee	Graham McGuffie		Educating Rita	Lilydale	BEST SET DESIGN in a COMEDY or a DRAMA
+2007	Set		Nominee	David Dare		Gross Indecency	Williamstown	BEST SET DESIGN in a COMEDY or a DRAMA
+2007	Lighting		Gold	Jason Bovaird		The Grapes of Wrath	Heidelberg	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2007	Lighting		Silver	Deryk Hartwick		Master Class	Peridot	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2007	Lighting		Nominee	Colin Mortley, Michael Gerrish		Educating Rita	Lilydale	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2007	Lighting		Nominee	Stelios Karagiannis		Gross Indecency	Williamstown	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2007	Lighting		Nominee	Dietmar Brisker		Tejas Verdes	Swamp Fox	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2007	Sound		Gold	Sebastian Bertolli		The Grapes of Wrath	Heidelberg	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2007	Sound		Silver	Mike Grant		Death and the Maiden	Brighton	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2007	Sound		Nominee	Tim Long, Ross Mack		Boy Gets Girl	Mordialloc	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2007	Sound		Nominee	Frank McCarty		Master Class	Peridot	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2007	Sound		Nominee	Paul Heywood		Wait Until Dark	Mount Players	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2007	Costume		Gold	Judy Barnard, Fiona Urbonas		The Importance Of Being Earnest	Geelong Repertory	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2007	Costume		Silver	Wendy Drowley, Lois Connor		The Grapes of Wrath	Heidelberg	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2007	Costume		Nominee	Marilyn Pearce		Stepping Out	Eltham	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2007	Costume		Nominee	Pat Day		Gross Indecency	Williamstown	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2007	Minor Role Female		Gold	Claire Benne	Poppy Norton Taylor	Noises Off	Dandenong	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Female		Nominee	Hannah Williams	Actor No. 2	The Laramie Project	STAG	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Female		Nominee	Kate Mulqueen	Actor No. 3	The Laramie Project	STAG	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Female		Nominee	Freda Mitris	Mimi La Bonq	Allo 'Allo	Essendon	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Male		Gold	Will Greenway	Actor No 5	The Laramie Project	STAG	BEST ACTOR in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Male		Nominee	Geoffrey May	the Registrar, Priest and Waiter	Shadowlands	Encore	BEST ACTOR in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Male		Nominee	Drew Mason	Actor No. 6	The Laramie Project	STAG	BEST ACTOR in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Male		Nominee	Brad Lowry	the Narrator, Alfred Wood and Moises Kaufman	Gross Indecency	Williamstown	BEST ACTOR in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Minor Role Male		Nominee	Colin Mortley	Tim Allgood	Noises Off	Dandenong	BEST ACTOR in a MINOR ROLE in a COMEDY or a DRAMA
+2007	Supporting Female	Comedy	Gold	Errin Hewlett	Carol	It's Not Your Day	Boroondara	BEST SUPPORTING ACTRESS in a COMEDY
+2007	Supporting Female	Comedy	Nominee	Alexandra Hooper	Susan Hollander	Don't Drink The Water	Malvern	BEST SUPPORTING ACTRESS in a COMEDY
+2007	Supporting Female	Comedy	Nominee	Deb Welch	Miss Prism	The Importance Of Being Earnest	Geelong Repertory	BEST SUPPORTING ACTRESS in a COMEDY
+2007	Supporting Female	Comedy	Nominee	Kym Davies	Belinda Blair	Noises Off	Dandenong	BEST SUPPORTING ACTRESS in a COMEDY
+2007	Supporting Female	Drama	Gold	Juliet Hayday	Ma Joad	The Grapes of Wrath	Heidelberg	BEST SUPPORTING ACTRESS in a DRAMA
+2007	Supporting Female	Drama	Nominee	Eleanor Wilson	Rose of Sharon	The Grapes of Wrath	Heidelberg	BEST SUPPORTING ACTRESS in a DRAMA
+2007	Supporting Female	Drama	Nominee	Carolyn Cusack	Actor No.3	The Laramie Project	STAG	BEST SUPPORTING ACTRESS in a DRAMA
+2007	Supporting Female	Drama	Nominee	Roberta Reed	The Grave Digger	Tejas Verdes	Swamp Fox	BEST SUPPORTING ACTRESS in a DRAMA
+2007	Supporting Male	Comedy	Gold	Joe Dias	Frederick Fellowes	Noises Off	Dandenong	BEST SUPPORTING ACTOR in a COMEDY
+2007	Supporting Male	Comedy	Nominee	Dean Mitchelmore	Quince	A Midsummer Night's Dream	Beaumaris	BEST SUPPORTING ACTOR in a COMEDY
+2007	Supporting Male	Comedy	Nominee	Dean Cartmel	Father Drobney	Don't Drink The Water	Malvern	BEST SUPPORTING ACTOR in a COMEDY
+2007	Supporting Male	Comedy	Nominee	Damon Hunter	Michael	It's Not Your Day	Boroondara	BEST SUPPORTING ACTOR in a COMEDY
+2007	Supporting Male	Drama	Gold	Barry Lockett	Jim Casy	The Grapes of Wrath	Heidelberg	BEST SUPPORTING ACTOR in a DRAMA
+2007	Supporting Male	Drama	Nominee	Gareth Wilding-Forbes	Major W.H. 'Warnie' Lewis	Shadowlands	Encore	BEST SUPPORTING ACTOR in a DRAMA
+2007	Supporting Male	Drama	Nominee	Eric Heyes	Les Kennkat	Boy Gets Girl	Mordialloc	BEST SUPPORTING ACTOR in a DRAMA
+2007	Supporting Male	Drama	Nominee	Graham Clarke	Manny	Master Class	Peridot	BEST SUPPORTING ACTOR in a DRAMA
+2007	Supporting Male	Drama	Nominee	Ellis Ebell	Sir Edward Clarke	Gross Indecency	Williamstown	BEST SUPPORTING ACTOR in a DRAMA
+2007	Lead Female	Comedy	Gold	Angela Glennie	Rita	Educating Rita	Lilydale	BEST ACTRESS in a COMEDY
+2007	Lead Female	Comedy	Nominee	Carol Shelbourn	Marion Hollander	Don't Drink The Water	Malvern	BEST ACTRESS in a COMEDY
+2007	Lead Female	Comedy	Nominee	Madelaine Field	Cecily Cardew	The Importance Of Being Earnest	Geelong Repertory	BEST ACTRESS in a COMEDY
+2007	Lead Female	Comedy	Nominee	Janine McKenzie	Lady Bracknell	The Importance Of Being Earnest	Geelong Repertory	BEST ACTRESS in a COMEDY
+2007	Lead Female	Drama	Gold	Phillippa Adgemis	Maria Callas	Master Class	Peridot	BEST ACTRESS in a DRAMA
+2007	Lead Female	Drama	Nominee	Donna Cohen	Paulina Salas	Death and the Maiden	Brighton	BEST ACTRESS in a DRAMA
+2007	Lead Female	Drama	Nominee	Vanessa Alpins	Joy Gresham	Shadowlands	Encore	BEST ACTRESS in a DRAMA
+2007	Lead Female	Drama	Nominee	Deborah McKelvey	Theresa Bedell	Boy Gets Girl	Mordialloc	BEST ACTRESS in a DRAMA
+2007	Lead Male	Comedy	Gold	David McLean	Frank	Educating Rita	Lilydale	BEST ACTOR in a COMEDY
+2007	Lead Male	Comedy	Nominee	Zoran Babic	Bottom	A Midsummer Night's Dream	Beaumaris	BEST ACTOR in a COMEDY
+2007	Lead Male	Comedy	Nominee	Ryan Parker	Algernon Moncrieff	The Importance Of Being Earnest	Geelong Repertory	BEST ACTOR in a COMEDY
+2007	Lead Male	Comedy	Nominee	Robert Urban	Rene Artois	Allo 'Allo	Essendon	BEST ACTOR in a COMEDY
+2007	Lead Male	Comedy	Nominee	Adam Ford	Damian	It's Not Your Day	Boroondara	BEST ACTOR in a COMEDY
+2007	Lead Male	Drama	Gold	David Small	C.S. Lewis	Shadowlands	Encore	BEST ACTOR in a DRAMA
+2007	Lead Male	Drama	Nominee	Nigel Leslie	Tom Joad	The Grapes of Wrath	Heidelberg	BEST ACTOR in a DRAMA
+2007	Lead Male	Drama	Nominee	Chris Baldock	Oscar Wilde	Gross Indecency	Williamstown	BEST ACTOR in a DRAMA
+2007	Lead Male	Drama	Nominee	Ian Tweeddale	Shylock	The Merchant of Venice	Hartwell	BEST ACTOR in a DRAMA
+2007	Director	Comedy	Gold	Alan Burrows		Educating Rita	Lilydale	BEST DIRECTOR of a COMEDY Production
+2007	Director	Comedy	Gold	Steven Georgiadis		The Importance Of Being Earnest	Geelong Repertory	BEST DIRECTOR of a COMEDY Production
+2007	Director	Comedy	Nominee	Fred Pezzimenti		A Midsummer Night's Dream	Beaumaris	BEST DIRECTOR of a COMEDY Production
+2007	Director	Comedy	Nominee	John Keogh		Don't Drink The Water	Malvern	BEST DIRECTOR of a COMEDY Production
+2007	Director	Drama	Gold	Chris Baldock		The Grapes of Wrath	Heidelberg	BEST DIRECTOR of a DRAMA Production
+2007	Director	Drama	Nominee	Mark Stratford		Shadowlands	Encore	BEST DIRECTOR of a DRAMA Production
+2007	Director	Drama	Nominee	Gaye Gay		Master Class	Peridot	BEST DIRECTOR of a DRAMA Production
+2007	Director	Drama	Nominee	Peter Newling		Gross Indecency	Williamstown	BEST DIRECTOR of a DRAMA Production
+2007	Production	Comedy	Gold			The Importance Of Being Earnest	Geelong Repertory	BEST COMEDY PRODUCTION
+2007	Production	Comedy	Nominee			Educating Rita	Lilydale	BEST COMEDY PRODUCTION
+2007	Production	Comedy	Nominee			A Midsummer Night's Dream	Beaumaris	BEST COMEDY PRODUCTION
+2007	Production	Comedy	Nominee			Don't Drink The Water	Malvern	BEST COMEDY PRODUCTION
+2007	Production	Drama	Gold			The Grapes of Wrath	Heidelberg	BEST DRAMA PRODUCTION
+2007	Production	Drama	Nominee			Shadowlands	Encore	BEST DRAMA PRODUCTION
+2007	Production	Drama	Nominee			Master Class	Peridot	BEST DRAMA PRODUCTION
+2007	Production	Drama	Nominee			Gross Indecency	Williamstown	BEST DRAMA PRODUCTION
