@@ -231,7 +231,8 @@
   const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-  const CATS = ['Production', 'Director', 'Lead Female', 'Lead Male', 'Supporting Female', 'Supporting Male', 'Minor Role Female', 'Minor Role Male', 'Set', 'Lighting', 'Sound', 'Costume', 'Props'];
+  /* Display order: actor before actress at each level; design awards alphabetical. */
+  const CATS = ['Production', 'Director', 'Lead Male', 'Lead Female', 'Supporting Male', 'Supporting Female', 'Minor Role Male', 'Minor Role Female', 'Costume', 'Lighting', 'Props', 'Set', 'Sound'];
   const CATLABEL = { 'Production': 'Best Production', 'Director': 'Best Director', 'Lead Female': 'Best Actress', 'Lead Male': 'Best Actor', 'Supporting Female': 'Supporting Actress', 'Supporting Male': 'Supporting Actor', 'Minor Role Female': 'Minor Role Actress', 'Minor Role Male': 'Minor Role Actor', 'Set': 'Set Design', 'Lighting': 'Lighting Design', 'Sound': 'Sound Design', 'Costume': 'Costume Design', 'Props': 'Properties' };
   const label = (c, g) => (CATLABEL[c] || c) + (g ? ' · ' + g : '');
   const RANK = { Gold: 0, Silver: 1, Nominee: 2 };
@@ -349,15 +350,37 @@
     if (matchMedia('(pointer: fine)').matches) q.focus();
   }
 
+  /* ── Long lists: 100 rows, then "Show 100 more" ── */
+  const PAGE = 100;
+  const pages = {}; let pageSeq = 0;
+  function paged(rows, empty) {
+    const id = 'pg' + (++pageSeq);
+    pages[id] = { rows, shown: Math.min(PAGE, rows.length) };
+    return `<div class="list" data-pg="${id}">${rows.slice(0, PAGE).join('') || empty || ''}</div>${rows.length > PAGE ? `<p class="msg" data-pgm="${id}">${pageMsg(id)}</p>` : ''}`;
+  }
+  function pageMsg(id) {
+    const p = pages[id], left = p.rows.length - p.shown;
+    return `Showing ${p.shown.toLocaleString()} of ${p.rows.length.toLocaleString()} <button class="chip" data-pgb="${id}" style="margin-left:10px">Show ${Math.min(PAGE, left)} more</button>`;
+  }
+  view.addEventListener('click', e => {
+    const b = e.target.closest('[data-pgb]');
+    if (!b) return;
+    const id = b.dataset.pgb, p = pages[id];
+    view.querySelector(`[data-pg="${id}"]`).insertAdjacentHTML('beforeend', p.rows.slice(p.shown, p.shown + PAGE).join(''));
+    p.shown = Math.min(p.rows.length, p.shown + PAGE);
+    const m = view.querySelector(`[data-pgm="${id}"]`);
+    if (p.shown >= p.rows.length) m.remove(); else m.innerHTML = pageMsg(id);
+  });
+
   /* ── Entries ── */
-  const entryState = { year: 'all', company: 'all', genre: 'all', only: 'all', limit: 60 };
+  const entryState = { year: 'all', company: 'all', genre: 'all' };
   function entries() {
     const years = [...new Set(E.map(e => e.year))].sort((a, b) => b - a);
     const cos = [...companies.values()].filter(c => c.entries.length).sort((a, b) => a.name.localeCompare(b.name));
     const genres = [...new Set(E.map(e => e.genre).filter(Boolean))].sort();
     const s = entryState;
     const list = E.filter(e => (s.year === 'all' || e.year === +s.year) && (s.company === 'all' || slug(e.company) === s.company)
-      && (s.genre === 'all' || e.genre === s.genre) && (s.only === 'all' || (s.only === 'gold' ? golds(e.awards) : e.awards.length)))
+      && (s.genre === 'all' || e.genre === s.genre))
       .sort((a, b) => b.year - a.year || a.prod.localeCompare(b.prod));
     view.innerHTML = crumb('Entries') + `<h2>Entries</h2><p class="lede">${plural(list.length, 'production')} · tap a play, company or person to open them</p>
     <div class="row">
@@ -365,15 +388,11 @@
       <select id="ec" aria-label="Company"><option value="all">All companies</option>${cos.map(c => `<option value="${c.slug}" ${c.slug === s.company ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
       <select id="eg" aria-label="Genre"><option value="all">All genres</option>${genres.map(g => `<option ${g === s.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
     </div>
-    <div class="row chips">${[['all', 'All'], ['awarded', 'Nominated'], ['gold', 'Won Gold']].map(([k, t]) => `<button class="chip ${s.only === k ? 'on' : ''}" data-only="${k}">${t}</button>`).join('')}</div>
-    <div class="list">${list.slice(0, s.limit).map(e => entryRow(e)).join('') || '<p class="msg">Nothing matches those filters.</p>'}</div>
-    ${list.length > s.limit ? `<button class="chip more" id="emore">Show ${Math.min(60, list.length - s.limit)} more</button>` : ''}`;
-    const redo = (k, v) => { s[k] = v; s.limit = 60; entries(); };
+    ${paged(list.map(e => entryRow(e)), '<p class="msg">Nothing matches those filters.</p>')}`;
+    const redo = (k, v) => { s[k] = v; entries(); };
     $('#ey').onchange = e => redo('year', e.target.value);
     $('#ec').onchange = e => redo('company', e.target.value);
     $('#eg').onchange = e => redo('genre', e.target.value);
-    view.querySelectorAll('[data-only]').forEach(b => { b.onclick = () => redo('only', b.dataset.only); });
-    if ($('#emore')) $('#emore').onclick = () => { s.limit += 60; entries(); };
   }
 
   /* ── Awards ── */
@@ -382,7 +401,7 @@
     if (!years.includes(year)) return notFound();
     const rows = A.filter(a => a.year === year);
     const groups = [];
-    for (const c of CATS) for (const g of ['', 'Comedy', 'Drama']) {
+    for (const c of CATS) for (const g of ['Drama', 'Comedy', '']) {     // Drama before Comedy
       const r = rows.filter(a => a.cat === c && a.genre === g).sort((a, b) => RANK[a.result] - RANK[b.result]);
       if (r.length) groups.push({ c, g, r });
     }
@@ -399,7 +418,7 @@
     if (!c) return notFound();
     const gold = A.filter(a => a.cat === c && a.result === 'Gold').sort(byYearDesc);
     view.innerHTML = crumb(`<a href="#awards-${latestAwardYear()}">Awards</a>`, CATLABEL[c]) + `<h2>${CATLABEL[c]}</h2><p class="lede">Every Gold since 1997 · ${plural(gold.length, 'winner')}</p>
-    <div class="list">${gold.map(a => awardRow(a, a.name ? 'person' : 'play', { genreOnly: true })).join('')}</div>`;
+    ${paged(gold.map(a => awardRow(a, a.name ? 'person' : 'play', { genreOnly: true })))}`;
   }
 
   /* ── Profiles ── */
@@ -411,9 +430,9 @@
     view.innerHTML = crumb('<a href="#people">People</a>', esc(p.name)) + `<h2>${esc(p.name)}</h2>
     <p class="lede">${years.length ? `At the VDL ${Math.min(...years)}–${Math.max(...years)}` : 'Playwright'}</p>
     <div class="tally">${aw.length ? `<div class="g"><b>${golds(aw)}</b><span>Gold</span></div><div class="s"><b>${count(aw, 'Silver')}</b><span>Silver</span></div><div><b>${aw.length}</b><span>Nominations</span></div>` : ''}${p.directed.length ? `<div><b>${p.directed.length}</b><span>Directed</span></div>` : ''}${p.wrote.length ? `<div><b>${p.wrote.length}</b><span>Plays entered</span></div>` : ''}</div>
-    ${aw.length ? `<h3>Awards</h3><div class="list">${aw.map(a => awardRow(a, 'play')).join('')}</div>` : ''}
-    ${p.directed.length ? `<div class="section"><h3>Directed</h3><div class="list">${[...p.directed].sort((a, b) => b.year - a.year).map(e => entryRow(e)).join('')}</div></div>` : ''}
-    ${p.wrote.length ? `<div class="section"><h3>Their plays at the VDL</h3><div class="list">${[...p.wrote].sort((a, b) => b.year - a.year).map(e => entryRow(e)).join('')}</div></div>` : ''}`;
+    ${aw.length ? `<h3>Awards</h3>${paged(aw.map(a => awardRow(a, 'play')))}` : ''}
+    ${p.directed.length ? `<div class="section"><h3>Directed</h3>${paged([...p.directed].sort((a, b) => b.year - a.year).map(e => entryRow(e)))}</div>` : ''}
+    ${p.wrote.length ? `<div class="section"><h3>Their plays at the VDL</h3>${paged([...p.wrote].sort((a, b) => b.year - a.year).map(e => entryRow(e)))}</div>` : ''}`;
   }
 
   function companyPage(s) {
@@ -424,7 +443,7 @@
     view.innerHTML = crumb('<a href="#companies">Companies</a>', esc(c.name)) + `<h2>${esc(c.name)}</h2>
     <p class="lede">${ents.length ? `Entered ${ents.length === 1 ? 'once' : ents.length + ' times'}, ${ents[ents.length - 1].year}–${ents[0].year}` : ''}${best ? ` · most awarded: ${L.play(best.prod)} (${best.year})` : ''}</p>
     <div class="tally"><div class="g"><b>${golds(c.awards)}</b><span>Gold</span></div><div class="s"><b>${count(c.awards, 'Silver')}</b><span>Silver</span></div><div><b>${c.awards.length}</b><span>Nominations</span></div><div><b>${ents.length}</b><span>Entries</span></div></div>
-    <h3>Entries</h3><div class="list">${ents.map(e => entryRow(e, { noCompany: true })).join('')}</div>`;
+    <h3>Entries</h3>${paged(ents.map(e => entryRow(e, { noCompany: true })))}`;
   }
 
   function playPage(s) {
