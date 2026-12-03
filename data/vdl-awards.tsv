@@ -2070,9 +2070,11 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2004	Production	Drama	Nominee			All My Sons	Mordialloc	BEST DRAMA PRODUCTION
 2003	Set		Gold	George Tranter		A Skull in Connemara	Mitcham	BEST SET DESIGN in a COMEDY or a DRAMA
 2003	Set		Silver	Marie Mackerell		The Imaginary Invalid	Heidelberg	BEST SET DESIGN in a COMEDY or a DRAMA
+2003	Set		Nominee	John Shelbourn		Someone Who'll Watch Over Me	Brighton	BEST SET DESIGN in a COMEDY or a DRAMA
 2003	Set		Nominee	George Tranter		Quartet	Encore	BEST SET DESIGN in a COMEDY or a DRAMA
 2003	Set		Nominee	Leo Vandervalk, Peter Anson		Lost In Yonkers	Mount Players	BEST SET DESIGN in a COMEDY or a DRAMA
 2003	Lighting		Gold	Deryk Hartwick		A Skull in Connemara	Mitcham	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2003	Lighting		Silver	John Cooper		Someone Who'll Watch Over Me	Brighton	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2003	Lighting		Nominee	Dietmar Brisker		Quartet	Encore	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2003	Lighting		Nominee	Chris Angwin		Dolly West's Kitchen	Frankston	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2003	Lighting		Nominee	Robin Le Blond		The Rise and Fall of Little Voice	Waverley	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
@@ -2111,6 +2113,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Supporting Female	Drama	Gold	Helen Ellis	Sadie	The Rise and Fall of Little Voice	Waverley	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Female	Drama	Nominee	Anna Murphy	Tiffany	Blackrock	Beaumaris	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Female	Drama	Nominee	Judy Johnson	Rima West	Dolly West's Kitchen	Frankston	BEST SUPPORTING ACTRESS in a DRAMA
+2003	Supporting Female	Drama	Nominee	Anne Simmons	Gran	Set The Traps	Sherbrooke	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Male	Comedy	Gold	Brett Hyland	George Pigden	Out of Order	1812 Theatre	BEST SUPPORTING ACTOR in a COMEDY
 2003	Supporting Male	Comedy	Gold	Barry James	Monsieur Bonnefoy	The Imaginary Invalid	Heidelberg	BEST SUPPORTING ACTOR in a COMEDY
 2003	Supporting Male	Comedy	Nominee	Norm Willoughby	Allyott	A Month of Sundays	FAMDA	BEST SUPPORTING ACTOR in a COMEDY
@@ -2137,6 +2140,8 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Lead Male	Comedy	Nominee	Noel Gordon	Richard Willie	Out of Order	1812 Theatre	BEST ACTOR in a COMEDY
 2003	Lead Male	Comedy	Nominee	Chris Mc Lean	Monsieur Argan	The Imaginary Invalid	Heidelberg	BEST ACTOR in a COMEDY
 2003	Lead Male	Comedy	Nominee	Rob McPherson	Dale Kerrigan	The Castle	Phoenix	BEST ACTOR in a COMEDY
+2003	Lead Male	Drama	Gold	Keith Hutton	Edward	Someone Who'll Watch Over Me	Brighton	BEST ACTOR in a DRAMA
+2003	Lead Male	Drama	Nominee	Wayne Pearn	Adam	Someone Who'll Watch Over Me	Brighton	BEST ACTOR in a DRAMA
 2003	Lead Male	Drama	Nominee	Travis Clark	Justin West	Dolly West's Kitchen	Frankston	BEST ACTOR in a DRAMA
 2003	Lead Male	Drama	Nominee	Anthony Sammut	Arty Kurnitz	Lost In Yonkers	Mount Players	BEST ACTOR in a DRAMA
 2003	Lead Male	Drama	Nominee	Keith Hutton	Ray Say	The Rise and Fall of Little Voice	Waverley	BEST ACTOR in a DRAMA
@@ -2145,6 +2150,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Director	Comedy	Nominee	Anne Simmons		Out of Order	1812 Theatre	BEST DIRECTOR of a COMEDY Production
 2003	Director	Comedy	Nominee	Joan Moriarty		The Imaginary Invalid	Heidelberg	BEST DIRECTOR of a COMEDY Production
 2003	Director	Comedy	Nominee	Bruce Crowl		A Month of Sundays	FAMDA	BEST DIRECTOR of a COMEDY Production
+2003	Director	Drama	Gold	Geoff Hickey		Someone Who'll Watch Over Me	Brighton	BEST DIRECTOR of a DRAMA Production
 2003	Director	Drama	Nominee	Richard Keown		Dolly West's Kitchen	Frankston	BEST DIRECTOR of a DRAMA Production
 2003	Director	Drama	Nominee	Chris Baldock		The Shoe-Horn Sonata	Williamstown	BEST DIRECTOR of a DRAMA Production
 2003	Director	Drama	Nominee	Leo Vandervalk		Lost In Yonkers	Mount Players	BEST DIRECTOR of a DRAMA Production
@@ -2153,7 +2159,107 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Production	Comedy	Nominee			Quartet	Encore	BEST COMEDY PRODUCTION
 2003	Production	Comedy	Nominee			Out of Order	1812 Theatre	BEST COMEDY PRODUCTION
 2003	Production	Comedy	Nominee			A Month of Sundays	FAMDA	BEST COMEDY PRODUCTION
+2003	Production	Drama	Gold			Someone Who'll Watch Over Me	Brighton	BEST DRAMA PRODUCTION
 2003	Production	Drama	Nominee			Dolly West's Kitchen	Frankston	BEST DRAMA PRODUCTION
 2003	Production	Drama	Nominee			The Shoe-Horn Sonata	Williamstown	BEST DRAMA PRODUCTION
 2003	Production	Drama	Nominee			Lost In Yonkers	Mount Players	BEST DRAMA PRODUCTION
 2003	Production	Drama	Nominee			The Rise and Fall of Little Voice	Waverley	BEST DRAMA PRODUCTION
+2002	Set		Gold	Andrew Bellchambers		The Crucible	Mount Players	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Set		Silver	Geoff Davey		Hotel Sorrento	FAMDA	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Set		Nominee	Peter Dalwood, Chris Dalwood		Dancing at Lughnasa	Basin Theatre	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Set		Nominee	Steve Furze		Same Time Next Year	Brighton	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Set		Nominee	Martin Gibbs, Neil Barnett		The Memory of Water	Mordialloc	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Set		Nominee	Gaye Gay		Sweet Road	Peridot	BEST SET DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Gold	Andrew Elkington		Good Works	Geelong Repertory	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Silver	Chris Angwin		Sabrina Fair	Frankston	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Nominee	Peter Dalwood		Dancing at Lughnasa	Basin Theatre	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Nominee	Cassie Arnold		The Memory of Water	Mordialloc	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Nominee	Robin Le Blond		Sweet Road	Peridot	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Lighting		Nominee	Tony Rains		The Crucible	Mount Players	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2002	Sound		Gold	Rob Ellis		Hotel Sorrento	FAMDA	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Sound		Silver	Andrew Elkington		Good Works	Geelong Repertory	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Sound		Nominee	Bernie Sweeney, Richenda Papps		Dancing at Lughnasa	Basin Theatre	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Sound		Nominee	Jeff Saliba		Same Time Next Year	Brighton	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Sound		Nominee	Michael Loughnan		Sabrina Fair	Frankston	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Sound		Nominee	Tom Bradley, George Fyfield		The Crucible	Mount Players	BEST SOUND DESIGN in a COMEDY or a DRAMA
+2002	Costume		Gold	Judy Dingley, Celia Dance		Dancing at Lughnasa	Basin Theatre	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Costume		Silver	Anne Crocker		The Crucible	Mount Players	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Costume		Nominee	Melanie Barr		Sabrina Fair	Frankston	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Costume		Nominee	Lois Connor		Pygmalion	Heidelberg	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Costume		Nominee	Denise Wellington		The Memory of Water	Mordialloc	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Costume		Nominee	Esther Gross, Judy Crisp		Breaking Legs	Waverley	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2002	Minor Role Female	Comedy	Gold	Vicky Carberry		Much Ado About Nothing	1812 Theatre	BEST ACTRESS in a MINOR ROLE in a COMEDY
+2002	Minor Role Female	Comedy	Nominee	Diane Deeming		Crossing Delancey	Eltham	BEST ACTRESS in a MINOR ROLE in a COMEDY
+2002	Minor Role Female	Comedy	Nominee	Constance Washington		Pygmalion	Heidelberg	BEST ACTRESS in a MINOR ROLE in a COMEDY
+2002	Minor Role Female	Comedy	Nominee	Joan Krutli		The Memory of Water	Mordialloc	BEST ACTRESS in a MINOR ROLE in a COMEDY
+2002	Minor Role Female	Drama	Gold	Julie Anne Wade		The Crucible	Mount Players	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Female	Drama	Nominee	Carolyn Masson		Brilliant Lies	Beaumaris	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Female	Drama	Nominee	Sandra Davis		Sweet Road	Peridot	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Female	Drama	Nominee	Kris Weber		Scenes From A Separation	Essendon	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Female	Drama	Nominee	Joanna Rains		The Crucible	Mount Players	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Male	Comedy	Gold	Barry O'Neill		Sabrina Fair	Frankston	BEST ACTOR in a MINOR ROLE in a COMEDY
+2002	Minor Role Male	Comedy	Nominee	Bill Gilbert		Much Ado About Nothing	1812 Theatre	BEST ACTOR in a MINOR ROLE in a COMEDY
+2002	Minor Role Male	Comedy	Nominee	John Keogh		Pygmalion	Heidelberg	BEST ACTOR in a MINOR ROLE in a COMEDY
+2002	Minor Role Male	Drama	Gold	Joe Tuppenny		Trap For A Lonely Man	Sherbrooke	BEST ACTOR in a MINOR ROLE in a DRAMA
+2002	Minor Role Male	Drama	Nominee	Barrie King		Brilliant Lies	Beaumaris	BEST ACTOR in a MINOR ROLE in a DRAMA
+2002	Minor Role Male	Drama	Nominee	Terry Nalder		Daughters of Heaven	Malvern	BEST ACTOR in a MINOR ROLE in a DRAMA
+2002	Minor Role Male	Drama	Nominee	Norm Willoughby		Hotel Sorrento	FAMDA	BEST ACTOR in a MINOR ROLE in a DRAMA
+2002	Supporting Female	Comedy	Gold	Lois Connor		Pygmalion	Heidelberg	BEST SUPPORTING ACTRESS in a COMEDY
+2002	Supporting Female	Comedy	Nominee	Angela Ellis		Much Ado About Nothing	1812 Theatre	BEST SUPPORTING ACTRESS in a COMEDY
+2002	Supporting Female	Comedy	Nominee	Patricia McCracken		Much Ado About Nothing	1812 Theatre	BEST SUPPORTING ACTRESS in a COMEDY
+2002	Supporting Female	Comedy	Nominee	Judi Appleby		Pygmalion	Heidelberg	BEST SUPPORTING ACTRESS in a COMEDY
+2002	Supporting Female	Drama	Gold	Sharyn Mullens		Dancing at Lughnasa	Basin Theatre	BEST SUPPORTING ACTRESS in a DRAMA
+2002	Supporting Female	Drama	Nominee	Bree Thomas		Dancing at Lughnasa	Basin Theatre	BEST SUPPORTING ACTRESS in a DRAMA
+2002	Supporting Female	Drama	Nominee	Carol Shelbourn		Daughters of Heaven	Malvern	BEST SUPPORTING ACTRESS in a DRAMA
+2002	Supporting Female	Drama	Nominee	Celia Donnellan		Hotel Sorrento	FAMDA	BEST SUPPORTING ACTRESS in a DRAMA
+2002	Supporting Female	Drama	Nominee	Marina Sparkes		Hotel Sorrento	FAMDA	BEST SUPPORTING ACTRESS in a DRAMA
+2002	Supporting Male	Comedy	Gold	Graeme Doyle		Breaking Legs	Waverley	BEST SUPPORTING ACTOR in a COMEDY
+2002	Supporting Male	Comedy	Nominee	Chris Fleming		Crossing Delancey	Eltham	BEST SUPPORTING ACTOR in a COMEDY
+2002	Supporting Male	Comedy	Nominee	Marcus Leonard		Crossing Delancey	Eltham	BEST SUPPORTING ACTOR in a COMEDY
+2002	Supporting Male	Comedy	Nominee	Glenn Hunt		The Memory of Water	Mordialloc	BEST SUPPORTING ACTOR in a COMEDY
+2002	Supporting Male	Drama	Gold	Jon Pedler		Good Works	Geelong Repertory	BEST SUPPORTING ACTOR in a DRAMA
+2002	Supporting Male	Drama	Nominee	David Guthrie-Jones		Dancing at Lughnasa	Basin Theatre	BEST SUPPORTING ACTOR in a DRAMA
+2002	Supporting Male	Drama	Nominee	Justin Bechtold		Brilliant Lies	Beaumaris	BEST SUPPORTING ACTOR in a DRAMA
+2002	Supporting Male	Drama	Nominee	John Bishop		Sweet Road	Peridot	BEST SUPPORTING ACTOR in a DRAMA
+2002	Supporting Male	Drama	Nominee	David Baggallay		Hotel Sorrento	FAMDA	BEST SUPPORTING ACTOR in a DRAMA
+2002	Lead Female	Comedy	Gold	Angeline Thompson		Pygmalion	Heidelberg	BEST ACTRESS in a COMEDY
+2002	Lead Female	Comedy	Nominee	Helen Ellis		Same Time Next Year	Brighton	BEST ACTRESS in a COMEDY
+2002	Lead Female	Comedy	Nominee	Kate Bowers		The Memory of Water	Mordialloc	BEST ACTRESS in a COMEDY
+2002	Lead Female	Comedy	Nominee	Donna Cohen		The Memory of Water	Mordialloc	BEST ACTRESS in a COMEDY
+2002	Lead Female	Drama	Gold	Susan Carty		Dancing at Lughnasa	Basin Theatre	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Gold	Deborah McKelvey		Sweet Road	Peridot	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Nominee	Kathy Lepan -Walker		Dancing at Lughnasa	Basin Theatre	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Nominee	Kate Aitken		Hotel Sorrento	FAMDA	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Nominee	Louise Thomas		Good Works	Geelong Repertory	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Nominee	Amy McPartlan		The Crucible	Mount Players	BEST ACTRESS in a DRAMA
+2002	Lead Male	Comedy	Gold	John Murphy		Breaking Legs	Waverley	BEST ACTOR in a COMEDY
+2002	Lead Male	Comedy	Nominee	Ron Kofler		Same Time Next Year	Brighton	BEST ACTOR in a COMEDY
+2002	Lead Male	Comedy	Nominee	Darren Walker		Much Ado About Nothing	1812 Theatre	BEST ACTOR in a COMEDY
+2002	Lead Male	Comedy	Nominee	Chris Bradtke		Pygmalion	Heidelberg	BEST ACTOR in a COMEDY
+2002	Lead Male	Comedy	Nominee	Geoff Hickey		Breaking Legs	Waverley	BEST ACTOR in a COMEDY
+2002	Lead Male	Drama	Gold	Tom Bradley		The Crucible	Mount Players	BEST ACTOR in a DRAMA
+2002	Lead Male	Drama	Nominee	Grant Lepan-Walker		Sweet Road	Peridot	BEST ACTOR in a DRAMA
+2002	Lead Male	Drama	Nominee	Ron Kofler		Sweet Road	Peridot	BEST ACTOR in a DRAMA
+2002	Lead Male	Drama	Nominee	Scott Beaton		Good Works	Geelong Repertory	BEST ACTOR in a DRAMA
+2002	Lead Male	Drama	Nominee	Peter Prenga		Scenes From A Separation	Essendon	BEST ACTOR in a DRAMA
+2002	Lead Male	Drama	Nominee	Allan Mudford		The Crucible	Mount Players	BEST ACTOR in a DRAMA
+2002	Director	Comedy	Gold	Richard Keown		The Memory of Water	Mordialloc	BEST DIRECTOR of a COMEDY Production
+2002	Director	Comedy	Nominee	Gaye Gay		Same Time Next Year	Brighton	BEST DIRECTOR of a COMEDY Production
+2002	Director	Comedy	Nominee	Gayle Poor		Crossing Delancey	Eltham	BEST DIRECTOR of a COMEDY Production
+2002	Director	Comedy	Nominee	Malcolm Sussman		Much Ado About Nothing	1812 Theatre	BEST DIRECTOR of a COMEDY Production
+2002	Director	Comedy	Nominee	Barbara Bateman		Breaking Legs	Waverley	BEST DIRECTOR of a COMEDY Production
+2002	Director	Drama	Gold	Richenda Papps		Dancing at Lughnasa	Basin Theatre	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Gaye Gay		Sweet Road	Peridot	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Murray Maclean		Hotel Sorrento	FAMDA	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Mike Ellis		Good Works	Geelong Repertory	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Joan McGory		The Crucible	Mount Players	BEST DIRECTOR of a DRAMA Production
+2002	Production	Comedy	Gold			The Memory of Water	Mordialloc	BEST COMEDY PRODUCTION
+2002	Production	Comedy	Nominee			Same Time Next Year	Brighton	BEST COMEDY PRODUCTION
+2002	Production	Comedy	Nominee			Crossing Delancey	Eltham	BEST COMEDY PRODUCTION
+2002	Production	Comedy	Nominee			Much Ado About Nothing	1812 Theatre	BEST COMEDY PRODUCTION
+2002	Production	Comedy	Nominee			Breaking Legs	Waverley	BEST COMEDY PRODUCTION
+2002	Production	Drama	Gold			The Crucible	Mount Players	BEST DRAMA PRODUCTION
+2002	Production	Drama	Nominee			Dancing at Lughnasa	Basin Theatre	BEST DRAMA PRODUCTION
+2002	Production	Drama	Nominee			Sweet Road	Peridot	BEST DRAMA PRODUCTION
+2002	Production	Drama	Nominee			Hotel Sorrento	FAMDA	BEST DRAMA PRODUCTION
+2002	Production	Drama	Nominee			Good Works	Geelong Repertory	BEST DRAMA PRODUCTION
