@@ -41,6 +41,20 @@ TITLE_ALIASES = {'wt': 'wit'}
 # mangled, or once a spelling has been settled for someone written two ways.
 NAME_FIXES = {
     'Geraldine Clayton-Teychenn?': 'Geraldine Clayton-Teychenné',   # 2006: broken é on the VDL page
+    # Spellings settled by Blake (see typos.md)
+    'Colin Mortley': 'Colin Morley',
+    'Tess Maurici-Ryan': 'Terese Maurici-Ryan',
+    'Terese Maurici': 'Terese Maurici-Ryan',
+    'Terese Maurici Ryan': 'Terese Maurici-Ryan',
+    'David Collins': 'Div Collins',          # only VDL use: 2015, Aalst (Moreland)
+    'David Colins': 'Div Collins',
+    'Mel DeBono': 'Mel De Bono',
+    'Dina Mac Namara': 'Dina MacNamara',
+    'Andrew Olroyd': 'Andrew Oldroyd',
+    'Andrew Olyroyd': 'Andrew Oldroyd',
+    'Dawn Hinrichson': 'Dawn Hinrichsen',
+    'Mark Strattford': 'Mark Stratford',
+    'Maggie Mclnnes': 'Maggie McInnes',      # lower-case L for capital I
 }
 
 def fold(s):

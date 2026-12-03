@@ -5,22 +5,18 @@ These are names and titles spelt more than one way, found while building the VDL
 - **for a person:** add it to `NAME_FIXES` in `parse.py` and run `build.py`.
 - **for a VDLDex show, director or playwright:** fix it in the sheet, then refresh `vdldex.tsv`.
 
+## Settled
+
+These are now applied across every year through `NAME_FIXES` in `parse.py`: Colin Morley, Terese Maurici-Ryan, Div Collins, Mel De Bono, Dina MacNamara, Andrew Oldroyd, Dawn Hinrichsen, Mark Stratford, Maggie McInnes. The matching VDLDex director credits (e.g. "Mel DeBono") are yours to update in the sheet.
+
 ## 1. People spelt more than one way
 
 ✱ marks a spelling that is in the awards file. The others appear only as director or author credits on the VDL pages, and aren't in the file.
 
 | Person | Spellings (year) | Likely correct |
 |---|---|---|
-| Colin Morley | **Colin Mortley**✱ (2006, 2007 ×2, 2008, 2010, 2013) · Colin Morley✱ (2008, 2009, 2013) | Morley: his own Gold in 2008 and 2013 is spelt that way |
 | Nicholas Opolski | Nicholas Opolski✱ (2013, 2021, 2022, 2025) · Nick Opolski✱ (2018, 2022) | Possibly a deliberate nickname; your call |
-| Terese Maurici-Ryan | Terese Maurici-Ryan✱ (2012, 2015, 2017) · Tess Maurici-Ryan✱ (2008, 2012) · Terese Maurici✱ (2019) · Terese Maurici Ryan (2012, director credit) | Your call; it may have changed over time |
-| David Collins | Div Collins✱ (2018) · David Collins✱ (2015) · David Colins (2018, director credit) · Div Collins (2015, director credit) | Your call |
-| Mel De Bono | Mel De Bono✱ (2015 Set and Props) · Mel DeBono✱ (2015 Director) | Your VDLDex has both too |
-| Dina MacNamara | Dina Mac Namara✱ (2006, 2021) · Dina MacNamara✱ (2013) | Your call |
 | Margaret Bayley | Margaret Bailey✱ (2008, 2010) · Margaret Bayley✱ (2013, 2015) | Bayley (Lilydale costumes with Sylvia Carr) |
-| Andrew Oldroyd | Andrew Oldroyd✱ (2008, 2011) · Andrew Olroyd✱ (2011) · Andrew Olyroyd✱ (2019) | Oldroyd |
-| Dawn Hinrichsen | Dawn Hinrichson✱ (2009) · Dawn Hinrichsen✱ (2010, 2021) | Hinrichsen |
-| Mark Stratford | Mark Strattford✱ (1999, his Gold) · Mark Stratford✱ (2004, 2007, 2015) | Stratford |
 | Annie Laurenson | Annie Laurensen✱ (1998) · Annie Laurenson✱ (2018, 2022, 2024) | Laurenson |
 | Joan Crosland | Joan Crossland✱ (2004) · Joan Crosland✱ (2005, her Gold) | Crosland |
 | Stelios Karagiannis | Stelios Karagianis✱ (2004) · Stelios Karagiannis✱ (2001, 2005–2007) | Karagiannis |
@@ -46,7 +42,6 @@ These are names and titles spelt more than one way, found while building the VDL
 | Chris McLean | Chris Mc Lean✱ (2003) · Chris McLean✱ (2005, 2009) | McLean |
 | Tina Rettke | Tina Reitke✱ (2003) · Tina Rettke✱ (2009, her Gold) | Rettke |
 | Julie Wade | Julie Anne Wade✱ (2002, her Gold) · Julia Wade✱ (2003, her Gold) · Julie Wade✱ (2013) | Probably one person; your call |
-| Maggie McInnes | Maggie Mclnnes✱ (2001, her Gold; lower-case L) · Maggie McInnes✱ (2005) | McInnes |
 | Maureen McInerney | Maureen Mclnnery✱ (2001) · Maureen McInerney✱ (2004, 2019) | McInerney |
 | Kathy Lepan-Walker | Kathy Lepan -Walker✱ (2002, stray space) | Lepan-Walker |
 | Kate Llewellyn? | Kate Llewlyn✱ (1999) | Only appears once; check if you know her |
