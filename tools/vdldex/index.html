@@ -281,6 +281,7 @@
 
   const count = (list, r) => list.filter(a => a.result === r).length;
   const golds = list => count(list, 'Gold');
+  const wins = list => count(list, 'Gold') + count(list, 'Silver');
   const latestAwardYear = () => Math.max(...A.map(a => a.year));
   function badges(list) {
     const g = golds(list), s = count(list, 'Silver'), n = list.length;
@@ -333,7 +334,7 @@
     };
     q.addEventListener('input', () => {
       if (slug(q.value).length < 2) { hits.hidden = true; return; }
-      const pp = find(people, 'person', x => x.awards.length + x.directed.length + x.wrote.length, x => x.awards.length ? `${golds(x.awards)} Gold · ${plural(x.awards.length, 'nom')}` : x.directed.length ? `directed ${x.directed.length}` : 'playwright');
+      const pp = find(people, 'person', x => x.awards.length + x.directed.length + x.wrote.length, x => x.awards.length ? `Wins ${wins(x.awards)} · Nominations ${x.awards.length}` : x.directed.length ? `Directed ${x.directed.length}` : 'Playwright');
       const pl = find(plays, 'play', x => x.entries.length, x => plural(x.entries.length, 'production'));
       const co = find(companies, 'company', x => x.entries.length, x => plural(x.entries.length, 'entry').replace('entrys', 'entries'));
       hits.innerHTML = (pp ? '<h4>People</h4>' + pp : '') + (pl ? '<h4>Plays</h4>' + pl : '') + (co ? '<h4>Companies</h4>' + co : '') || '<h4>No matches</h4>';
@@ -436,13 +437,14 @@
   /* ── Directories ── */
   function directory(kind) {
     const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
+    const sPlay = x => x.entries.reduce((n, e) => n + count(e.awards, 'Silver'), 0);
     const conf = {
-      people: { title: 'People', map: people, link: 'person', score: x => golds(x.awards) * 100 + x.awards.length * 3 + x.directed.length, sub: x => [x.awards.length ? `${golds(x.awards)} Gold · ${plural(x.awards.length, 'nom')}` : '', x.directed.length ? `directed ${x.directed.length}` : '', x.wrote.length ? `playwright` : ''].filter(Boolean).join(' · ') },
-      companies: { title: 'Companies', map: companies, link: 'company', score: x => x.entries.length * 100 + golds(x.awards), sub: x => `${plural(x.entries.length, 'entry').replace('entrys', 'entries')} · ${golds(x.awards)} Gold` },
-      plays: { title: 'Plays', map: plays, link: 'play', score: x => x.entries.length * 100 + gPlay(x), sub: x => `${plural(x.entries.length, 'production')} · ${gPlay(x)} Gold` },
+      people: { title: 'People', map: people, link: 'person', score: x => wins(x.awards) * 100 + x.awards.length * 3 + x.directed.length, sub: x => [x.awards.length ? `Wins ${wins(x.awards)} · Nominations ${x.awards.length}` : '', x.directed.length ? `Directed ${x.directed.length}` : '', x.wrote.length ? 'Playwright' : ''].filter(Boolean).join(' · ') },
+      companies: { title: 'Companies', map: companies, link: 'company', score: x => x.entries.length * 100 + golds(x.awards), sub: x => `${plural(x.entries.length, 'entry').replace('entrys', 'entries')} · ${golds(x.awards)} Gold · ${count(x.awards, 'Silver')} Silver` },
+      plays: { title: 'Plays', map: plays, link: 'play', score: x => x.entries.length * 100 + gPlay(x), sub: x => `${plural(x.entries.length, 'production')} · ${gPlay(x)} Gold · ${sPlay(x)} Silver` },
     }[kind];
     const all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} in the archive · most ${kind === 'people' ? 'decorated' : 'entered'} first</p>
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} in the archive</p>
     <div class="row"><input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
     const draw = t => {
       const f = all.filter(x => !t || x.slug.includes(slug(t)));
@@ -461,11 +463,11 @@
     const card = (t, body, note) => `<div class="card"><h3>${t}</h3>${note ? `<p class="lede" style="margin:-4px 0 6px">${note}</p>` : ''}${body}</div>`;
     view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Leaderboards across every entry and award since 1997</p>
     <div class="board">
-      ${card('Most Golds · people', top(P.map(x => [L.person(x.name), golds(x.awards)])))}
+      ${card('Most wins · people', top(P.map(x => [L.person(x.name), wins(x.awards)])), 'Gold and Silver combined')}
       ${card('Most nominated · people', top(P.map(x => [L.person(x.name), x.awards.length])))}
-      ${card('Most Golds · companies', top(C.map(x => [L.company(x.name), golds(x.awards)])))}
-      ${card('Golds per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(golds(x.awards) / x.entries.length).toFixed(2)])), 'Companies with 10 or more entries')}
-      ${card('Most Golds in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, golds(e.awards)])))}
+      ${card('Most wins · companies', top(C.map(x => [L.company(x.name), wins(x.awards)])), 'Gold and Silver combined')}
+      ${card('Wins per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(wins(x.awards) / x.entries.length).toFixed(2)])), 'Companies with 10 or more entries')}
+      ${card('Most wins in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, wins(e.awards)])))}
       ${card('Most entries · companies', top(C.map(x => [L.company(x.name), x.entries.length])))}
       ${card('Most-staged plays', top(Pl.map(x => [L.play(x.name), x.entries.length])))}
       ${card('Most productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
