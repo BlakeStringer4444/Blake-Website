@@ -194,7 +194,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2024	Lead Male	Drama	Nominee	Sam Wyles	Charlie Luther Mason	Admissions	Brighton	BEST ACTOR in a DRAMA
 2024	Lead Male	Drama	Nominee	Tim Byron	Bob	Things I Know To Be True	Warrandyte	BEST ACTOR in a DRAMA
 2024	Director	Comedy	Gold	Kadey McIntosh		The Skin of our Teeth	Essendon	BEST DIRECTOR of a COMEDY Production
-2024	Director	Comedy	Nominee	Deb Keyt		Steel Magnolias	Beaumaris	BEST DIRECTOR of a COMEDY Production
+2024	Director	Comedy	Nominee	Debbie Keyt		Steel Magnolias	Beaumaris	BEST DIRECTOR of a COMEDY Production
 2024	Director	Comedy	Nominee	Ben Dowthwaite		Noises Off	Windmill	BEST DIRECTOR of a COMEDY Production
 2024	Director	Comedy	Nominee	Brian Edmond		Hand to God	STAG	BEST DIRECTOR of a COMEDY Production
 2024	Director	Comedy	Nominee	Peter Newling		Looped	Mount Players	BEST DIRECTOR of a COMEDY Production
@@ -283,7 +283,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2023	Lead Female	Comedy	Nominee	Rachelle Lachland Goulter	The Narrator	Every Brilliant Thing	Geelong Contemporary	BEST ACTRESS in a COMEDY
 2023	Lead Female	Comedy	Nominee	Michaela Smith	Peggy Reese	Belles	Basin Theatre	BEST ACTRESS in a COMEDY
 2023	Lead Female	Comedy	Nominee	Audrey-Maeve Barker	Aneece Walker	Belles	Basin Theatre	BEST ACTRESS in a COMEDY
-2023	Lead Female	Drama	Gold	Meredith Newman	Shirley Valentine	Shirley Valentine	Mansfield	BEST ACTRESS in a DRAMA
+2023	Lead Female	Drama	Gold	Meredith Newman	Shirley Valentine	Shirley Valentine	MMUDS	BEST ACTRESS in a DRAMA
 2023	Lead Female	Drama	Nominee	Jen Bush	Sian	The Revlon Girl	Brighton	BEST ACTRESS in a DRAMA
 2023	Lead Female	Drama	Nominee	Paula McDonald	Kate Heller	All My Sons	Williamstown	BEST ACTRESS in a DRAMA
 2023	Lead Female	Drama	Nominee	Deb Drape	Fran Price	Things I Know To Be True	Frankston	BEST ACTRESS in a DRAMA
@@ -308,7 +308,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2023	Director	Drama	Nominee	Claire Abagia		The Effect	Mordialloc	BEST DIRECTOR of a DRAMA Production
 2023	Director	Drama	Nominee	Robert Wallace		Buried Child	Mount Players	BEST DIRECTOR of a DRAMA Production
 2023	Director	Drama	Nominee	Debbie Fraser		Extremities	Geelong Repertory	BEST DIRECTOR of a DRAMA Production
-2023	Director	Drama	Nominee	Karen Pirie		Shirley Valentine	Mansfield	BEST DIRECTOR of a DRAMA Production
+2023	Director	Drama	Nominee	Karen Pirie		Shirley Valentine	MMUDS	BEST DIRECTOR of a DRAMA Production
 2023	Production	Comedy	Gold			Tartuffe	Torquay	BEST COMEDY PRODUCTION
 2023	Production	Comedy	Gold			Terry Pratchett's Wyrd Sisters	Ballarat National	BEST COMEDY PRODUCTION
 2023	Production	Comedy	Nominee			Clue: On Stage	Synchronicity	BEST COMEDY PRODUCTION
@@ -318,7 +318,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2023	Production	Drama	Nominee			The Effect	Mordialloc	BEST DRAMA PRODUCTION
 2023	Production	Drama	Nominee			Buried Child	Mount Players	BEST DRAMA PRODUCTION
 2023	Production	Drama	Nominee			Extremities	Geelong Repertory	BEST DRAMA PRODUCTION
-2023	Production	Drama	Nominee			Shirley Valentine	Mansfield	BEST DRAMA PRODUCTION
+2023	Production	Drama	Nominee			Shirley Valentine	MMUDS	BEST DRAMA PRODUCTION
 2022	Set		Gold	Andrew McMillan		The Lady In The Van	Malvern	BEST SET DESIGN in a COMEDY or a DRAMA
 2022	Set		Silver	Josè Hernandez Machado, Gaz Bott		Photograph 51	Basin Theatre	BEST SET DESIGN in a COMEDY or a DRAMA
 2022	Set		Silver	George Tranter		Present Laughter	Heidelberg	BEST SET DESIGN in a COMEDY or a DRAMA
@@ -431,7 +431,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2022	Director	Drama	Nominee	Sharon Maine		Photograph 51	Basin Theatre	BEST DIRECTOR of a DRAMA Production
 2022	Director	Drama	Nominee	Christine Davey		My Brilliant Career	Skin of our Teeth	BEST DIRECTOR of a DRAMA Production
 2022	Director	Drama	Nominee	Annie Blood		Torch Song	Brighton	BEST DIRECTOR of a DRAMA Production
-2022	Director	Drama	Nominee	Nick Opolski		The Lady In The Van	Malvern	BEST DIRECTOR of a DRAMA Production
+2022	Director	Drama	Nominee	Nicholas Opolski		The Lady In The Van	Malvern	BEST DIRECTOR of a DRAMA Production
 2022	Director	Drama	Nominee	Alan Burrows		The Deep Blue Sea	Lilydale	BEST DIRECTOR of a DRAMA Production
 2022	Production	Comedy	Gold			Dirk Gently's Holistic Detective Agency	Geelong Repertory	BEST COMEDY PRODUCTION
 2022	Production	Comedy	Gold			Cosi	Off The Leash	BEST COMEDY PRODUCTION
@@ -445,12 +445,12 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2022	Production	Drama	Nominee			Torch Song	Brighton	BEST DRAMA PRODUCTION
 2022	Production	Drama	Nominee			The Lady In The Van	Malvern	BEST DRAMA PRODUCTION
 2022	Production	Drama	Nominee			The Deep Blue Sea	Lilydale	BEST DRAMA PRODUCTION
-2021	Set		Gold	John Shelbourn		The Witness For The Prosecution	Malvern	BEST SET DESIGN
+2021	Set		Gold	John Shelbourn		Witness For The Prosecution	Malvern	BEST SET DESIGN
 2021	Set		Nominee	Emma Watson		Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST SET DESIGN
 2021	Set		Nominee	Dawn Hinrichsen		Psycho Beach Party	Essendon	BEST SET DESIGN
 2021	Set		Nominee	John Shelbourn, Brenton Staples		Three Little Words	Heidelberg	BEST SET DESIGN
 2021	Set		Nominee	Kegan Just		Yes, Prime Minister	MOARTZ	BEST SET DESIGN
-2021	Lighting		Gold	Robin Le Blond		The Witness For The Prosecution	Malvern	BEST LIGHTING DESIGN
+2021	Lighting		Gold	Robin Le Blond		Witness For The Prosecution	Malvern	BEST LIGHTING DESIGN
 2021	Lighting		Nominee	Rob McDonald		Fool For Love	STAG	BEST LIGHTING DESIGN
 2021	Lighting		Nominee	Michael Bentley, Thomas Stock		Psycho Beach Party	Essendon	BEST LIGHTING DESIGN
 2021	Lighting		Nominee	Deryk Hartwick		Three Little Words	Heidelberg	BEST LIGHTING DESIGN
@@ -459,53 +459,53 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2021	Sound		Nominee	Laura Zarb		Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST SOUND DESIGN
 2021	Sound		Nominee	Christopher Hill		Psycho Beach Party	Essendon	BEST SOUND DESIGN
 2021	Sound		Nominee	John Rowe		Three Little Words	Heidelberg	BEST SOUND DESIGN
-2021	Sound		Nominee	Tim Long		The Witness For The Prosecution	Malvern	BEST SOUND DESIGN
+2021	Sound		Nominee	Tim Long		Witness For The Prosecution	Malvern	BEST SOUND DESIGN
 2021	Sound		Nominee	Greg Shawcross		Tuesdays With Morrie	Geelong Repertory	BEST SOUND DESIGN
 2021	Costume		Gold	Emma Watson		Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST COSTUME DESIGN
 2021	Costume		Nominee	Christine Nilsson, Frances Orlando		Psycho Beach Party	Essendon	BEST COSTUME DESIGN
-2021	Costume		Nominee	Dina MacNamara, Barbara Murray		The Witness For The Prosecution	Malvern	BEST COSTUME DESIGN
+2021	Costume		Nominee	Dina MacNamara, Barbara Murray		Witness For The Prosecution	Malvern	BEST COSTUME DESIGN
 2021	Costume		Nominee	Maureen Eaton		Tuesdays With Morrie	Geelong Repertory	BEST COSTUME DESIGN
 2021	Costume		Nominee	Christine Nilsson		Death Of A Salesman	Essendon	BEST COSTUME DESIGN
 2021	Props		Gold	Mary Steuten		Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST PROPERTIES DESIGN
 2021	Props		Nominee	Pip Le Blond		War Of The Worlds	1812 Theatre	BEST PROPERTIES DESIGN
 2021	Props		Nominee	Sally Scott		Three Little Words	Heidelberg	BEST PROPERTIES DESIGN
 2021	Props		Nominee	Deborah Fabbro		The Architect	Brighton	BEST PROPERTIES DESIGN
-2021	Props		Nominee	Margaret Baxter		The Witness For The Prosecution	Malvern	BEST PROPERTIES DESIGN
+2021	Props		Nominee	Margaret Baxter		Witness For The Prosecution	Malvern	BEST PROPERTIES DESIGN
 2021	Minor Role Female		Gold	Graci Lynch	Dogsberry	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST ACTRESS IN A MINOR ROLE
 2021	Minor Role Female		Nominee	Melissa Musselwhite	Ursula	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST ACTRESS IN A MINOR ROLE
-2021	Minor Role Female		Nominee	Catherine Christensen	Janet Mackenzie	The Witness For The Prosecution	Malvern	BEST ACTRESS IN A MINOR ROLE
+2021	Minor Role Female		Nominee	Catherine Christensen	Janet Mackenzie	Witness For The Prosecution	Malvern	BEST ACTRESS IN A MINOR ROLE
 2021	Minor Role Female		Nominee	Fiona Carter	Senior Sergeant Wendy O'Brien	This Way Up	Lilydale	BEST ACTRESS IN A MINOR ROLE
-2021	Minor Role Male		Gold	Barry O'Neill	Mr Justice Wainwright	The Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
+2021	Minor Role Male		Gold	Barry O'Neill	Mr Justice Wainwright	Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
 2021	Minor Role Male		Nominee	Tibor Deheny	Juror 11	12 Angry Men	Avid Theatre & Have You Seen It	BEST ACTOR IN A MINOR ROLE
-2021	Minor Role Male		Nominee	Andrew Ferguson	Dr Wyatt	The Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
-2021	Minor Role Male		Nominee	Bill Konstantinidis	Inspector Hearn	The Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
+2021	Minor Role Male		Nominee	Andrew Ferguson	Dr Wyatt	Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
+2021	Minor Role Male		Nominee	Bill Konstantinidis	Inspector Hearn	Witness For The Prosecution	Malvern	BEST ACTOR IN A MINOR ROLE
 2021	Supporting Female		Gold	Rose Musselwhite	Hero	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST SUPPORTING ACTRESS
 2021	Supporting Female		Nominee	Katie Hall	Pearl	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST SUPPORTING ACTRESS
 2021	Supporting Female		Nominee	Megan Kenny	Izzy	Rabbit Hole	Off The Leash	BEST SUPPORTING ACTRESS
-2021	Supporting Female		Nominee	Claire Hanley	Romaine	The Witness For The Prosecution	Malvern	BEST SUPPORTING ACTRESS
+2021	Supporting Female		Nominee	Claire Hanley	Romaine	Witness For The Prosecution	Malvern	BEST SUPPORTING ACTRESS
 2021	Supporting Female		Nominee	Francesca Carl	Weather announcer, Sound Effects, Journalist	War Of The Worlds	1812 Theatre	BEST SUPPORTING ACTRESS
-2021	Supporting Male		Gold	Keith Hutton	Mr Myers QC	The Witness For The Prosecution	Malvern	BEST SUPPORTING ACTOR
+2021	Supporting Male		Gold	Keith Hutton	Mr Myers QC	Witness For The Prosecution	Malvern	BEST SUPPORTING ACTOR
 2021	Supporting Male		Nominee	Paul Wanis	Juror 4	12 Angry Men	Avid Theatre & Have You Seen It	BEST SUPPORTING ACTOR
 2021	Supporting Male		Nominee	Ryan Tracey	Claude	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST SUPPORTING ACTOR
 2021	Supporting Male		Nominee	Broderick McDonald	Berdine	Psycho Beach Party	Essendon	BEST SUPPORTING ACTOR
-2021	Supporting Male		Nominee	Frank Shrever	Mr John Mayhew	The Witness For The Prosecution	Malvern	BEST SUPPORTING ACTOR
+2021	Supporting Male		Nominee	Frank Schrever	Mr John Mayhew	Witness For The Prosecution	Malvern	BEST SUPPORTING ACTOR
 2021	Lead Female		Gold	Marie-Claire Tchnomoroff	Beatrice	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST ACTRESS
 2021	Lead Female		Nominee	Claudia Clark	Tallulah Bankhead	Looped	Geelong Repertory	BEST ACTRESS
 2021	Lead Female		Nominee	Kadey McIntosh	Chicklet	Psycho Beach Party	Essendon	BEST ACTRESS
 2021	Lead Female		Nominee	Carol Shelbourn	Helen Pyefinch	The Architect	Brighton	BEST ACTRESS
 2021	Lead Female		Nominee	Cat Jardine	Tess	Three Little Words	Heidelberg	BEST ACTRESS
-2021	Lead Male		Gold	Nicholas Opolski	Sir Wilfred Robards QC	The Witness For The Prosecution	Malvern	BEST ACTOR
+2021	Lead Male		Gold	Nicholas Opolski	Sir Wilfred Robards QC	Witness For The Prosecution	Malvern	BEST ACTOR
 2021	Lead Male		Nominee	Brett Hyland	Curtis	Three Little Words	Heidelberg	BEST ACTOR
 2021	Lead Male		Nominee	Matt Bertram	Benedick	Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST ACTOR
 2021	Lead Male		Nominee	Liam Gillespie	Kanaka	Psycho Beach Party	Essendon	BEST ACTOR
 2021	Lead Male		Nominee	Matt Phillips	Lennie Wadsley	The Architect	Brighton	BEST ACTOR
 2021	Lead Male		Nominee	Howard Dandy	Morrie	Tuesdays With Morrie	Geelong Repertory	BEST ACTOR
 2021	Director		Gold	Emma Watson		Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST DIRECTOR
-2021	Director		Gold	Peter Newling		The Witness For The Prosecution	Malvern	BEST DIRECTOR
+2021	Director		Gold	Peter Newling		Witness For The Prosecution	Malvern	BEST DIRECTOR
 2021	Director		Nominee	Tim Scott		Three Little Words	Heidelberg	BEST DIRECTOR
 2021	Director		Nominee	Christopher Hill, Dawn Hinrichsen		Psycho Beach Party	Essendon	BEST DIRECTOR
 2021	Director		Nominee	Greg Shawcross		Tuesdays With Morrie	Geelong Repertory	BEST DIRECTOR
-2021	Production		Gold			The Witness For The Prosecution	Malvern	BEST PRODUCTION
+2021	Production		Gold			Witness For The Prosecution	Malvern	BEST PRODUCTION
 2021	Production		Nominee			Three Little Words	Heidelberg	BEST PRODUCTION
 2021	Production		Nominee			Loves. Labours. Won (Or Much Ado About Nothing)	Skin of our Teeth	BEST PRODUCTION
 2021	Production		Nominee			Psycho Beach Party	Essendon	BEST PRODUCTION
@@ -656,7 +656,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2018	Lead Male	Comedy	Nominee	Patt Ryan	Jane Tisden, Edgar Hillcrest	The Mystery of Irma Vep - A Penny Dreadful	Beaumaris	BEST ACTOR in a COMEDY
 2018	Lead Male	Comedy	Nominee	Andrew Tomazos	Dinsky	Realism	Hartwell	BEST ACTOR in a COMEDY
 2018	Lead Male	Drama	Gold	Cameron Allen	Arturo Ui	The Resistible Rise of Arturo Ui	Geelong Repertory	BEST ACTOR in a DRAMA
-2018	Lead Male	Drama	Nominee	Nick Opolski	Stage Manager	Our Town	Malvern	BEST ACTOR in a DRAMA
+2018	Lead Male	Drama	Nominee	Nicholas Opolski	Stage Manager	Our Town	Malvern	BEST ACTOR in a DRAMA
 2018	Lead Male	Drama	Nominee	Michael Croome	Leo Bailey	Mr Bailey's Minder	Ballarat National	BEST ACTOR in a DRAMA
 2018	Lead Male	Drama	Nominee	Curtis Mason	Tim	Holding The Man	PEP Productions	BEST ACTOR in a DRAMA
 2018	Director	Comedy	Gold	Natasha Boyd		In The Next Room (or The Vibrator Play)	Brighton	BEST DIRECTOR of a COMEDY Production
@@ -681,7 +681,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2017	Set		Gold	Kerry Drumm		Vincent In Brixton	Williamstown	BEST SET DESIGN in a COMEDY or a DRAMA
 2017	Set		Silver	Mike Pullar		Caravan	MOARTZ	BEST SET DESIGN in a COMEDY or a DRAMA
 2017	Set		Nominee	Neil Barnett		Steptoe and Son	1812 Theatre	BEST SET DESIGN in a COMEDY or a DRAMA
-2017	Set		Nominee	Phil Homes, Terese Maurici-Ryan		It's A Wonderful Life - A Live Radio Play	Eltham	BEST SET DESIGN in a COMEDY or a DRAMA
+2017	Set		Nominee	Phil Holmes, Terese Maurici-Ryan		It's A Wonderful Life - A Live Radio Play	Eltham	BEST SET DESIGN in a COMEDY or a DRAMA
 2017	Set		Nominee	Helen Ellis		Outside Mullingar	Mordialloc	BEST SET DESIGN in a COMEDY or a DRAMA
 2017	Lighting		Gold	Emma Fox		It's A Wonderful Life - A Live Radio Play	Eltham	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2017	Lighting		Silver	Michael Brasser		Outside Mullingar	Mordialloc	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
@@ -943,7 +943,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2015	Lead Male	Drama	Gold	Eyawn Harry	Hoke Coleburn	Driving Miss Daisy	Sherbrooke	BEST ACTOR in a DRAMA
 2015	Lead Male	Drama	Nominee	Kieran Tracey	Ross	Visiting Mr Green	Williamstown	BEST ACTOR in a DRAMA
 2015	Lead Male	Drama	Nominee	Bruce Grainger	Jonah Cloake	The Peppercorn Tree	FAMDA	BEST ACTOR in a DRAMA
-2015	Lead Male	Drama	Nominee	Angelo De Cata	John Procter	The Crucible	Malvern	BEST ACTOR in a DRAMA
+2015	Lead Male	Drama	Nominee	Angelo De Cata	John Proctor	The Crucible	Malvern	BEST ACTOR in a DRAMA
 2015	Lead Male	Drama	Nominee	Dan Haberfield	Barney Ibbott	Summer Of The Seventeenth Doll	Playhouse	BEST ACTOR in a DRAMA
 2015	Lead Male	Drama	Nominee	Chris Black	John Proctor	The Crucible	Purely Pensive	BEST ACTOR in a DRAMA
 2015	Lead Male	Drama	Nominee	Travis Handcock	Ruben	Ruben Guthrie	Powderkeg Players	BEST ACTOR in a DRAMA
@@ -975,7 +975,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2014	Set		Gold	Barry O'Neill		The Other Place	Basin Theatre	BEST SET DESIGN in a COMEDY or a DRAMA
 2014	Set		Silver	Graham McGuffie		12 Angry Men	Lilydale	BEST SET DESIGN in a COMEDY or a DRAMA
 2014	Set		Nominee	Ed Dolista		Almost, Maine	Geelong Repertory	BEST SET DESIGN in a COMEDY or a DRAMA
-2014	Set		Nominee	Kelli Grant		Summer Of The Seventeenth Doll	Wangaratta	BEST SET DESIGN in a COMEDY or a DRAMA
+2014	Set		Nominee	Kellie Grant		Summer Of The Seventeenth Doll	Wangaratta	BEST SET DESIGN in a COMEDY or a DRAMA
 2014	Set		Nominee	Alan Thompson		The Lion In Winter	Wyndham	BEST SET DESIGN in a COMEDY or a DRAMA
 2014	Set		Nominee	George Tranter		Amadeus	Heidelberg	BEST SET DESIGN in a COMEDY or a DRAMA
 2014	Set		Nominee	Horrie Leek, Don Hammond		The Vortex	Malvern	BEST SET DESIGN in a COMEDY or a DRAMA
@@ -1194,7 +1194,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2012	Set		Nominee	George Tranter		The Lion In Winter	Heidelberg	BEST SET DESIGN in a COMEDY or a DRAMA
 2012	Set		Nominee	Neil Barnett		The Shell Seekers	Peridot	BEST SET DESIGN in a COMEDY or a DRAMA
 2012	Set		Nominee	Richard Critchlow		Dancing at Lughnasa	Geelong Repertory	BEST SET DESIGN in a COMEDY or a DRAMA
-2012	Set		Nominee	Rachel Holt		The Anniversary	Essendon	BEST SET DESIGN in a COMEDY or a DRAMA
+2012	Set		Nominee	Rachael Holt		The Anniversary	Essendon	BEST SET DESIGN in a COMEDY or a DRAMA
 2012	Set		Nominee	Amelia Hunter, Emma Sproule		Exit The King	Dionysus	BEST SET DESIGN in a COMEDY or a DRAMA
 2012	Lighting		Gold	Craig Pearcey		Doubt; A Parable	Williamstown	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2012	Lighting		Silver	Gordon Boyd		The Heiress	Mordialloc	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
@@ -1246,7 +1246,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2012	Supporting Male	Comedy	Gold	Bryan Richardson	Ben Hecht	Moonlight and Magnolias	Eltham	BEST SUPPORTING ACTOR in a COMEDY
 2012	Supporting Male	Comedy	Nominee	Shane Ryan	Tom, Phyllis and Leslie	Sylvia	Encore	BEST SUPPORTING ACTOR in a COMEDY
 2012	Supporting Male	Comedy	Nominee	Ben Mitchell	Victor Fleming	Moonlight and Magnolias	Eltham	BEST SUPPORTING ACTOR in a COMEDY
-2012	Supporting Male	Comedy	Nominee	Jack Miller	Mr. Shanks	Habeas Corpus	Leongatha Lyric	BEST SUPPORTING ACTOR in a COMEDY
+2012	Supporting Male	Comedy	Nominee	Jack Millar	Mr. Shanks	Habeas Corpus	Leongatha Lyric	BEST SUPPORTING ACTOR in a COMEDY
 2012	Supporting Male	Drama	Gold	Geoff Hickey	Clarence Darrow	Never The Sinner	Malvern	BEST SUPPORTING ACTOR in a DRAMA
 2012	Supporting Male	Drama	Nominee	Simon Cooper	Robert Crowe	Never The Sinner	Malvern	BEST SUPPORTING ACTOR in a DRAMA
 2012	Supporting Male	Drama	Nominee	George Werther	Lawrence	The Shell Seekers	Peridot	BEST SUPPORTING ACTOR in a DRAMA
@@ -1263,7 +1263,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2012	Lead Female	Drama	Nominee	Claire Benne	Catherine Earnshaw	Wuthering Heights	Mount Players	BEST ACTRESS in a DRAMA
 2012	Lead Female	Drama	Nominee	Annette O'Shea	M'Lynn Eatenton	Steel Magnolias	MOARTZ	BEST ACTRESS in a DRAMA
 2012	Lead Female	Drama	Nominee	Barbara Ryan	Martha	Who's Afraid of Virginia Woolf?	Wangaratta	BEST ACTRESS in a DRAMA
-2012	Lead Male	Comedy	Gold	Xavier Ryan	David 0. Selznick	Moonlight and Magnolias	Eltham	BEST ACTOR in a COMEDY
+2012	Lead Male	Comedy	Gold	Xavier Ryan	David O. Selznick	Moonlight and Magnolias	Eltham	BEST ACTOR in a COMEDY
 2012	Lead Male	Comedy	Nominee	Ron Kofler	Greg	Sylvia	Encore	BEST ACTOR in a COMEDY
 2012	Lead Male	Comedy	Nominee	Gavin Dalrympler	Dr Arthur Wicksteed	Habeas Corpus	Leongatha Lyric	BEST ACTOR in a COMEDY
 2012	Lead Male	Comedy	Nominee	Mike Pullar	Canon Throbbing	Habeas Corpus	Leongatha Lyric	BEST ACTOR in a COMEDY
@@ -1295,7 +1295,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2012	Production	Drama	Nominee			Wuthering Heights	Mount Players	BEST DRAMA PRODUCTION
 2012	Production	Drama	Nominee			Steel Magnolias	MOARTZ	BEST DRAMA PRODUCTION
 2012	Production	Drama	Nominee			The Breakfast Club	ARC	BEST DRAMA PRODUCTION
-2011	Set		Gold	Graham Mc Guffie		Death of a Salesman	Lilydale	BEST SET DESIGN in a COMEDY or a DRAMA
+2011	Set		Gold	Graham McGuffie		Death of a Salesman	Lilydale	BEST SET DESIGN in a COMEDY or a DRAMA
 2011	Set		Silver	John Shelbourn		Not About Heroes	Williamstown	BEST SET DESIGN in a COMEDY or a DRAMA
 2011	Set		Nominee	Doug Bennett		Life After George	Encore	BEST SET DESIGN in a COMEDY or a DRAMA
 2011	Set		Nominee	Bob Bramble		Wait Until Dark	Sherbrooke	BEST SET DESIGN in a COMEDY or a DRAMA
@@ -1304,7 +1304,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2011	Lighting		Gold	Graham McGuffie		Death of a Salesman	Lilydale	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2011	Lighting		Silver	Deryk Hartwick		Life After George	Encore	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2011	Lighting		Nominee	Deryk Hartwick		The History Boys	Heidelberg	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
-2011	Lighting		Nominee	Robin LeBlond		Wait Until Dark	Sherbrooke	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2011	Lighting		Nominee	Robin Le Blond		Wait Until Dark	Sherbrooke	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2011	Lighting		Nominee	Gordon Boyd		Not About Heroes	Williamstown	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2011	Lighting		Nominee	Andrew Oldroyd		Heroes	FAMDA	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2011	Lighting		Nominee	Scott Hasse		The Woman In Black	Mount Players	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
@@ -1453,7 +1453,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2010	Lead Female	Comedy	Nominee	Madelaine Field	Helen McCormick	The Cripple of Inishmaan	Geelong Repertory	BEST ACTRESS in a COMEDY
 2010	Lead Female	Comedy	Nominee	Sally Kingsford	Louise Maske	The Underpants	Essendon	BEST ACTRESS in a COMEDY
 2010	Lead Female	Drama	Gold	Anne Pagram	Nettie Cleary	The Subject Was Roses	Malvern	BEST ACTRESS in a DRAMA
-2010	Lead Female	Drama	Nominee	Sharon Courbier	Elizabeth	Mary Stuart	Basin Theatre	BEST ACTRESS in a DRAMA
+2010	Lead Female	Drama	Nominee	Sharon Corbier	Elizabeth	Mary Stuart	Basin Theatre	BEST ACTRESS in a DRAMA
 2010	Lead Female	Drama	Nominee	Stephanie Edgerton	Evelyn	The Shape of Things	Beaumaris	BEST ACTRESS in a DRAMA
 2010	Lead Female	Drama	Nominee	Melissa New	Una	Blackbird	Brighton	BEST ACTRESS in a DRAMA
 2010	Lead Female	Drama	Nominee	Becky Lee	Una	Blackbird	1812 Theatre	BEST ACTRESS in a DRAMA
@@ -1596,7 +1596,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2008	Lighting		Gold	Jason Bovaird, Colin Morley		The Freedom of the City	Lilydale	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2008	Lighting		Silver	Jason Bovaird		Angels in America Part One: Millennium Approaches	Heidelberg	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2008	Lighting		Silver	Leah Morrison		Journey's End	Mordialloc	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
-2008	Lighting		Nominee	Neil Absolom, John Ballis		Gaslight	Basin Theatre	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2008	Lighting		Nominee	Neil Absolom, John Ballis		Gas Light	Basin Theatre	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2008	Lighting		Nominee	Craig Pearcey		The Talented Mr. Ripley	Brighton	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2008	Lighting		Nominee	Andrew Oldroyd		Blue Remembered Hills	FAMDA	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2008	Sound		Gold	Michael Gerrish, Adrian Carr		The Freedom of the City	Lilydale	BEST SOUND DESIGN in a COMEDY or a DRAMA
@@ -1609,11 +1609,11 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2008	Costume		Gold	Juliet Hayday		Journey's End	Mordialloc	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2008	Costume		Silver	Eileen Bentley		Enchanted April	Essendon	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2008	Costume		Nominee	Sylvia Carr, Margaret Bayley		The Freedom of the City	Lilydale	BEST COSTUME DESIGN in a COMEDY or a DRAMA
-2008	Costume		Nominee	Brenda Overton		Gaslight	Basin Theatre	BEST COSTUME DESIGN in a COMEDY or a DRAMA
+2008	Costume		Nominee	Brenda Overton		Gas Light	Basin Theatre	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2008	Costume		Nominee	Pat Day		Dancing at Lughnasa	Williamstown	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2008	Costume		Nominee	Anda Banikos, Abigail Van Rooyen		Blue Remembered Hills	FAMDA	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2008	Minor Role Female		Gold	Charlotte Hukvari	Red Lamb/Barmaid/Darleen/Anthea	Cloudstreet	Geelong Repertory	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
-2008	Minor Role Female		Nominee	Brenda Overton	Elizabeth	Gaslight	Basin Theatre	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2008	Minor Role Female		Nominee	Brenda Overton	Elizabeth	Gas Light	Basin Theatre	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2008	Minor Role Female		Nominee	Sarah Allan	Social Worker	The Lady In The Van	1812 Theatre	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2008	Minor Role Female		Nominee	Patricia McCracken	Mrs. Frencham	Not Now, Darling	Sherbrooke	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2008	Minor Role Female		Nominee	Cathy Patti	Patricia	Extremities	STAG	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
@@ -1902,7 +1902,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2005	Costume		Nominee	Brenda Overton, Felicity Wightwick		Terra Nova	Basin Theatre	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2005	Costume		Nominee	Maggie McInnes		The Glass Menagerie	Williamstown	BEST COSTUME DESIGN in a COMEDY or a DRAMA
 2005	Costume		Nominee	Esther Gross, Judy Crisp		The Chosen	Saltpillar	BEST COSTUME DESIGN in a COMEDY or a DRAMA
-2005	Minor Role Female		Gold	Joan Crosland	Rebecca Nurse	Sweet Road	Mordialloc	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
+2005	Minor Role Female		Gold	Joan Crosland	The Receptionist	Sweet Road	Mordialloc	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2005	Minor Role Female		Nominee	Janet Withers	Dr. Hannah Radzinski	Rough Justice	Lilydale	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2005	Minor Role Female		Nominee	Natalie Wallis	Yasmine & Policewoman	Sweet Road	Mordialloc	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
 2005	Minor Role Female		Nominee	Judite Smits	Queen Margaret	Richard III	Hartwell	BEST ACTRESS in a MINOR ROLE in a COMEDY or a DRAMA
@@ -1982,7 +1982,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2004	Set		Nominee	Neil Barnett		All My Sons	Mordialloc	BEST SET DESIGN in a COMEDY or a DRAMA
 2004	Set		Nominee	David Dare		Brighton Beach Memoirs	Williamstown	BEST SET DESIGN in a COMEDY or a DRAMA
 2004	Lighting		Gold	Robin Le Blond		Katherine Howard	1812 Theatre	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
-2004	Lighting		Silver	Stelios Karagianis		The Iceman Cometh	Heidelberg	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
+2004	Lighting		Silver	Stelios Karagiannis		The Iceman Cometh	Heidelberg	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2004	Lighting		Nominee	John Cooper		Life After George	Brighton	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2004	Lighting		Nominee	Chris Angwin		David Copperfield	Frankston	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
 2004	Lighting		Nominee	David Earl		Our Town	Peridot	BEST LIGHTING DESIGN in a COMEDY or a DRAMA
@@ -2037,7 +2037,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2004	Lead Female	Drama	Nominee	Juliet Hayday	Beatrix	Life After George	Brighton	BEST ACTRESS in a DRAMA
 2004	Lead Female	Drama	Nominee	Helen Ellis	Bella	Lost In Yonkers	Encore	BEST ACTRESS in a DRAMA
 2004	Lead Female	Drama	Nominee	Deborah McKelvey	Katherine Howard	Katherine Howard	1812 Theatre	BEST ACTRESS in a DRAMA
-2004	Lead Female	Drama	Nominee	Joan Crossland	Aunt Betsy	David Copperfield	Frankston	BEST ACTRESS in a DRAMA
+2004	Lead Female	Drama	Nominee	Joan Crosland	Aunt Betsy	David Copperfield	Frankston	BEST ACTRESS in a DRAMA
 2004	Lead Female	Drama	Nominee	Chris Davies	Peggotty	David Copperfield	Frankston	BEST ACTRESS in a DRAMA
 2004	Lead Female	Drama	Nominee	Anne Pagram	Mrs. Webb	Our Town	Peridot	BEST ACTRESS in a DRAMA
 2004	Lead Male	Comedy	Gold	Rob McPherson	Billy	The Cripple of Inishmaan	Waverley	BEST ACTOR in a COMEDY
@@ -2109,7 +2109,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Supporting Female	Comedy	Nominee	Celia Donnellan	Nurse Wilson	A Month of Sundays	FAMDA	BEST SUPPORTING ACTRESS in a COMEDY
 2003	Supporting Female	Comedy	Nominee	Margaret Rawlinson	Mrs.Reece	The Haunted Through Lounge and Recessed Dining Nook at Farndale Castle	Essendon	BEST SUPPORTING ACTRESS in a COMEDY
 2003	Supporting Female	Comedy	Nominee	Emma Whatley	Bianca	The Taming of the Shrew	Hartwell	BEST SUPPORTING ACTRESS in a COMEDY
-2003	Supporting Female	Drama	Gold	Julia Wade	Grandma Kurnitz	Lost In Yonkers	Mount Players	BEST SUPPORTING ACTRESS in a DRAMA
+2003	Supporting Female	Drama	Gold	Julie Wade	Grandma Kurnitz	Lost In Yonkers	Mount Players	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Female	Drama	Gold	Helen Ellis	Sadie	The Rise and Fall of Little Voice	Waverley	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Female	Drama	Nominee	Anna Murphy	Tiffany	Blackrock	Beaumaris	BEST SUPPORTING ACTRESS in a DRAMA
 2003	Supporting Female	Drama	Nominee	Judy Johnson	Rima West	Dolly West's Kitchen	Frankston	BEST SUPPORTING ACTRESS in a DRAMA
@@ -2125,7 +2125,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Supporting Male	Drama	Nominee	David Runnalls	Louie Kurnitz	Lost In Yonkers	Mount Players	BEST SUPPORTING ACTOR in a DRAMA
 2003	Supporting Male	Drama	Nominee	Greg Bambridge	Billy	The Rise and Fall of Little Voice	Waverley	BEST SUPPORTING ACTOR in a DRAMA
 2003	Lead Female	Comedy	Gold	Billie Russell	Cecily Robson	Quartet	Encore	BEST ACTRESS in a COMEDY
-2003	Lead Female	Comedy	Nominee	Tina Reitke	Sylvia	Sylvia	Geelong Repertory	BEST ACTRESS in a COMEDY
+2003	Lead Female	Comedy	Nominee	Tina Rettke	Sylvia	Sylvia	Geelong Repertory	BEST ACTRESS in a COMEDY
 2003	Lead Female	Comedy	Nominee	Sophie Angelle	Katherina	The Taming of the Shrew	Hartwell	BEST ACTRESS in a COMEDY
 2003	Lead Female	Comedy	Nominee	Alison Anderson	Meg Bacon	Secret Bridesmaids Business	Wangaratta	BEST ACTRESS in a COMEDY
 2003	Lead Female	Comedy	Nominee	Trish Guthrie-Jones	Sal Kerrigan	The Castle	Phoenix	BEST ACTRESS in a COMEDY
@@ -2138,7 +2138,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2003	Lead Male	Comedy	Gold	Fred Barker	Mick Dowd	A Skull in Connemara	Mitcham	BEST ACTOR in a COMEDY
 2003	Lead Male	Comedy	Nominee	Geoff Hickey	Reginald Paget	Quartet	Encore	BEST ACTOR in a COMEDY
 2003	Lead Male	Comedy	Nominee	Noel Gordon	Richard Willie	Out of Order	1812 Theatre	BEST ACTOR in a COMEDY
-2003	Lead Male	Comedy	Nominee	Chris Mc Lean	Monsieur Argan	The Imaginary Invalid	Heidelberg	BEST ACTOR in a COMEDY
+2003	Lead Male	Comedy	Nominee	Chris McLean	Monsieur Argan	The Imaginary Invalid	Heidelberg	BEST ACTOR in a COMEDY
 2003	Lead Male	Comedy	Nominee	Rob McPherson	Dale Kerrigan	The Castle	Phoenix	BEST ACTOR in a COMEDY
 2003	Lead Male	Drama	Gold	Keith Hutton	Edward	Someone Who'll Watch Over Me	Brighton	BEST ACTOR in a DRAMA
 2003	Lead Male	Drama	Nominee	Wayne Pearn	Adam	Someone Who'll Watch Over Me	Brighton	BEST ACTOR in a DRAMA
@@ -2192,7 +2192,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2002	Minor Role Female	Comedy	Nominee	Diane Deeming		Crossing Delancey	Eltham	BEST ACTRESS in a MINOR ROLE in a COMEDY
 2002	Minor Role Female	Comedy	Nominee	Constance Washington		Pygmalion	Heidelberg	BEST ACTRESS in a MINOR ROLE in a COMEDY
 2002	Minor Role Female	Comedy	Nominee	Joan Krutli		The Memory of Water	Mordialloc	BEST ACTRESS in a MINOR ROLE in a COMEDY
-2002	Minor Role Female	Drama	Gold	Julie Anne Wade		The Crucible	Mount Players	BEST ACTRESS in a MINOR ROLE in a DRAMA
+2002	Minor Role Female	Drama	Gold	Julie Wade		The Crucible	Mount Players	BEST ACTRESS in a MINOR ROLE in a DRAMA
 2002	Minor Role Female	Drama	Nominee	Carolyn Masson		Brilliant Lies	Beaumaris	BEST ACTRESS in a MINOR ROLE in a DRAMA
 2002	Minor Role Female	Drama	Nominee	Sandra Davis		Sweet Road	Peridot	BEST ACTRESS in a MINOR ROLE in a DRAMA
 2002	Minor Role Female	Drama	Nominee	Kris Weber		Scenes From A Separation	Essendon	BEST ACTRESS in a MINOR ROLE in a DRAMA
@@ -2228,7 +2228,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2002	Lead Female	Comedy	Nominee	Donna Cohen		The Memory of Water	Mordialloc	BEST ACTRESS in a COMEDY
 2002	Lead Female	Drama	Gold	Susan Carty		Dancing at Lughnasa	Basin Theatre	BEST ACTRESS in a DRAMA
 2002	Lead Female	Drama	Gold	Deborah McKelvey		Sweet Road	Peridot	BEST ACTRESS in a DRAMA
-2002	Lead Female	Drama	Nominee	Kathy Lepan -Walker		Dancing at Lughnasa	Basin Theatre	BEST ACTRESS in a DRAMA
+2002	Lead Female	Drama	Nominee	Kathy Lepan-Walker		Dancing at Lughnasa	Basin Theatre	BEST ACTRESS in a DRAMA
 2002	Lead Female	Drama	Nominee	Kate Aitken		Hotel Sorrento	FAMDA	BEST ACTRESS in a DRAMA
 2002	Lead Female	Drama	Nominee	Louise Thomas		Good Works	Geelong Repertory	BEST ACTRESS in a DRAMA
 2002	Lead Female	Drama	Nominee	Amy McPartlan		The Crucible	Mount Players	BEST ACTRESS in a DRAMA
@@ -2250,9 +2250,9 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2002	Director	Comedy	Nominee	Barbara Bateman		Breaking Legs	Waverley	BEST DIRECTOR of a COMEDY Production
 2002	Director	Drama	Gold	Richenda Papps		Dancing at Lughnasa	Basin Theatre	BEST DIRECTOR of a DRAMA Production
 2002	Director	Drama	Nominee	Gaye Gay		Sweet Road	Peridot	BEST DIRECTOR of a DRAMA Production
-2002	Director	Drama	Nominee	Murray Maclean		Hotel Sorrento	FAMDA	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Murray McLean		Hotel Sorrento	FAMDA	BEST DIRECTOR of a DRAMA Production
 2002	Director	Drama	Nominee	Mike Ellis		Good Works	Geelong Repertory	BEST DIRECTOR of a DRAMA Production
-2002	Director	Drama	Nominee	Joan McGory		The Crucible	Mount Players	BEST DIRECTOR of a DRAMA Production
+2002	Director	Drama	Nominee	Joan McGrory		The Crucible	Mount Players	BEST DIRECTOR of a DRAMA Production
 2002	Production	Comedy	Gold			The Memory of Water	Mordialloc	BEST COMEDY PRODUCTION
 2002	Production	Comedy	Nominee			Same Time Next Year	Brighton	BEST COMEDY PRODUCTION
 2002	Production	Comedy	Nominee			Crossing Delancey	Eltham	BEST COMEDY PRODUCTION
@@ -2269,7 +2269,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2001	Set		Nominee	George Tranter		Nude With Violin	Peridot	BEST SET
 2001	Set		Nominee	Doug Bennett		Amy's View	Williamstown	BEST SET
 2001	Set		Nominee	Bruce Crowl		The Woman In Black	FAMDA	BEST SET
-2001	Lighting		Gold	Ewen Crocket		The Beauty Queen of Leenane	Brighton	BEST LIGHTING
+2001	Lighting		Gold	Ewen Crockett		The Beauty Queen of Leenane	Brighton	BEST LIGHTING
 2001	Lighting		Silver	Stelios Karagiannis		The Ham Funeral	Heidelberg	BEST LIGHTING
 2001	Lighting		Nominee	Frank Donohue, Robin Le Blond		Deathtrap	Lilydale	BEST LIGHTING
 2001	Lighting		Nominee	Robin Le Blond		Nude With Violin	Peridot	BEST LIGHTING
@@ -2283,7 +2283,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2001	Costume		Gold	Denise Wellington, Clare Andrews		The Beauty Queen of Leenane	Brighton	BEST COSTUMES
 2001	Costume		Silver	Chris Bartle		Nude With Violin	Peridot	BEST COSTUMES
 2001	Costume		Nominee	Bonnie Rothwell		My Three Angels	Eltham	BEST COSTUMES
-2001	Costume		Nominee	Maureen Mclnnery		The Ham Funeral	Heidelberg	BEST COSTUMES
+2001	Costume		Nominee	Maureen McInerney		The Ham Funeral	Heidelberg	BEST COSTUMES
 2001	Costume		Nominee	Pat Day		Amy's View	Williamstown	BEST COSTUMES
 2001	Supporting Female		Gold	Maggie McInnes	Evelyn Thomas	Amy's View	Williamstown	BEST SUPPORTING ACTRESS
 2001	Supporting Female		Silver	Pat Keegan	First Lady	The Ham Funeral	Heidelberg	BEST SUPPORTING ACTRESS
@@ -2292,7 +2292,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 2001	Supporting Female		Nominee	Carol Shelbourn	Anya Pavlikov	Nude With Violin	Peridot	BEST SUPPORTING ACTRESS
 2001	Supporting Male		Gold	Justin Batchelor	Ray Dooley	The Beauty Queen of Leenane	Brighton	BEST SUPPORTING ACTOR
 2001	Supporting Male		Silver	Steve Cummins	Pato Dooley	The Beauty Queen of Leenane	Brighton	BEST SUPPORTING ACTOR
-2001	Supporting Male		Nominee	Ross Ditchman	Rhys Bums	The Adman	Frankston	BEST SUPPORTING ACTOR
+2001	Supporting Male		Nominee	Ross Ditchman	Rhys Burns	The Adman	Frankston	BEST SUPPORTING ACTOR
 2001	Supporting Male		Nominee	Roger Poynder	Wemmick	Great Expectations	Waverley	BEST SUPPORTING ACTOR
 2001	Supporting Male		Nominee	Shane Ryan	Herbert Pocket	Great Expectations	Waverley	BEST SUPPORTING ACTOR
 2001	Lead Female		Gold	Eileen Nelson	Mag Folan	The Beauty Queen of Leenane	Brighton	BEST ACTRESS
@@ -2396,7 +2396,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 1999	Costume		Nominee			Steaming	Theatre 21	BEST COSTUMES
 1999	Supporting Female		Gold	Carmel Behan		Lady Windermere's Fan	Williamstown	BEST SUPPORTING ACTRESS
 1999	Supporting Female		Silver	Janelle Murphy		The Last of the Red Hot Lovers	Knox	BEST SUPPORTING ACTRESS
-1999	Supporting Female		Nominee	Kate Llewlyn		Beyond Reasonable Doubt	Encore	BEST SUPPORTING ACTRESS
+1999	Supporting Female		Nominee	Kate Llewelyn		Beyond Reasonable Doubt	Encore	BEST SUPPORTING ACTRESS
 1999	Supporting Female		Nominee	Kate Thurossell		Daisy Pulls It Off	Eltham	BEST SUPPORTING ACTRESS
 1999	Supporting Female		Nominee	Rhonda Chung		Arcadia	Heidelberg	BEST SUPPORTING ACTRESS
 1999	Supporting Female		Nominee	Liz Lipski		Fatal Attraction	Malvern	BEST SUPPORTING ACTRESS
@@ -2425,7 +2425,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 1999	Director		Gold	Paul King		Speaking In Tongues	Williamstown	BEST DIRECTOR
 1999	Director		Silver	Joan Moriarty		Arcadia	Heidelberg	BEST DIRECTOR
 1999	Director		Nominee	Bruce Akers		A Perfect Ganesh	Heidelberg	BEST DIRECTOR
-1999	Director		Nominee	Judy Corderey		A View From The Bridge	Mordialloc	BEST DIRECTOR
+1999	Director		Nominee	Judy Corderoy		A View From The Bridge	Mordialloc	BEST DIRECTOR
 1999	Director		Nominee	Warwick Taylor		The Elephant Man	STAG	BEST DIRECTOR
 1999	Director		Nominee	Jill Hiam		I Ought To Be In Pictures	Knox	BEST DIRECTOR
 1999	Director		Nominee	Peter Newling		Steel Magnolias	Mitcham	BEST DIRECTOR
@@ -2457,7 +2457,7 @@ YEAR	CATEGORY	GENRE	RESULT	NAME	ROLE	PRODUCTION	COMPANY	AS_LISTED
 1998	Costume		Nominee			The Sisters Rosensweig	Williamstown	BEST COSTUMES
 1998	Costume		Nominee			Les Liaisons Dangereuses	HATS	BEST COSTUMES
 1998	Supporting Female		Gold	Cheryl Ballantine		Torch Song Trilogy	HATS	BEST SUPPORTING ACTRESS
-1998	Supporting Female		Silver	Annie Laurensen		Lend Me A Tenor	Waverley	BEST SUPPORTING ACTRESS
+1998	Supporting Female		Silver	Annie Laurenson		Lend Me A Tenor	Waverley	BEST SUPPORTING ACTRESS
 1998	Supporting Female		Nominee	Sandy Green		A Month of Sundays	Malvern	BEST SUPPORTING ACTRESS
 1998	Supporting Female		Nominee	Glenda Cooke		Remembrance	Knox	BEST SUPPORTING ACTRESS
 1998	Supporting Female		Nominee	Kate Bowers		Remembrance	Knox	BEST SUPPORTING ACTRESS

@@ -56,6 +56,40 @@ NAME_FIXES = {
     'Mark Strattford': 'Mark Stratford',
     'Maggie Mclnnes': 'Maggie McInnes',      # lower-case L for capital I
     'Margaret Bailey': 'Margaret Bayley',
+    'Annie Laurensen': 'Annie Laurenson',
+    'Joan Crossland': 'Joan Crosland',
+    'Stelios Karagianis': 'Stelios Karagiannis',
+    'Sharon Courbier': 'Sharon Corbier',
+    'Ewen Crocket': 'Ewen Crockett',
+    'Phil Homes': 'Phil Holmes',
+    'Graham Mc Guffie': 'Graham McGuffie',
+    'Robin LeBlond': 'Robin Le Blond',
+    'Rachel Holt': 'Rachael Holt',
+    'Joan McGory': 'Joan McGrory',
+    'Murray Maclean': 'Murray McLean',
+    'Judy Corderey': 'Judy Corderoy',
+    'Chris Mc Lean': 'Chris McLean',
+    'Tina Reitke': 'Tina Rettke',
+    'Maureen Mclnnery': 'Maureen McInerney',
+    'Kathy Lepan -Walker': 'Kathy Lepan-Walker',
+    'Nick Opolski': 'Nicholas Opolski',
+    'Frank Shrever': 'Frank Schrever',
+    'Jack Miller': 'Jack Millar',
+    'Julie Anne Wade': 'Julie Wade',
+    'Julia Wade': 'Julie Wade',
+    'Deb Keyt': 'Debbie Keyt',
+    'Kate Llewlyn': 'Kate Llewelyn',
+    'Kelli Grant': 'Kellie Grant',
+}
+
+# Corrections to a role, confirmed by Blake: (year, person, role as the VDL
+# wrote it) -> role. Keyed this tightly because the same role name can be
+# right elsewhere (Rebecca Nurse is correct for The Crucible).
+ROLE_FIXES = {
+    (2012, 'Xavier Ryan', 'David 0. Selznick'): 'David O. Selznick',
+    (2015, 'Angelo De Cata', 'John Procter'): 'John Proctor',
+    (2001, 'Ross Ditchman', 'Rhys Bums'): 'Rhys Burns',
+    (2005, 'Joan Crosland', 'Rebecca Nurse'): 'The Receptionist',
 }
 
 def fold(s):
@@ -233,6 +267,8 @@ def main(year):
     for x in noms + wins:
         if x['name']:
             x['name'] = ', '.join(NAME_FIXES.get(nm, nm) for nm in x['name'].split(', '))
+    for n in noms:
+        n['role'] = ROLE_FIXES.get((year, n['name'], n['role']), n['role'])
     vdldex = load_vdldex()
     shows = [r for r in vdldex if r['YEAR'] == str(year)]
     problems, companies, recased = [], {}, set()
@@ -291,6 +327,13 @@ def main(year):
             # reported so the VDL's wording can be checked.
             main = lambda t: fold(re.split(r'\s*[(:]|\s+-\s+', t)[0])
             cands = [s for s in shows if main(s['PRODUCTION']) == main(n['title'])
+                     and company_matches(s['COMPANY'], n['vdl_company'])]
+            if len(cands) == 1: retitled.add(f"'{n['title']}' -> '{cands[0]['PRODUCTION']}'")
+        if not cands:
+            # A leading "The" on one side only: VDL "The Witness for the
+            # Prosecution", VDLDex "Witness For The Prosecution".
+            nothe = lambda t: re.sub(r'^the', '', fold(t))
+            cands = [s for s in shows if nothe(s['PRODUCTION']) == nothe(n['title'])
                      and company_matches(s['COMPANY'], n['vdl_company'])]
             if len(cands) == 1: retitled.add(f"'{n['title']}' -> '{cands[0]['PRODUCTION']}'")
         if not cands:
