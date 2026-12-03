@@ -58,4 +58,4 @@ Agents, donors, trophy names, presenters and adjudicator awards are not captured
 | `TITLE_ALIASES` | Stylised titles | *W;t* = *Wit* |
 | `NAME_FIXES` | Confirmed corrections to people's names | 2006's Geraldine Clayton-Teychenné. Also the place to settle a spelling from `typos.md` once you've decided it. |
 
-`typos.md` lists the names and titles spelt more than one way across the VDL pages and VDLDex.
+`typos.md` records every spelling decision made so far.
