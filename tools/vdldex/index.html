@@ -469,7 +469,14 @@
     { key: 'set', label: 'Set', test: c => c === 'Set' },
     { key: 'sound', label: 'Sound', test: c => c === 'Sound' },
   ];
-  let peopleArea = 'all';
+  const DECADES = [
+    { key: 'all', label: 'All years' },
+    { key: '2020s', label: '2020s', from: 2020 },
+    { key: '2010s', label: '2010s', from: 2010 },
+    { key: '2000s', label: '2000s', from: 2000 },
+    { key: '1990s', label: '1990s', from: 1990 },
+  ];
+  const ps = { area: 'all', sort: 'wins', decade: 'all', gender: 'all' };   // People list settings
   function directory(kind) {
     const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
     const sPlay = x => x.entries.reduce((n, e) => n + count(e.awards, 'Silver'), 0);
@@ -480,18 +487,57 @@
     }[kind];
     let all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
     if (kind === 'people') {
-      /* Narrow to one area of the awards; rank by wins, then Golds, then nominations. */
-      const area = AREAS.find(x => x.key === peopleArea) || AREAS[0];
-      const inArea = x => x.awards.filter(a => area.test(a.cat));
-      all = [...people.values()].map(x => ({ x, aw: inArea(x) }))
-        .filter(({ x, aw }) => area.key === 'all' || aw.length || (area.key === 'directing' && x.directed.length))
-        .sort((p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.x.directed.length - p.x.directed.length || p.x.name.localeCompare(q.x.name))
-        .map(({ x, aw }) => Object.assign(Object.create(x), { rankKey: wins(aw) || golds(aw) || aw.length || x.directed.length ? [wins(aw), golds(aw), aw.length, area.key === 'all' || area.key === 'directing' ? x.directed.length : 0].join('|') : '', areaSub: [aw.length ? `Wins ${wins(aw)} · Nominations ${aw.length}` : '', (area.key === 'all' || area.key === 'directing') && x.directed.length ? `Directed ${x.directed.length}` : '', area.key === 'all' && x.wrote.length ? 'Playwright' : ''].filter(Boolean).join(' · ') }));
+      /* Narrow by award area, decade and (for acting) gender, then sort. */
+      const area = AREAS.find(x => x.key === ps.area) || AREAS[0];
+      const dec = DECADES.find(d => d.key === ps.decade) || DECADES[0];
+      const inDecade = y => dec.key === 'all' || (y >= dec.from && y <= dec.from + 9);
+      const genderOk = c => area.key !== 'acting' || ps.gender === 'all' || c.endsWith(ps.gender === 'female' ? ' Female' : ' Male');
+      const showDir = area.key === 'all' || area.key === 'directing';
+      const cmp = {
+        wins: (p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.dir.length - p.dir.length,
+        noms: (p, q) => q.aw.length - p.aw.length || wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.dir.length - p.dir.length,
+        az: () => 0,
+      }[ps.sort];
+      const key = {
+        wins: r => (r.aw.length || r.dir.length) ? [wins(r.aw), golds(r.aw), r.aw.length, r.dir.length].join('|') : '',
+        noms: r => r.aw.length ? [r.aw.length, wins(r.aw), golds(r.aw), r.dir.length].join('|') : '',
+        az: () => '',
+      }[ps.sort];
+      all = [...people.values()].map(x => ({
+          x,
+          aw: x.awards.filter(a => area.test(a.cat) && inDecade(a.year) && genderOk(a.cat)),
+          dir: showDir ? x.directed.filter(e => inDecade(e.year)) : [],
+          wr: area.key === 'all' ? x.wrote.filter(e => inDecade(e.year)) : [],
+        }))
+        .filter(r => r.aw.length || r.dir.length || r.wr.length)
+        .sort((p, q) => cmp(p, q) || p.x.name.localeCompare(q.x.name))
+        .map(r => Object.assign(Object.create(r.x), {
+          rankKey: key(r),
+          areaSub: [r.aw.length ? `Wins ${wins(r.aw)} · Nominations ${r.aw.length}` : '', r.dir.length ? `Directed ${r.dir.length}` : '', r.wr.length ? 'Playwright' : ''].filter(Boolean).join(' · '),
+        }));
       conf.sub = x => x.areaSub;
     }
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} ${kind !== 'people' || peopleArea === 'all' ? 'in the archive' : peopleArea === 'directing' ? 'who directed an entry or were nominated for directing' : 'with a nomination in ' + AREAS.find(x => x.key === peopleArea).label.toLowerCase()}</p>
-    <div class="row">${kind === 'people' ? `<select id="da" aria-label="Show results for">${AREAS.map(a => `<option value="${a.key}" ${a.key === peopleArea ? 'selected' : ''}>${a.key === 'all' ? 'All results' : a.label}</option>`).join('')}</select>` : ''}<input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
-    if ($('#da')) $('#da').onchange = e => { peopleArea = e.target.value; directory('people'); };
+    const peopleLede = () => {
+      const what = ps.area === 'all' ? 'people' : ps.area === 'directing' ? 'who directed an entry or were nominated for directing'
+        : (w => `with ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} nomination`)((ps.area === 'acting' && ps.gender !== 'all' ? ps.gender + ' ' : '') + AREAS.find(x => x.key === ps.area).label.toLowerCase());
+      return `${all.length.toLocaleString()} ${what}${ps.decade === 'all' ? '' : ' in the ' + ps.decade}`;
+    };
+    const sel = (id, label, opts, cur) => `<select id="${id}" aria-label="${label}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? peopleLede() : all.length.toLocaleString() + ' in the archive'}</p>
+    ${kind === 'people' ? `<div class="row">
+      ${sel('da', 'Show results for', AREAS.map(a => [a.key, a.key === 'all' ? 'All results' : a.label]), ps.area)}
+      ${ps.area === 'acting' ? sel('dg', 'Gender', [['all', 'Female and male'], ['female', 'Female'], ['male', 'Male']], ps.gender) : ''}
+      ${sel('dd', 'Decade', DECADES.map(d => [d.key, d.label]), ps.decade)}
+      ${sel('ds', 'Sort by', [['wins', 'Sort: Wins'], ['noms', 'Sort: Nominations'], ['az', 'Sort: A–Z']], ps.sort)}
+    </div>` : ''}
+    <div class="row"><input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
+    if (kind === 'people') {
+      const set = (k, v) => { ps[k] = v; if (k === 'area' && v !== 'acting') ps.gender = 'all'; directory('people'); };
+      $('#da').onchange = e => set('area', e.target.value);
+      $('#dd').onchange = e => set('decade', e.target.value);
+      $('#ds').onchange = e => set('sort', e.target.value);
+      if ($('#dg')) $('#dg').onchange = e => set('gender', e.target.value);
+    }
     /* Ranks are worked out on the full list (ties share a number), so a name
        keeps its rank while the list is filtered. Nothing ranked = no number. */
     const rankOf = new Map();
