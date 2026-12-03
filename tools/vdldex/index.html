@@ -114,6 +114,10 @@
     .list { border-top: 1px solid var(--border); }
     .item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
     .yr { font-weight: 500; white-space: nowrap; }
+    /* Rank: small, dim, right-aligned in its own narrow column, so names still line up */
+    .item.ranked { grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; }
+    .rk { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; opacity: 0.85; }
+    .bar .rk { display: inline-block; min-width: 2em; margin-right: 6px; text-align: right; }
     .meta { color: var(--dim); font-size: 13px; }
     .badges { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; white-space: nowrap; font-size: 13px; }
     .m { display: inline-flex; align-items: center; gap: 4px; }
@@ -153,6 +157,7 @@
       .small .btn:last-child { grid-column: 1 / -1; }
       .item { grid-template-columns: auto minmax(0, 1fr); }
       .item > .badges, .item > .res { grid-column: 2; justify-content: flex-start; }
+      .item.ranked { grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px 10px; }
     }
     @media (max-width: 420px) {
       .big .btn { padding: 18px 16px; }
@@ -462,25 +467,34 @@
       all = [...people.values()].map(x => ({ x, aw: inArea(x) }))
         .filter(({ x, aw }) => area.key === 'all' || aw.length || (area.key === 'directing' && x.directed.length))
         .sort((p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.x.directed.length - p.x.directed.length || p.x.name.localeCompare(q.x.name))
-        .map(({ x, aw }) => Object.assign(Object.create(x), { areaSub: [aw.length ? `Wins ${wins(aw)} · Nominations ${aw.length}` : '', (area.key === 'all' || area.key === 'directing') && x.directed.length ? `Directed ${x.directed.length}` : '', area.key === 'all' && x.wrote.length ? 'Playwright' : ''].filter(Boolean).join(' · ') }));
+        .map(({ x, aw }) => Object.assign(Object.create(x), { rankKey: wins(aw) || golds(aw) || aw.length || x.directed.length ? [wins(aw), golds(aw), aw.length, area.key === 'all' || area.key === 'directing' ? x.directed.length : 0].join('|') : '', areaSub: [aw.length ? `Wins ${wins(aw)} · Nominations ${aw.length}` : '', (area.key === 'all' || area.key === 'directing') && x.directed.length ? `Directed ${x.directed.length}` : '', area.key === 'all' && x.wrote.length ? 'Playwright' : ''].filter(Boolean).join(' · ') }));
       conf.sub = x => x.areaSub;
     }
     view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} ${kind !== 'people' || peopleArea === 'all' ? 'in the archive' : peopleArea === 'directing' ? 'who directed an entry or were nominated for directing' : 'with a nomination in ' + AREAS.find(x => x.key === peopleArea).label.toLowerCase()}</p>
     <div class="row">${kind === 'people' ? `<select id="da" aria-label="Show results for">${AREAS.map(a => `<option value="${a.key}" ${a.key === peopleArea ? 'selected' : ''}>${a.key === 'all' ? 'All results' : a.label}</option>`).join('')}</select>` : ''}<input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
     if ($('#da')) $('#da').onchange = e => { peopleArea = e.target.value; directory('people'); };
-    const draw = t => {
-      const f = all.filter(x => !t || x.slug.includes(slug(t)));
-      $('#dl').innerHTML = f.slice(0, 100).map(x => `<div class="item"><span></span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
-      const m = $('#dm'); m.hidden = f.length <= 100 && f.length > 0;
-      m.textContent = f.length ? `Showing 100 of ${f.length.toLocaleString()}; type to narrow it down.` : 'No matches.';
+    /* Ranks are worked out on the full list (ties share a number), so a name
+       keeps its rank while the list is filtered. Nothing ranked = no number. */
+    const rankOf = new Map();
+    const keyOf = x => kind === 'people' ? x.rankKey : String(conf.score(x) || '');
+    let prev = null, rank = 0;
+    all.forEach((x, i) => { const k = keyOf(x); if (!k) return; if (k !== prev) rank = i + 1; prev = k; rankOf.set(x, rank); });
+    let limit = 100, term = '';
+    const draw = () => {
+      const f = all.filter(x => !term || x.slug.includes(slug(term)));
+      $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
+      const m = $('#dm');
+      m.hidden = f.length > 0 && f.length <= limit;
+      m.innerHTML = !f.length ? 'No matches.' : `Showing ${Math.min(limit, f.length).toLocaleString()} of ${f.length.toLocaleString()} <button class="chip" id="dmore" style="margin-left:10px">Show ${Math.min(100, f.length - limit)} more</button>`;
+      if ($('#dmore')) $('#dmore').onclick = () => { limit += 100; draw(); };
     };
-    draw('');
-    $('#df').oninput = e => draw(e.target.value);
+    draw();
+    $('#df').oninput = e => { term = e.target.value; limit = 100; draw(); };
   }
 
   /* ── Stats ── */
   function stats() {
-    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[2] || 0) - (a[2] || 0));   /* [html, value, tiebreak] */ const max = arr.length ? arr[0][1] : 1; return arr.slice(0, n).map(([html, v]) => `<div class="bar"><span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`).join(''); };
+    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[2] || 0) - (a[2] || 0));   /* [html, value, tiebreak] */ const max = arr.length ? arr[0][1] : 1; let r = 0; return arr.slice(0, n).map(([html, v, tb], i) => { if (!i || v !== arr[i - 1][1] || (tb || 0) !== (arr[i - 1][2] || 0)) r = i + 1; return `<div class="bar"><span><span class="rk">${r}</span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`; }).join(''); };
     const P = [...people.values()], C = [...companies.values()], Pl = [...plays.values()];
     const card = (t, body, note) => `<div class="card"><h3>${t}</h3>${note ? `<p class="lede" style="margin:-4px 0 6px">${note}</p>` : ''}${body}</div>`;
     view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Leaderboards across every entry and award since 1997</p>
@@ -492,7 +506,7 @@
       ${card('Most wins in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, wins(e.awards), golds(e.awards)])))}
       ${card('Most entries · companies', top(C.map(x => [L.company(x.name), x.entries.length])))}
       ${card('Most-staged plays', top(Pl.map(x => [L.play(x.name), x.entries.length])))}
-      ${card('Most productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
+      ${card('Most VDL productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
       ${card('Most-entered playwrights', top(P.map(x => [L.person(x.name), x.wrote.length])))}
     </div>`;
   }
