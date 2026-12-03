@@ -55,6 +55,7 @@ NAME_FIXES = {
     'Dawn Hinrichson': 'Dawn Hinrichsen',
     'Mark Strattford': 'Mark Stratford',
     'Maggie Mclnnes': 'Maggie McInnes',      # lower-case L for capital I
+    'Margaret Bailey': 'Margaret Bayley',
 }
 
 def fold(s):

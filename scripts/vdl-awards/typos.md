@@ -7,7 +7,7 @@ These are names and titles spelt more than one way, found while building the VDL
 
 ## Settled
 
-These are now applied across every year through `NAME_FIXES` in `parse.py`: Colin Morley, Terese Maurici-Ryan, Div Collins, Mel De Bono, Dina MacNamara, Andrew Oldroyd, Dawn Hinrichsen, Mark Stratford, Maggie McInnes. The matching VDLDex director credits (e.g. "Mel DeBono") are yours to update in the sheet.
+These are now applied across every year through `NAME_FIXES` in `parse.py`: Colin Morley, Terese Maurici-Ryan, Div Collins, Mel De Bono, Dina MacNamara, Andrew Oldroyd, Dawn Hinrichsen, Mark Stratford, Maggie McInnes, Margaret Bayley. VDLDex updated to match for Terese Maurici-Ryan and Mel De Bono.
 
 ## 1. People spelt more than one way
 
@@ -16,7 +16,6 @@ These are now applied across every year through `NAME_FIXES` in `parse.py`: Coli
 | Person | Spellings (year) | Likely correct |
 |---|---|---|
 | Nicholas Opolski | Nicholas Opolski✱ (2013, 2021, 2022, 2025) · Nick Opolski✱ (2018, 2022) | Possibly a deliberate nickname; your call |
-| Margaret Bayley | Margaret Bailey✱ (2008, 2010) · Margaret Bayley✱ (2013, 2015) | Bayley (Lilydale costumes with Sylvia Carr) |
 | Annie Laurenson | Annie Laurensen✱ (1998) · Annie Laurenson✱ (2018, 2022, 2024) | Laurenson |
 | Joan Crosland | Joan Crossland✱ (2004) · Joan Crosland✱ (2005, her Gold) | Crosland |
 | Stelios Karagiannis | Stelios Karagianis✱ (2004) · Stelios Karagiannis✱ (2001, 2005–2007) | Karagiannis |
@@ -60,7 +59,7 @@ These are now applied across every year through `NAME_FIXES` in `parse.py`: Coli
 ## 3. Your VDLDex tab
 
 - **Definite typos:** Charles **Dickins** (2001, *Great Expectations*); Terrence/**Terence** McNally (both spellings used).
-- **Probably the same person:** Vicki/**Vicky** Smith; Mel De Bono/**DeBono**; Brian/**Bryan** Thomas.
+- **Probably the same person:** Vicki/**Vicky** Smith; Brian/**Bryan** Thomas.
 - **Same play, two spellings:** *Rumors*/*Rumours*; *Gas Light*/*Gaslight*; *Witness For The Prosecution* with and without "The". Several more differ only in capitals, e.g. *Death Of A Salesman* / *Death of a Salesman*.
 - **Mansfield's society:** "Mansfield" (2023) vs "MMUDS" (2003, 2005, 2007). Pick one so the company's history links up.
 - **Fixed already:** 2003 *Someone Who'll Watch Over Me* / *Set The Traps* (you corrected these).
