@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>VDLdex — Blake Stringer</title>
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://www.blakestringer.com/tools/vdldex">
   <meta property="og:title" content="VDLdex | Blake Stringer">
-  <meta property="og:description" content="The Victorian Drama League entrants archive, 1997–2026. Search and filter productions by company, year, genre, director, and playwright.">
+  <meta property="og:description" content="The Victorian Drama League archive, 1997–2026: every entry, nomination and award, searchable by play, person and company.">
   <link rel="icon" type="image/png" href="/Images/favicon.png">
   <!-- iOS "Add to Home Screen" uses apple-touch-icon (not rel=icon). -->
   <link rel="apple-touch-icon" sizes="180x180" href="/Images/favicon.png">
@@ -20,520 +20,149 @@
   <meta name="twitter:image" content="https://www.blakestringer.com/Images/meta-og.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* VDLdex: one search, then sections (Entries, Awards, People, Companies,
+       Plays, Stats, Quiz) and a profile page for every person, company and
+       play. Routes live in the URL hash (#person-blake-stringer) so the back
+       button works and any page can be linked. */
+    *, *::before, *::after { box-sizing: border-box; }
+    * { min-width: 0; }
 
     :root {
-      --lime:   #D4FF1A;
-      --purple: #9933FF;
-      --black:  #0a0a0a;
-      --bg:     #f5f5f0;
-      --bg2:    #ffffff;
-      --text:   #111111;
-      --dim:    rgba(0,0,0,0.42);
-      --border: rgba(0,0,0,0.1);
-      --row-alt:   rgba(0,0,0,0.025);
-      --row-hover: rgba(153,51,255,0.04);
-      --th-bg:  var(--purple);
-      --th-txt: var(--lime);
+      --lime: #D4FF1A; --purple: #9933FF; --black: #0a0a0a;
+      --gold: #c9971c; --silver: #8d96a0;
+      --bg: #f5f5f0; --bg2: #ffffff; --text: #111111;
+      --dim: rgba(0,0,0,0.55); --border: rgba(0,0,0,0.1);
+      --link: #7a1fdc;
     }
     [data-theme="dark"] {
-      --bg:     #0e0e0e;
-      --bg2:    #141414;
-      --text:   rgba(255,255,255,0.85);
-      --dim:    rgba(255,255,255,0.35);
-      --border: rgba(255,255,255,0.08);
-      --row-alt:   rgba(255,255,255,0.025);
-      --row-hover: rgba(153,51,255,0.07);
-    }
-    [data-theme="terminal"] {
-      --bg:     #000000;
-      --bg2:    #050505;
-      --text:   #D4FF1A;
-      --dim:    rgba(212,255,26,0.4);
-      --border: rgba(212,255,26,0.14);
-      --row-alt:   rgba(212,255,26,0.022);
-      --row-hover: rgba(212,255,26,0.05);
-      --th-bg:  #000;
-      --th-txt: #D4FF1A;
+      --bg: #0e0e0e; --bg2: #161616; --text: rgba(255,255,255,0.88);
+      --dim: rgba(255,255,255,0.5); --border: rgba(255,255,255,0.1);
+      --link: #c08bff;
     }
 
     html { font-size: 15px; }
-    body {
-      font-family: 'DM Mono', monospace;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background 0.2s, color 0.2s;
-      overflow-x: hidden;
-    }
+    body { margin: 0; font-family: 'DM Mono', ui-monospace, monospace; background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; overflow-x: clip; transition: background .2s, color .2s; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
 
-    /* ── HEADER — matches Theatredex exactly ── */
-    .vd-header {
-      background: var(--black);
-      padding: 28px 48px 24px;
-    }
-    .vd-header-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .vd-back {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      color: rgba(212,255,26,0.55);
-      text-decoration: none;
-      transition: color 0.2s;
-      padding-top: 6px;
-    }
-    .vd-back:hover { color: var(--lime); }
-    .vd-header-actions { display: flex; align-items: center; gap: 10px; }
-    .vd-font-btn,
-    .vd-theme-btn {
-      background: none;
-      border: 1px solid rgba(212,255,26,0.25);
-      color: rgba(212,255,26,0.7);
-      width: 44px; height: 44px;
-      border-radius: 2px;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.2s;
-      flex-shrink: 0;
-      line-height: 1;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .pad { padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+
+    /* ── Header (same look as before) ── */
+    .vd-header { background: var(--black); padding-top: calc(env(safe-area-inset-top, 0px) + 22px); padding-bottom: 20px; }
+    .vd-header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .vd-back { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(212,255,26,0.6); }
+    .vd-back:hover { color: var(--lime); text-decoration: none; }
+    .vd-header-actions { display: flex; gap: 10px; }
+    .vd-font-btn, .vd-theme-btn { background: none; border: 1px solid rgba(212,255,26,0.25); color: rgba(212,255,26,0.75); width: 44px; height: 44px; border-radius: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .vd-theme-btn { font-size: 16px; }
-    .vd-font-btn  { font-size: 13px; font-family: 'DM Mono', monospace; letter-spacing: -0.5px; }
-    .vd-theme-btn:hover,
-    .vd-font-btn:hover  { border-color: var(--lime); color: var(--lime); }
+    .vd-font-btn { font-size: 13px; letter-spacing: -0.5px; }
+    .vd-font-btn:hover, .vd-theme-btn:hover { border-color: var(--lime); color: var(--lime); }
     .vd-font-btn.active { background: rgba(212,255,26,0.15); border-color: var(--lime); color: var(--lime); }
-    .vd-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(52px, 9vw, 104px);
-      letter-spacing: 6px;
-      line-height: 1;
-      color: var(--lime);
-    }
-    .vd-subtitle {
-      font-family: 'DM Mono', monospace;
-      font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
-      color: rgba(212,255,26,0.5);
-      margin-top: 6px;
-    }
+    .vd-title { font: 400 clamp(56px, 11vw, 104px)/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 6px; color: var(--lime); margin: 8px 0 2px; }
+    .vd-title a { color: inherit; }
+    .vd-title a:hover { text-decoration: none; }
+    .vd-subtitle { color: rgba(255,255,255,0.55); font-size: 13px; margin: 0; }
 
-    /* ── CONTROLS ── */
-    .vd-controls {
-      padding: 18px 48px; display: flex; flex-direction: column; gap: 14px;
-      background: var(--bg2);
-      border-bottom: 1px solid var(--border);
-    }
-    .vd-search-wrap { position: relative; }
-    .vd-search {
-      width: 100%; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 2px;
-      color: var(--text); font-family: 'DM Mono', monospace;
-      font-size: 13px; padding: 11px 38px 11px 14px;
-      outline: none; transition: border-color 0.15s;
-    }
-    .vd-search::placeholder { color: var(--dim); }
-    .vd-search:focus { border-color: var(--purple); }
-    [data-theme="terminal"] .vd-search:focus { border-color: var(--lime); }
-    .vd-search-clear {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--dim); font-size: 14px;
-      cursor: pointer; display: none; padding: 0; line-height: 1;
-    }
+    main { padding-block: 10px 64px; }
+    .crumb { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; margin: 18px 0 6px; color: var(--dim); }
+    .msg { color: var(--dim); font-size: 13px; margin: 28px 0; }
 
-    /* Company dropdown */
-    .vd-filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .vd-filter-label {
-      font-size: 10px; letter-spacing: 2px; color: var(--dim);
-      flex-shrink: 0; text-transform: uppercase;
-      width: 62px; /* fixed width so Genre and Decade labels align chips */
-    }
-    .vd-select {
-      flex: 1; max-width: 320px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 2px;
-      color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px;
-      padding: 8px 30px 8px 12px; outline: none; cursor: pointer;
-      transition: border-color 0.15s; appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(0,0,0,0.3)'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 12px center;
-    }
-    [data-theme="dark"] .vd-select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,0.3)'/%3E%3C/svg%3E");
-    }
-    [data-theme="terminal"] .vd-select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(212,255,26,0.4)'/%3E%3C/svg%3E");
-    }
-    .vd-select:focus { border-color: var(--purple); }
-    [data-theme="terminal"] .vd-select:focus { border-color: var(--lime); }
-    .vd-select option { background: var(--bg2); color: var(--text); }
+    /* ── Home ── */
+    .search { position: relative; margin: 26px 0 22px; }
+    .search input { width: 100%; font: 16px 'DM Mono', monospace; padding: 16px 18px; border: 2px solid var(--text); background: var(--bg2); color: var(--text); border-radius: 2px; }
+    .search input:focus { outline: 3px solid var(--purple); outline-offset: 1px; }
+    .hits { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg2); border: 1px solid var(--border); z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .hits h4 { margin: 0; padding: 8px 16px 2px; font-size: 13px; font-weight: 400; color: var(--dim); }
+    .hits a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; color: var(--text); }
+    .hits a:hover, .hits a:focus { background: rgba(153,51,255,0.12); text-decoration: none; }
+    .hits small { color: var(--dim); white-space: nowrap; }
+    .big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .small { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .btn { display: block; background: var(--bg2); border: 1px solid var(--border); border-radius: 2px; padding: 18px; color: var(--text); min-height: 44px; transition: border-color .15s, transform .15s; }
+    .btn:hover { border-color: var(--purple); text-decoration: none; transform: translateY(-1px); }
+    .btn b { display: block; font: 400 30px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 2px; }
+    .btn span { display: block; font-size: 13px; color: var(--dim); margin-top: 6px; }
+    .big .btn { background: var(--purple); border-color: var(--purple); color: var(--lime); padding: 24px 22px; }
+    .big .btn b { font-size: clamp(40px, 6vw, 56px); }
+    .big .btn span { color: rgba(255,255,255,0.82); }
+    .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 22px; font-size: 13px; color: var(--dim); }
+    .facts b { color: var(--text); font-weight: 500; }
 
-    .vd-chip {
-      background: none; border: 1px solid var(--border); color: var(--dim);
-      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
-      text-transform: uppercase; padding: 5px 12px; cursor: pointer; border-radius: 2px;
-      transition: background 0.12s, border-color 0.12s, color 0.12s; white-space: nowrap;
-    }
-    .vd-chip:hover { border-color: var(--purple); color: var(--purple); }
-    .vd-chip.active { background: var(--purple); border-color: var(--purple); color: var(--lime); }
-    [data-theme="terminal"] .vd-chip { border-color: rgba(212,255,26,0.18); color: rgba(212,255,26,0.42); }
-    [data-theme="terminal"] .vd-chip:hover { border-color: var(--lime); color: var(--lime); }
-    [data-theme="terminal"] .vd-chip.active { background: var(--lime); border-color: var(--lime); color: #000; }
+    /* ── Shared ── */
+    h2 { font: 400 clamp(36px, 6vw, 56px)/1.05 'Bebas Neue', Impact, sans-serif; letter-spacing: 2px; margin: 6px 0 4px; }
+    h3 { font: 400 24px/1.1 'Bebas Neue', Impact, sans-serif; letter-spacing: 1.5px; margin: 0 0 8px; }
+    .section { margin-top: 28px; }
+    .lede { color: var(--dim); font-size: 13px; margin: 0 0 18px; }
+    .tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 10px; margin: 16px 0 24px; }
+    .tally div { background: var(--bg2); border: 1px solid var(--border); padding: 12px 14px; }
+    .tally b { display: block; font: 400 40px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 1px; }
+    .tally span { font-size: 13px; color: var(--dim); }
+    .tally .g b { color: var(--gold); }
+    .tally .s b { color: var(--silver); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: var(--bg2); padding: 6px 11px; border-radius: 2px; cursor: pointer; font-size: 13px; min-height: 36px; }
+    .chip:hover { border-color: var(--purple); }
+    .chip.on { background: var(--purple); border-color: var(--purple); color: var(--lime); }
+    select, .filter { font: 16px 'DM Mono', monospace; padding: 9px 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); border-radius: 2px; max-width: 100%; }
+    select option { background: var(--bg2); color: var(--text); }
+    .list { border-top: 1px solid var(--border); }
+    .item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
+    .yr { font-weight: 500; white-space: nowrap; }
+    .meta { color: var(--dim); font-size: 13px; }
+    .badges { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; white-space: nowrap; font-size: 13px; }
+    .m { display: inline-flex; align-items: center; gap: 4px; }
+    .m i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2); }
+    .m.g i { background: var(--gold); }
+    .m.s i { background: var(--silver); }
+    .m.n { color: var(--dim); }
+    .res { font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .res.Gold { color: var(--gold); }
+    .res.Silver { color: var(--silver); }
+    .res.Nominee { color: var(--dim); font-weight: 400; }
+    .who { font-weight: 500; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: var(--bg2); border: 1px solid var(--border); padding: 16px; }
+    .card ol { list-style: none; margin: 0; padding: 0; }
+    .card li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; }
+    .card li:first-child { border-top: 0; }
+    .card li.nom { opacity: 0.78; }
+    .card .who { font-size: 14px; }
+    .stack > .card + .card { margin-top: 12px; }
+    .more { margin-top: 14px; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; padding: 5px 0; }
+    .bar .track { grid-column: 1 / -1; height: 6px; background: var(--border); }
+    .bar .track i { display: block; height: 100%; background: var(--purple); }
+    .quiz { max-width: 640px; }
+    .q { font-size: 18px; line-height: 1.45; margin: 8px 0 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt { text-align: left; padding: 14px 16px; border: 1px solid var(--border); background: var(--bg2); cursor: pointer; border-radius: 2px; min-height: 48px; }
+    .opt:hover:not([disabled]) { border-color: var(--purple); }
+    .opt.right { border-color: #2f9e44; background: rgba(47,158,68,0.16); }
+    .opt.wrong { border-color: #d9480f; background: rgba(217,72,15,0.14); }
+    .opt[disabled] { cursor: default; }
 
-    /* Tools row (Insights toggle lives here) */
-    .vd-tools-chip {
-      background: none; border: 1px solid var(--border); color: var(--dim);
-      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
-      text-transform: uppercase; padding: 5px 12px; cursor: pointer; border-radius: 2px;
-      transition: background 0.12s, border-color 0.12s, color 0.12s; white-space: nowrap;
+    @media (max-width: 720px) {
+      .small { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .small .btn:last-child { grid-column: 1 / -1; }
+      .item { grid-template-columns: auto minmax(0, 1fr); }
+      .item > .badges, .item > .res { grid-column: 2; justify-content: flex-start; }
     }
-    .vd-tools-chip:hover { border-color: var(--purple); color: var(--purple); }
-    .vd-tools-chip.active { background: var(--purple); border-color: var(--purple); color: var(--lime); }
-    [data-theme="terminal"] .vd-tools-chip { border-color: rgba(212,255,26,0.18); color: rgba(212,255,26,0.42); }
-    [data-theme="terminal"] .vd-tools-chip:hover { border-color: var(--lime); color: var(--lime); }
-    [data-theme="terminal"] .vd-tools-chip.active { background: var(--lime); border-color: var(--lime); color: #000; }
-
-    /* ── RESULTS BAR ── */
-    .vd-results-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 48px; border-bottom: 1px solid var(--border);
+    @media (max-width: 420px) {
+      .big .btn { padding: 18px 16px; }
+      .cards { grid-template-columns: minmax(0, 1fr); }
     }
-    .vd-count { font-size: 10px; letter-spacing: 2px; color: var(--dim); }
-    .vd-clear-all {
-      background: none; border: none; color: var(--dim);
-      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px;
-      cursor: pointer; text-decoration: underline; display: none; padding: 0;
-    }
-    .vd-clear-all:hover { color: var(--purple); }
-    [data-theme="terminal"] .vd-clear-all:hover { color: var(--lime); }
-
-    /* ── INSIGHTS PANEL ── */
-    .vd-insights {
-      display: none;
-      padding: 24px 48px 28px;
-      background: var(--bg2);
-      border-bottom: 2px solid var(--border);
-    }
-    .vd-insights.open { display: block; }
-    .vd-insights-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .vd-ins-card {
-      border: 1px solid var(--border); border-radius: 2px; padding: 18px 20px;
-      display: flex; flex-direction: column;
-      min-width: 0; overflow: hidden;
-    }
-    .vd-ins-title {
-      font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
-      color: var(--purple); margin-bottom: 14px; font-weight: 500; flex-shrink: 0;
-    }
-    [data-theme="terminal"] .vd-ins-title { color: var(--lime); }
-    .vd-ins-list {
-      overflow-y: auto; max-height: 280px;
-      /* hide scrollbar visually but keep functional */
-      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
-    }
-    .vd-ins-list::-webkit-scrollbar { width: 3px; }
-    .vd-ins-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-    .vd-ins-row {
-      padding: 6px 0; border-bottom: 1px solid var(--border);
-      font-size: 12px;
-    }
-    .vd-ins-row:last-child { border-bottom: none; }
-    .vd-ins-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .vd-ins-name { color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vd-ins-count {
-      font-size: 11px; letter-spacing: 1px; color: var(--purple); flex-shrink: 0; font-weight: 500;
-    }
-    [data-theme="terminal"] .vd-ins-count { color: var(--lime); }
-    .vd-ins-bar-track {
-      height: 3px; background: var(--border); border-radius: 2px; margin-top: 5px;
-    }
-    .vd-ins-bar-fill {
-      height: 3px; background: var(--purple); border-radius: 2px;
-    }
-    [data-theme="terminal"] .vd-ins-bar-fill { background: var(--lime); }
-
-    /* ── TABLE ── */
-    .vd-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .vd-table {
-      width: 100%; border-collapse: collapse;
-      font-family: 'DM Mono', monospace; font-size: 13px; min-width: 720px;
-    }
-    .vd-table thead th {
-      background: var(--th-bg); color: var(--th-txt);
-      font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500;
-      padding: 12px 14px; text-align: left; white-space: nowrap;
-      cursor: pointer; user-select: none; transition: opacity 0.15s;
-    }
-    .vd-table thead th:hover { opacity: 0.82; }
-    .vd-table thead th.vd-sorted { color: #fff; }
-    [data-theme="terminal"] .vd-table thead th.vd-sorted { color: #000; }
-    .vd-sort-arrow { margin-left: 4px; font-size: 8px; opacity: 0.45; }
-    .vd-table thead th.vd-sorted .vd-sort-arrow { opacity: 1; }
-    .vd-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.08s; }
-    .vd-table tbody tr:nth-child(even) { background: var(--row-alt); }
-    .vd-table tbody tr:hover { background: var(--row-hover); }
-    .vd-table tbody td { padding: 12px 14px; vertical-align: top; line-height: 1.5; color: var(--text); }
-    .vd-table tbody td.vd-year { color: var(--dim); font-size: 12px; white-space: nowrap; width: 64px; }
-    .vd-table tbody td.vd-production { font-weight: 500; }
-
-    /* Genre badges — Comedy = Lyrebird silver, Drama = VDL yellow, others = purple */
-    .vd-genre-badge {
-      display: inline-block; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 2px; white-space: nowrap;
-      background: rgba(153,51,255,0.1); color: var(--purple);
-    }
-    [data-theme="dark"]     .vd-genre-badge { background: rgba(153,51,255,0.15); }
-    [data-theme="terminal"] .vd-genre-badge { background: rgba(212,255,26,0.1); color: var(--lime); }
-
-    .vd-genre-badge.vd-genre-comedy {
-      background: rgba(0,0,0,0.07); color: #3a3a3a;
-    }
-    [data-theme="dark"]     .vd-genre-badge.vd-genre-comedy { color: #e8e8e8; background: rgba(255,255,255,0.12); }
-    [data-theme="terminal"] .vd-genre-badge.vd-genre-comedy { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.09); }
-
-    .vd-genre-badge.vd-genre-drama {
-      background: rgba(220,96,0,0.13); color: #e06000;
-    }
-    [data-theme="dark"]     .vd-genre-badge.vd-genre-drama { color: #ff8000; background: rgba(255,128,0,0.20); }
-    [data-theme="terminal"] .vd-genre-badge.vd-genre-drama { color: #ff8000; background: rgba(255,128,0,0.14); }
-
-    mark { background: rgba(212,255,26,0.3); color: inherit; border-radius: 1px; }
-
-    /* Visually-hidden (for table caption / screen-reader-only text) */
-    .vd-sr-only {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-    }
-
-    /* ── FOCUS-VISIBLE ── */
-    :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
-    [data-theme="dark"]     :focus-visible,
-    [data-theme="terminal"] :focus-visible { outline-color: var(--lime); }
-
-    /* ── STATES ── */
-    .vd-message {
-      padding: 60px 20px; text-align: center;
-      font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim);
-    }
-    .vd-message.loading { animation: vd-pulse 1.5s ease-in-out infinite; }
-    @keyframes vd-pulse { 0%,100%{opacity:0.35} 50%{opacity:1} }
-
-    /* ── JUMP TO TOP ── */
-    .vd-jump-top {
-      position: fixed;
-      bottom: 24px; right: 24px;
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      background: var(--purple);
-      color: #fff;
-      border: none;
-      font-size: 18px; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      opacity: 0; pointer-events: none;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
-      transition: opacity 0.25s, transform 0.2s;
-      z-index: 200;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .vd-jump-top.visible { opacity: 1; pointer-events: auto; }
-    .vd-jump-top:hover { transform: translateY(-2px); }
-    [data-theme="dark"]     .vd-jump-top,
-    [data-theme="terminal"] .vd-jump-top { background: var(--lime); color: #000; }
-
-    /* ── MOBILE ── */
-    @media (max-width: 639px) {
-      .vd-header { padding: 18px 16px 20px; }
-      .vd-title { font-size: clamp(46px, 13vw, 80px); }
-
-      /* Controls stay sticky but compact */
-      .vd-controls { padding: 12px 16px; gap: 10px; }
-
-      /* 16px prevents iOS auto-zoom on focus */
-      .vd-search { font-size: 16px; }
-
-      /* Filter rows scroll horizontally instead of wrapping */
-      .vd-filter-row {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 2px;
-      }
-      .vd-filter-row::-webkit-scrollbar { display: none; }
-
-      /* Tighter label so chips have more room */
-      .vd-filter-label { width: 50px; font-size: 9px; flex-shrink: 0; }
-
-      /* Company select fills the remaining row width */
-      .vd-select { width: 100%; max-width: none; flex: 1; min-width: 0; }
-
-      .vd-results-bar { padding: 8px 16px; }
-
-      /* Insights: contain width, single column */
-      .vd-insights { padding: 14px 0 18px; overflow: hidden; }
-      .vd-insights-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 0 16px;
-        overflow: hidden;
-      }
-      .vd-ins-bar-track { overflow: hidden; }
-
-      /* Jump button closer to edge on small screens */
-      .vd-jump-top { bottom: 16px; right: 16px; }
-
-      /* ── Table → Theatredex-style cards ── */
-      .vd-table-wrap { overflow-x: unset; overflow: hidden; }
-      .vd-table, .vd-table tbody, .vd-table tr, .vd-table td { display: block; width: 100%; min-width: 0; }
-      .vd-table thead { display: none; }
-
-      /* Each row becomes a card */
-      .vd-table tbody tr {
-        background: var(--bg2);
-        margin: 0 12px 8px;
-        border: 1px solid var(--border);
-        border-radius: 3px;
-        padding: 14px 16px;
-        display: flex; flex-direction: column; gap: 4px;
-        width: auto;
-      }
-      .vd-table tbody td { padding: 0; border: none; width: 100%; }
-
-      /* Year — small dim label above title */
-      .vd-table tbody td.vd-year {
-        font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim);
-      }
-
-      /* Production title — Bebas Neue, purple, like Theatredex */
-      .vd-table tbody td.vd-production {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 22px; letter-spacing: 2px; line-height: 1.1;
-        color: var(--purple); font-weight: normal;
-      }
-      [data-theme="dark"]     .vd-table tbody td.vd-production { color: var(--lime); }
-      [data-theme="terminal"] .vd-table tbody td.vd-production { color: #ffffff; }
-
-      /* Company — small uppercase */
-      .vd-table tbody td.vd-company {
-        font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--dim);
-        margin-bottom: 2px;
-      }
-
-      /* Genre badge */
-      .vd-table tbody td.vd-genre { margin-top: 2px; }
-
-      /* Director / Playwright — labelled rows, same size as label */
-      .vd-table tbody td.vd-director,
-      .vd-table tbody td.vd-playwright { font-size: 9px; letter-spacing: 1.5px; color: var(--text); }
-      .vd-table tbody td.vd-director::before   { content: 'DIRECTOR · ';   color: var(--dim); }
-      .vd-table tbody td.vd-playwright::before { content: 'PLAYWRIGHT · '; color: var(--dim); }
-    }
-    @media (min-width: 640px) and (max-width: 1023px) {
-      .vd-header { padding: 22px 28px 26px; }
-      .vd-controls { padding: 16px 28px; }
-      .vd-results-bar { padding: 10px 28px; }
-      .vd-insights { padding: 20px 28px 24px; }
-    }
-    /* ── VDL QUIZ ── */
-    .vd-header-btn-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    .vd-header-btn {
-      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
-      color: var(--lime); background: none; border: 1px solid var(--lime);
-      padding: 7px 14px; border-radius: 2px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-      transition: all 0.2s; white-space: nowrap;
-    }
-    .vd-header-btn:hover { background: var(--lime); color: var(--black); }
-    .vd-quiz-overlay {
-      display: none; position: fixed; inset: 0; z-index: 9000;
-      background: rgba(0,0,0,0.92); align-items: center; justify-content: center; padding: 20px;
-    }
-    .vd-quiz-overlay.open { display: flex; }
-    .vd-quiz-modal {
-      width: 100%; max-width: 680px; background: var(--black); border: 2px solid var(--lime);
-      display: flex; flex-direction: column;
-    }
-    .vd-quiz-topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-bottom: 1px solid rgba(212,255,26,0.2); flex-shrink: 0;
-    }
-    .vd-quiz-label {
-      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
-      color: rgba(212,255,26,0.6);
-    }
-    .vd-quiz-close {
-      font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
-      background: none; border: 1px solid rgba(212,255,26,0.35); color: rgba(212,255,26,0.7);
-      padding: 5px 11px; line-height: 1.6; text-align: center; cursor: pointer; transition: all 0.2s;
-    }
-    .vd-quiz-close:hover { background: var(--purple); border-color: var(--purple); color: var(--lime); }
-    .vd-quiz-body { padding: 28px 24px; display: flex; flex-direction: column; gap: 20px; }
-    .vd-quiz-q {
-      font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.7;
-      color: rgba(255,255,255,0.9); letter-spacing: 0.3px; min-height: 48px;
-    }
-    .vd-quiz-opts { display: flex; flex-direction: column; gap: 8px; }
-    .vd-quiz-opt {
-      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.5px; line-height: 1.4;
-      text-align: left; padding: 10px 14px; cursor: pointer;
-      background: none; border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.7);
-      transition: all 0.15s;
-    }
-    .vd-quiz-opt:hover:not(:disabled) { border-color: var(--lime); color: var(--lime); }
-    .vd-quiz-opt:disabled { cursor: default; }
-    .vd-quiz-opt.correct { border-color: #4ade80; background: rgba(74,222,128,0.1); color: #4ade80; }
-    .vd-quiz-opt.wrong   { border-color: #f87171; background: rgba(248,113,113,0.1); color: #f87171; }
-    .vd-quiz-footer {
-      display: flex; align-items: center; gap: 12px; padding: 0 24px 24px;
-    }
-    .vd-quiz-result {
-      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      flex: 1;
-    }
-    .vd-quiz-result.ok  { color: #4ade80; }
-    .vd-quiz-result.bad { color: #f87171; }
-    .vd-quiz-next {
-      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
-      padding: 8px 16px; background: none; border: 1px solid var(--lime); color: var(--lime);
-      cursor: pointer; transition: all 0.2s;
-    }
-    .vd-quiz-next:hover { background: var(--lime); color: var(--black); }
-    @media (max-width: 639px) {
-      .vd-quiz-overlay { padding: 0; }
-      .vd-quiz-modal { max-height: 100dvh; overflow-y: auto; }
-      .vd-quiz-body { padding: 20px 16px; }
-      .vd-quiz-footer { padding: 0 16px 20px; }
-      .vd-quiz-q { font-size: 15px; }
-      .vd-quiz-opt { font-size: 13px; padding: 12px 14px; }
-    }
-
-    /* ── REDUCED MOTION ── */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .001ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-
   </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header class="vd-header">
+<header class="vd-header pad"><div class="wrap">
   <div class="vd-header-top">
     <a class="vd-back" href="/">← blakestringer.com</a>
     <div class="vd-header-actions">
@@ -541,602 +170,378 @@
       <button class="vd-theme-btn" id="vd-theme-btn" title="Toggle theme" aria-label="Toggle theme"></button>
     </div>
   </div>
-  <h1 class="vd-title">VDLdex</h1>
-  <p class="vd-subtitle">The Victorian Drama League Entrants Archive ·<br>1997–2026</p>
-  <div class="vd-header-btn-row">
-    <button id="vd-quiz-btn" class="vd-header-btn">VDL Quiz ◈</button>
-  </div>
-</header>
+  <h1 class="vd-title"><a href="#" title="VDLdex home">VDLdex</a></h1>
+  <p class="vd-subtitle">The Victorian Drama League archive · entrants and awards, 1997–2026</p>
+</div></header>
 
-<!-- CONTROLS -->
-<div class="vd-controls">
-  <div class="vd-search-wrap">
-    <input id="vd-search" class="vd-search" type="search" aria-label="Search productions, companies, directors, and playwrights" placeholder="Search production, company, director, playwright…" autocomplete="off" spellcheck="false">
-    <button id="vd-search-clear" class="vd-search-clear" aria-label="Clear">✕</button>
-  </div>
-  <div class="vd-filter-row">
-    <span class="vd-filter-label">Company</span>
-    <select id="vd-company-select" class="vd-select">
-      <option value="all">All Companies</option>
-    </select>
-  </div>
-  <div class="vd-filter-row">
-    <span class="vd-filter-label">Year</span>
-    <select id="vd-year-select" class="vd-select">
-      <option value="all">All Years</option>
-    </select>
-  </div>
-  <div class="vd-filter-row" id="vd-genre-row">
-    <span class="vd-filter-label">Genre</span>
-  </div>
-  <div class="vd-filter-row">
-    <span class="vd-filter-label">Tools</span>
-    <button class="vd-tools-chip" id="vd-insights-toggle">Insights</button>
-  </div>
-</div>
-
-<!-- RESULTS BAR -->
-<div class="vd-results-bar">
-  <span class="vd-count" id="vd-count">—</span>
-  <button class="vd-clear-all" id="vd-clear-all">Clear all filters</button>
-</div>
-
-<!-- INSIGHTS PANEL -->
-<div class="vd-insights" id="vd-insights">
-  <div class="vd-insights-grid" id="vd-insights-grid">
-    <div class="vd-ins-card"><div class="vd-ins-title">Loading…</div></div>
-  </div>
-</div>
-
-<!-- TABLE -->
-<div class="vd-table-wrap">
-  <table class="vd-table">
-    <caption class="vd-sr-only">Victorian Drama League entrants archive. Use the column headers to sort; press Enter or Space on a header to sort by that column.</caption>
-    <thead>
-      <tr>
-        <th scope="col" tabindex="0" role="button" aria-sort="descending" data-col="YEAR" class="vd-sorted">Year <span class="vd-sort-arrow">↓</span></th>
-        <th scope="col" tabindex="0" role="button" aria-sort="none" data-col="PRODUCTION">Production <span class="vd-sort-arrow">↕</span></th>
-        <th scope="col" tabindex="0" role="button" aria-sort="none" data-col="COMPANY">Company <span class="vd-sort-arrow">↕</span></th>
-        <th scope="col" tabindex="0" role="button" aria-sort="none" data-col="GENRE">Genre <span class="vd-sort-arrow">↕</span></th>
-        <th scope="col" tabindex="0" role="button" aria-sort="none" data-col="DIRECTOR">Director <span class="vd-sort-arrow">↕</span></th>
-        <th scope="col" tabindex="0" role="button" aria-sort="none" data-col="PLAYWRIGHT">Playwright <span class="vd-sort-arrow">↕</span></th>
-      </tr>
-    </thead>
-    <tbody id="vd-tbody">
-      <tr><td colspan="6" class="vd-message loading">Loading data…</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<button class="vd-jump-top" id="vd-jump-top" aria-label="Back to top">↑</button>
-
-<div class="vd-quiz-overlay" id="vd-quiz-overlay">
-  <div class="vd-quiz-modal">
-    <div class="vd-quiz-topbar">
-      <span class="vd-quiz-label">VDL Quiz</span>
-      <button class="vd-quiz-close" id="vd-quiz-close">ESC<br>CLOSE</button>
-    </div>
-    <div class="vd-quiz-body">
-      <div class="vd-quiz-q" id="vd-quiz-q"></div>
-      <div class="vd-quiz-opts" id="vd-quiz-opts"></div>
-    </div>
-    <div class="vd-quiz-footer">
-      <span class="vd-quiz-result" id="vd-quiz-result"></span>
-      <button class="vd-quiz-next" id="vd-quiz-next" hidden>Next Question →</button>
-    </div>
-  </div>
-</div>
+<main class="pad"><div class="wrap" id="view" aria-live="polite">
+  <p class="msg">Loading the archive…</p>
+</div></main>
 
 <script>
-/* ── SVG icons matching Theatredex ── */
-const sunSVG  = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.93" y2="5.93"/><line x1="18.07" y1="18.07" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.93" y2="18.07"/><line x1="18.07" y1="5.93" x2="19.78" y2="4.22"/></svg>`;
-
-/* ── Theme ── */
+/* ── Theme (light / dark, remembered) ── */
 (function () {
-  const CYCLE = ['light', 'dark'];
-  const themeBtn = document.getElementById('vd-theme-btn');
-
-  function iconFor(t) {
-    return t === 'dark' ? sunSVG : '☾';
-  }
-
-  /* Terminal mode has been removed; fold any leftover terminal preference into dark. */
-  let t = sessionStorage.getItem('theme') || localStorage.getItem('theme') || 'dark';
+  const sun = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.93" y2="5.93"/><line x1="18.07" y1="18.07" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.93" y2="18.07"/><line x1="18.07" y1="5.93" x2="19.78" y2="4.22"/></svg>';
+  const btn = document.getElementById('vd-theme-btn');
+  let t = 'dark';
+  try { t = localStorage.getItem('theme') || 'dark'; } catch (e) {}
   if (t === 'terminal') t = 'dark';
-  sessionStorage.removeItem('theme');
-
   function apply(v) {
     t = v;
     if (v === 'light') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', v);
-    themeBtn.innerHTML = iconFor(v);
-    localStorage.setItem('theme', v);
+    btn.innerHTML = v === 'dark' ? sun : '☾';
+    try { localStorage.setItem('theme', v); } catch (e) {}
   }
   apply(t);
-  themeBtn.addEventListener('click', () => apply(CYCLE[(CYCLE.indexOf(t) + 1) % CYCLE.length]));
+  btn.addEventListener('click', () => apply(t === 'dark' ? 'light' : 'dark'));
 })();
 
-/* ── Font zoom ── */
+/* ── Text size ── */
 (function () {
-  let z = localStorage.getItem('font-zoom') === '1';
+  let z = false;
+  try { z = localStorage.getItem('font-zoom') === '1'; } catch (e) {}
   const isDesktop = window.innerWidth >= 640;
   const btn = document.getElementById('vd-font-btn');
   function apply() {
     /* Desktop base is 125%; Aa boosts to 150%. Mobile base is 100%; Aa boosts to 125%. */
-    document.documentElement.style.zoom = z
-      ? (isDesktop ? '1.5' : '1.25')
-      : (isDesktop ? '1.25' : '');
+    document.documentElement.style.zoom = z ? (isDesktop ? '1.5' : '1.25') : (isDesktop ? '1.25' : '');
     btn.classList.toggle('active', z);
   }
   apply();
-  btn.addEventListener('click', () => { z = !z; localStorage.setItem('font-zoom', z ? '1' : '0'); apply(); });
+  btn.addEventListener('click', () => { z = !z; try { localStorage.setItem('font-zoom', z ? '1' : '0'); } catch (e) {} apply(); });
 })();
 
-/* ── Core ── */
+/* ── The archive ── */
 (function () {
-  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTQhjOV8zhbwgLAtaeJyXc_MfI7cQ0DAkIwwSQgvstW2XKF6LuizptizLPrs9GPWP4BEn32RXv5k7yy/pub?gid=61495691&single=true&output=csv';
+  const BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTQhjOV8zhbwgLAtaeJyXc_MfI7cQ0DAkIwwSQgvstW2XKF6LuizptizLPrs9GPWP4BEn32RXv5k7yy/pub?single=true&output=csv&gid=';
+  const ENTRIES_URL = BASE + '61495691';     // VDLDex tab
+  const AWARDS_URL  = BASE + '2099504477';   // VDL Awards tab
 
-  /* Escape CSV-derived values before injecting into innerHTML */
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const view = document.getElementById('view');
+  const $ = s => view.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = s => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const splitPeople = s => String(s || '').split(/\s*,\s*/).filter(Boolean);
+  const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-  let allRows = [];
-  let sortCol = 'YEAR', sortAsc = false;
-  let activeGenre = 'all', activeYear = 'all', activeCompany = 'all', query = '';
+  const CATS = ['Production', 'Director', 'Lead Female', 'Lead Male', 'Supporting Female', 'Supporting Male', 'Minor Role Female', 'Minor Role Male', 'Set', 'Lighting', 'Sound', 'Costume', 'Props'];
+  const CATLABEL = { 'Production': 'Best Production', 'Director': 'Best Director', 'Lead Female': 'Best Actress', 'Lead Male': 'Best Actor', 'Supporting Female': 'Supporting Actress', 'Supporting Male': 'Supporting Actor', 'Minor Role Female': 'Minor Role Actress', 'Minor Role Male': 'Minor Role Actor', 'Set': 'Set Design', 'Lighting': 'Lighting Design', 'Sound': 'Sound Design', 'Costume': 'Costume Design', 'Props': 'Properties' };
+  const label = (c, g) => (CATLABEL[c] || c) + (g ? ' · ' + g : '');
+  const RANK = { Gold: 0, Silver: 1, Nominee: 2 };
 
-  /* CSV parser */
+  /* CSV with quoted fields, commas and line breaks inside quotes. */
   function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/);
-    const headers = splitLine(lines[0]);
-    return lines.slice(1).map(line => {
-      const vals = splitLine(line);
-      const row = {};
-      headers.forEach((h, i) => { row[h.trim()] = (vals[i] || '').trim(); });
-      return row;
-    }).filter(r => r.YEAR || r.PRODUCTION);
-  }
-
-  function splitLine(line) {
-    const out = []; let cur = ''; let inQ = false;
-    for (let i = 0; i < line.length; i++) {
-      if (line[i] === '"') { inQ = !inQ; }
-      else if (line[i] === ',' && !inQ) { out.push(cur); cur = ''; }
-      else cur += line[i];
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); rows.push(row); row = []; cur = '';
+      } else cur += ch;
     }
-    out.push(cur);
-    return out;
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    const head = (rows.shift() || []).map(h => h.trim().toUpperCase());
+    return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()]))).filter(r => r.YEAR);
   }
 
-  /* Split joint entries — companies use ' & ', people use ',' or ' & ' */
-  function splitCompanies(str) {
-    return str ? str.split(' & ').map(s => s.trim()).filter(Boolean) : [];
+  let E = [], A = [];
+  const people = new Map(), companies = new Map(), plays = new Map(), entryByKey = new Map();
+  const ekey = (y, p, c) => y + '|' + p.toLowerCase() + '|' + c.toLowerCase();
+  function get(map, name, extra) {
+    const k = slug(name);
+    if (!map.has(k)) map.set(k, Object.assign({ name, slug: k }, extra()));
+    return map.get(k);
   }
-  function splitPeople(str) {
-    return str ? str.split(/ & |,/).map(s => s.trim()).filter(Boolean) : [];
-  }
+  const personShape = () => ({ directed: [], wrote: [], awards: [] });
 
-  /* Fetch */
-  async function load() {
-    try {
-      const res = await fetch(CSV_URL + '&t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error(res.status);
-      allRows = window._vdlRows = parseCSV(await res.text());
-      buildGenreChips();
-      buildCompanyDropdown();
-      buildYearDropdown();
-      buildInsights();
-      render();
-    } catch (e) {
-      document.getElementById('vd-tbody').innerHTML = '<tr><td colspan="6" class="vd-message">Could not load data — check connection and try refreshing</td></tr>';
+  function index(entries, awards) {
+    E = entries.map(r => ({ year: +r.YEAR, prod: r.PRODUCTION, company: r.COMPANY, genre: r.GENRE, director: r.DIRECTOR, playwright: r.PLAYWRIGHT, awards: [] })).filter(e => e.year && e.prod);
+    A = awards.map(r => ({ year: +r.YEAR, cat: r.CATEGORY, genre: r.GENRE, result: r.RESULT, name: r.NAME, role: r.ROLE, prod: r.PRODUCTION, company: r.COMPANY })).filter(a => a.year && a.prod && RANK[a.result] != null);
+    for (const e of E) {
+      entryByKey.set(ekey(e.year, e.prod, e.company), e);
+      get(companies, e.company, () => ({ entries: [], awards: [] })).entries.push(e);
+      get(plays, e.prod, () => ({ entries: [] })).entries.push(e);
+      for (const p of splitPeople(e.director)) get(people, p, personShape).directed.push(e);
+      for (const p of splitPeople(e.playwright)) get(people, p, personShape).wrote.push(e);
+    }
+    for (const a of A) {
+      const e = entryByKey.get(ekey(a.year, a.prod, a.company));
+      if (e) e.awards.push(a);
+      get(companies, a.company, () => ({ entries: [], awards: [] })).awards.push(a);
+      for (const p of splitPeople(a.name)) get(people, p, personShape).awards.push(a);
     }
   }
 
-  /* Company dropdown — splits joint entries so individuals appear */
-  function buildCompanyDropdown() {
-    const companies = [...new Set(
-      allRows.flatMap(r => splitCompanies(r.COMPANY))
-    )].sort();
-    const sel = document.getElementById('vd-company-select');
-    companies.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c; opt.textContent = c;
-      sel.appendChild(opt);
+  const count = (list, r) => list.filter(a => a.result === r).length;
+  const golds = list => count(list, 'Gold');
+  const latestAwardYear = () => Math.max(...A.map(a => a.year));
+  function badges(list) {
+    const g = golds(list), s = count(list, 'Silver'), n = list.length;
+    if (!n) return '';
+    return `<span class="badges">${g ? `<span class="m g" title="Gold"><i></i>${g}</span>` : ''}${s ? `<span class="m s" title="Silver"><i></i>${s}</span>` : ''}<span class="m n">${n} nom${n > 1 ? 's' : ''}</span></span>`;
+  }
+  const L = {
+    person: n => `<a href="#person-${slug(n)}">${esc(n)}</a>`,
+    people: s => splitPeople(s).map(n => L.person(n)).join(', '),
+    company: n => `<a href="#company-${slug(n)}">${esc(n)}</a>`,
+    play: n => `<a href="#play-${slug(n)}"><em>${esc(n)}</em></a>`,
+  };
+  const crumb = (...parts) => `<div class="crumb"><a href="#">VDLdex</a>${parts.map(p => ' › ' + p).join('')}</div>`;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  function entryRow(e, opts = {}) {
+    return `<div class="item"><span class="yr">${e.year}</span><div>${L.play(e.prod)}${opts.noCompany ? '' : ' — ' + L.company(e.company)}<div class="meta">${esc(e.genre)}${e.director ? ' · dir. ' + L.people(e.director) : ''}${e.playwright ? ' · by ' + esc(e.playwright) : ''}</div></div>${badges(e.awards)}</div>`;
+  }
+  /* show: 'play' = headline is the show (person pages); 'person' = headline is the winner */
+  function awardRow(a, show, opts = {}) {
+    const head = show === 'person' ? (a.name ? L.people(a.name) : 'The production') : L.play(a.prod) + ' — ' + L.company(a.company);
+    const where = show === 'person' && !opts.hideShow ? ' · ' + L.play(a.prod) + ' — ' + L.company(a.company) : '';
+    const what = opts.genreOnly ? (a.genre || 'All genres') : label(a.cat, a.genre);
+    return `<div class="item"><span class="yr">${a.year}</span><div><span class="who">${head}</span>${a.role ? ` <span class="meta">as ${esc(a.role)}</span>` : ''}<div class="meta">${what}${where}</div></div><span class="res ${a.result}">${a.result}</span></div>`;
+  }
+  const byYearDesc = (a, b) => b.year - a.year || RANK[a.result] - RANK[b.result];
+
+  /* ── Home ── */
+  function home() {
+    view.innerHTML = `
+    <div class="search"><input id="q" type="search" placeholder="Search a play, person or company" autocomplete="off" spellcheck="false" aria-label="Search the archive"><div class="hits" id="hits" hidden></div></div>
+    <div class="big">
+      <a class="btn" href="#entries"><b>Entries</b><span>Every production entered, ${E.length} since 1997</span></a>
+      <a class="btn" href="#awards-${latestAwardYear()}"><b>Awards</b><span>Results by year or by award, ${A.length.toLocaleString()} nominations</span></a>
+    </div>
+    <div class="small">
+      <a class="btn" href="#people"><b>People</b><span>Actors, directors, designers</span></a>
+      <a class="btn" href="#companies"><b>Companies</b><span>${companies.size} theatre companies</span></a>
+      <a class="btn" href="#plays"><b>Plays</b><span>Every staging of a play</span></a>
+      <a class="btn" href="#stats"><b>Stats</b><span>Leaderboards and records</span></a>
+      <a class="btn" href="#quiz"><b>Quiz</b><span>Test your VDL knowledge</span></a>
+    </div>
+    <div class="facts"><span><b>${E.length}</b> entries</span><span><b>${golds(A)}</b> Gold awards</span><span><b>${people.size.toLocaleString()}</b> people</span><span><b>1997–2026</b>, no festival in 2020</span></div>`;
+    const q = $('#q'), hits = $('#hits');
+    const find = (map, kind, score, sub) => {
+      const t = slug(q.value);
+      return [...map.values()].filter(x => x.slug.includes(t))
+        .sort((a, b) => (b.slug.startsWith(t) - a.slug.startsWith(t)) || score(b) - score(a))
+        .slice(0, 5).map(x => `<a href="#${kind}-${x.slug}"><span>${kind === 'play' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</span><small>${sub(x)}</small></a>`).join('');
+    };
+    q.addEventListener('input', () => {
+      if (slug(q.value).length < 2) { hits.hidden = true; return; }
+      const pp = find(people, 'person', x => x.awards.length + x.directed.length + x.wrote.length, x => x.awards.length ? `${golds(x.awards)} Gold · ${plural(x.awards.length, 'nom')}` : x.directed.length ? `directed ${x.directed.length}` : 'playwright');
+      const pl = find(plays, 'play', x => x.entries.length, x => plural(x.entries.length, 'production'));
+      const co = find(companies, 'company', x => x.entries.length, x => plural(x.entries.length, 'entry').replace('entrys', 'entries'));
+      hits.innerHTML = (pp ? '<h4>People</h4>' + pp : '') + (pl ? '<h4>Plays</h4>' + pl : '') + (co ? '<h4>Companies</h4>' + co : '') || '<h4>No matches</h4>';
+      hits.hidden = false;
     });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { const f = hits.querySelector('a'); if (f) location.hash = f.getAttribute('href'); } if (e.key === 'Escape') hits.hidden = true; });
+    if (matchMedia('(pointer: fine)').matches) q.focus();
   }
 
-  document.getElementById('vd-company-select').addEventListener('change', function () {
-    activeCompany = this.value; render();
-  });
-
-  /* Year dropdown */
-  function buildYearDropdown() {
-    const years = [...new Set(allRows.map(r => r.YEAR).filter(Boolean))]
-      .sort((a, b) => parseInt(b) - parseInt(a));
-    const sel = document.getElementById('vd-year-select');
-    years.forEach(y => {
-      const opt = document.createElement('option');
-      opt.value = y; opt.textContent = y;
-      sel.appendChild(opt);
-    });
+  /* ── Entries ── */
+  const entryState = { year: 'all', company: 'all', genre: 'all', only: 'all', limit: 60 };
+  function entries() {
+    const years = [...new Set(E.map(e => e.year))].sort((a, b) => b - a);
+    const cos = [...companies.values()].filter(c => c.entries.length).sort((a, b) => a.name.localeCompare(b.name));
+    const genres = [...new Set(E.map(e => e.genre).filter(Boolean))].sort();
+    const s = entryState;
+    const list = E.filter(e => (s.year === 'all' || e.year === +s.year) && (s.company === 'all' || slug(e.company) === s.company)
+      && (s.genre === 'all' || e.genre === s.genre) && (s.only === 'all' || (s.only === 'gold' ? golds(e.awards) : e.awards.length)))
+      .sort((a, b) => b.year - a.year || a.prod.localeCompare(b.prod));
+    view.innerHTML = crumb('Entries') + `<h2>Entries</h2><p class="lede">${plural(list.length, 'production')} · tap a play, company or person to open them</p>
+    <div class="row">
+      <select id="ey" aria-label="Year"><option value="all">All years</option>${years.map(y => `<option ${String(y) === String(s.year) ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      <select id="ec" aria-label="Company"><option value="all">All companies</option>${cos.map(c => `<option value="${c.slug}" ${c.slug === s.company ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+      <select id="eg" aria-label="Genre"><option value="all">All genres</option>${genres.map(g => `<option ${g === s.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+    </div>
+    <div class="row chips">${[['all', 'All'], ['awarded', 'Nominated'], ['gold', 'Won Gold']].map(([k, t]) => `<button class="chip ${s.only === k ? 'on' : ''}" data-only="${k}">${t}</button>`).join('')}</div>
+    <div class="list">${list.slice(0, s.limit).map(e => entryRow(e)).join('') || '<p class="msg">Nothing matches those filters.</p>'}</div>
+    ${list.length > s.limit ? `<button class="chip more" id="emore">Show ${Math.min(60, list.length - s.limit)} more</button>` : ''}`;
+    const redo = (k, v) => { s[k] = v; s.limit = 60; entries(); };
+    $('#ey').onchange = e => redo('year', e.target.value);
+    $('#ec').onchange = e => redo('company', e.target.value);
+    $('#eg').onchange = e => redo('genre', e.target.value);
+    view.querySelectorAll('[data-only]').forEach(b => { b.onclick = () => redo('only', b.dataset.only); });
+    if ($('#emore')) $('#emore').onclick = () => { s.limit += 60; entries(); };
   }
 
-  document.getElementById('vd-year-select').addEventListener('change', function () {
-    activeYear = this.value; render();
-  });
-
-  /* Genre chips */
-  function buildGenreChips() {
-    const genres = [...new Set(allRows.map(r => r.GENRE).filter(Boolean))].sort();
-    const row = document.getElementById('vd-genre-row');
-    const label = row.querySelector('.vd-filter-label');
-    row.innerHTML = ''; row.appendChild(label);
-    ['all', ...genres].forEach(g => {
-      const btn = document.createElement('button');
-      btn.className = 'vd-chip' + (g === 'all' ? ' active' : '');
-      btn.textContent = g === 'all' ? 'All' : g;
-      btn.dataset.genre = g;
-      btn.addEventListener('click', () => {
-        activeGenre = g;
-        row.querySelectorAll('.vd-chip').forEach(c => c.classList.toggle('active', c.dataset.genre === g));
-        render();
-      });
-      row.appendChild(btn);
-    });
-  }
-
-  /* ── Insights ── */
-  function freq(rows, key) {
-    const map = {};
-    rows.forEach(r => {
-      const val = (r[key] || '').trim();
-      if (val) map[val] = (map[val] || 0) + 1;
-    });
-    return Object.entries(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }
-
-  /* Like freq() but splits joint entries first */
-  function freqSplit(rows, key, splitFn) {
-    const map = {};
-    rows.forEach(r => {
-      splitFn(r[key] || '').forEach(val => {
-        if (val) map[val] = (map[val] || 0) + 1;
-      });
-    });
-    return Object.entries(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }
-
-  function buildInsights() {
-    const genreList   = freq(allRows, 'GENRE');
-    const dirList     = freqSplit(allRows, 'DIRECTOR',   splitPeople);
-    const pwList      = freqSplit(allRows, 'PLAYWRIGHT', splitPeople);
-    const compList    = freqSplit(allRows, 'COMPANY',    splitCompanies);
-    const prodList    = freq(allRows, 'PRODUCTION').filter(([, n]) => n > 1);
-
-    const maxGenre  = genreList[0]?.[1] || 1;
-    const maxDir    = dirList[0]?.[1] || 1;
-    const maxPw     = pwList[0]?.[1] || 1;
-    const maxComp   = compList[0]?.[1] || 1;
-    const maxProd   = prodList[0]?.[1] || 1;
-
-    function rows(entries, max) {
-      if (!entries.length) return '<div class="vd-ins-row"><span class="vd-ins-name" style="color:var(--dim)">No data</span></div>';
-      return entries.map(([name, n]) => `
-        <div class="vd-ins-row">
-          <div class="vd-ins-row-top">
-            <span class="vd-ins-name" title="${esc(name)}">${esc(name)}</span>
-            <span class="vd-ins-count">${n}×</span>
-          </div>
-          <div class="vd-ins-bar-track"><div class="vd-ins-bar-fill" style="width:${Math.round(n / max * 100)}%"></div></div>
-        </div>`).join('');
+  /* ── Awards ── */
+  function awardsYear(year) {
+    const years = [...new Set(A.map(a => a.year))].sort((a, b) => b - a);
+    if (!years.includes(year)) return notFound();
+    const rows = A.filter(a => a.year === year);
+    const groups = [];
+    for (const c of CATS) for (const g of ['', 'Comedy', 'Drama']) {
+      const r = rows.filter(a => a.cat === c && a.genre === g).sort((a, b) => RANK[a.result] - RANK[b.result]);
+      if (r.length) groups.push({ c, g, r });
     }
+    view.innerHTML = crumb(`<a href="#awards-${years[0]}">Awards</a>`, year) + `<h2>${year} Awards</h2>
+    <div class="row"><select id="ay" aria-label="Year">${years.map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select>
+    <select id="ac" aria-label="Follow one award over time"><option value="">…or follow one award over time</option>${CATS.map(c => `<option value="${slug(c)}">${CATLABEL[c]}</option>`).join('')}</select></div>
+    <div class="cards">${groups.map(({ c, g, r }) => `<div class="card"><h3>${label(c, g)}</h3><ol>${r.map(a => `<li class="${a.result === 'Nominee' ? 'nom' : ''}"><span class="res ${a.result}">${a.result === 'Nominee' ? 'Nom.' : a.result}</span><span><span class="who">${a.name ? L.people(a.name) : L.play(a.prod)}</span>${a.role ? ` <span class="meta">as ${esc(a.role)}</span>` : ''}<br><span class="meta">${a.name ? L.play(a.prod) + ' — ' : ''}${L.company(a.company)}</span></span></li>`).join('')}</ol></div>`).join('')}</div>`;
+    $('#ay').onchange = e => { location.hash = 'awards-' + e.target.value; };
+    $('#ac').onchange = e => { if (e.target.value) location.hash = 'award-' + e.target.value; };
+  }
 
-    function card(title, entries, max) {
-      return `<div class="vd-ins-card">
-        <div class="vd-ins-title">${title}</div>
-        <div class="vd-ins-list">${rows(entries, max)}</div>
-      </div>`;
-    }
+  function awardOverTime(cs) {
+    const c = CATS.find(x => slug(x) === cs);
+    if (!c) return notFound();
+    const gold = A.filter(a => a.cat === c && a.result === 'Gold').sort(byYearDesc);
+    view.innerHTML = crumb(`<a href="#awards-${latestAwardYear()}">Awards</a>`, CATLABEL[c]) + `<h2>${CATLABEL[c]}</h2><p class="lede">Every Gold since 1997 · ${plural(gold.length, 'winner')}</p>
+    <div class="list">${gold.map(a => awardRow(a, a.name ? 'person' : 'play', { genreOnly: true })).join('')}</div>`;
+  }
 
-    const noMulti = `<div class="vd-ins-card">
-      <div class="vd-ins-title">Productions Entered Multiple Times</div>
-      <div class="vd-ins-list"><div class="vd-ins-row"><span class="vd-ins-name" style="color:var(--dim)">None found</span></div></div>
+  /* ── Profiles ── */
+  function personPage(s) {
+    const p = people.get(s);
+    if (!p) return notFound();
+    const aw = [...p.awards].sort(byYearDesc);
+    const years = [...aw.map(a => a.year), ...p.directed.map(e => e.year)];
+    view.innerHTML = crumb('<a href="#people">People</a>', esc(p.name)) + `<h2>${esc(p.name)}</h2>
+    <p class="lede">${years.length ? `At the VDL ${Math.min(...years)}–${Math.max(...years)}` : 'Playwright'}</p>
+    <div class="tally">${aw.length ? `<div class="g"><b>${golds(aw)}</b><span>Gold</span></div><div class="s"><b>${count(aw, 'Silver')}</b><span>Silver</span></div><div><b>${aw.length}</b><span>Nominations</span></div>` : ''}${p.directed.length ? `<div><b>${p.directed.length}</b><span>Directed</span></div>` : ''}${p.wrote.length ? `<div><b>${p.wrote.length}</b><span>Plays entered</span></div>` : ''}</div>
+    ${aw.length ? `<h3>Awards</h3><div class="list">${aw.map(a => awardRow(a, 'play')).join('')}</div>` : ''}
+    ${p.directed.length ? `<div class="section"><h3>Directed</h3><div class="list">${[...p.directed].sort((a, b) => b.year - a.year).map(e => entryRow(e)).join('')}</div></div>` : ''}
+    ${p.wrote.length ? `<div class="section"><h3>Their plays at the VDL</h3><div class="list">${[...p.wrote].sort((a, b) => b.year - a.year).map(e => entryRow(e)).join('')}</div></div>` : ''}`;
+  }
+
+  function companyPage(s) {
+    const c = companies.get(s);
+    if (!c) return notFound();
+    const ents = [...c.entries].sort((a, b) => b.year - a.year);
+    const best = ents.filter(e => e.awards.length).sort((a, b) => golds(b.awards) - golds(a.awards) || b.awards.length - a.awards.length)[0];
+    view.innerHTML = crumb('<a href="#companies">Companies</a>', esc(c.name)) + `<h2>${esc(c.name)}</h2>
+    <p class="lede">${ents.length ? `Entered ${ents.length === 1 ? 'once' : ents.length + ' times'}, ${ents[ents.length - 1].year}–${ents[0].year}` : ''}${best ? ` · most awarded: ${L.play(best.prod)} (${best.year})` : ''}</p>
+    <div class="tally"><div class="g"><b>${golds(c.awards)}</b><span>Gold</span></div><div class="s"><b>${count(c.awards, 'Silver')}</b><span>Silver</span></div><div><b>${c.awards.length}</b><span>Nominations</span></div><div><b>${ents.length}</b><span>Entries</span></div></div>
+    <h3>Entries</h3><div class="list">${ents.map(e => entryRow(e, { noCompany: true })).join('')}</div>`;
+  }
+
+  function playPage(s) {
+    const p = plays.get(s);
+    if (!p) return notFound();
+    const ents = [...p.entries].sort((a, b) => b.year - a.year);
+    const all = ents.flatMap(e => e.awards);
+    const writer = ents.map(e => e.playwright).find(Boolean);
+    view.innerHTML = crumb('<a href="#plays">Plays</a>', `<em>${esc(p.name)}</em>`) + `<h2>${esc(p.name)}</h2>
+    <p class="lede">${writer ? 'By ' + esc(writer) + ' · ' : ''}Staged ${ents.length === 1 ? 'once' : ents.length + ' times'} at the VDL</p>
+    <div class="tally"><div class="g"><b>${golds(all)}</b><span>Gold</span></div><div class="s"><b>${count(all, 'Silver')}</b><span>Silver</span></div><div><b>${all.length}</b><span>Nominations</span></div><div><b>${ents.length}</b><span>Productions</span></div></div>
+    <div class="stack">${ents.map(e => `<div class="card"><h3>${e.year} · ${L.company(e.company)}</h3><p class="lede" style="margin-bottom:8px">${e.director ? 'Directed by ' + L.people(e.director) : esc(e.genre)}</p>${e.awards.length ? `<div class="list">${[...e.awards].sort((a, b) => RANK[a.result] - RANK[b.result]).map(a => awardRow(a, 'person', { hideShow: true })).join('')}</div>` : '<p class="meta" style="margin:0">No nominations</p>'}</div>`).join('')}</div>`;
+  }
+
+  /* ── Directories ── */
+  function directory(kind) {
+    const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
+    const conf = {
+      people: { title: 'People', map: people, link: 'person', score: x => golds(x.awards) * 100 + x.awards.length * 3 + x.directed.length, sub: x => [x.awards.length ? `${golds(x.awards)} Gold · ${plural(x.awards.length, 'nom')}` : '', x.directed.length ? `directed ${x.directed.length}` : '', x.wrote.length ? `playwright` : ''].filter(Boolean).join(' · ') },
+      companies: { title: 'Companies', map: companies, link: 'company', score: x => x.entries.length * 100 + golds(x.awards), sub: x => `${plural(x.entries.length, 'entry').replace('entrys', 'entries')} · ${golds(x.awards)} Gold` },
+      plays: { title: 'Plays', map: plays, link: 'play', score: x => x.entries.length * 100 + gPlay(x), sub: x => `${plural(x.entries.length, 'production')} · ${gPlay(x)} Gold` },
+    }[kind];
+    const all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} in the archive · most ${kind === 'people' ? 'decorated' : 'entered'} first</p>
+    <div class="row"><input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
+    const draw = t => {
+      const f = all.filter(x => !t || x.slug.includes(slug(t)));
+      $('#dl').innerHTML = f.slice(0, 100).map(x => `<div class="item"><span></span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
+      const m = $('#dm'); m.hidden = f.length <= 100 && f.length > 0;
+      m.textContent = f.length ? `Showing 100 of ${f.length.toLocaleString()}; type to narrow it down.` : 'No matches.';
+    };
+    draw('');
+    $('#df').oninput = e => draw(e.target.value);
+  }
+
+  /* ── Stats ── */
+  function stats() {
+    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); const max = arr.length ? arr[0][1] : 1; return arr.slice(0, n).map(([html, v]) => `<div class="bar"><span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`).join(''); };
+    const P = [...people.values()], C = [...companies.values()], Pl = [...plays.values()];
+    const card = (t, body, note) => `<div class="card"><h3>${t}</h3>${note ? `<p class="lede" style="margin:-4px 0 6px">${note}</p>` : ''}${body}</div>`;
+    view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Leaderboards across every entry and award since 1997</p>
+    <div class="board">
+      ${card('Most Golds · people', top(P.map(x => [L.person(x.name), golds(x.awards)])))}
+      ${card('Most nominated · people', top(P.map(x => [L.person(x.name), x.awards.length])))}
+      ${card('Most Golds · companies', top(C.map(x => [L.company(x.name), golds(x.awards)])))}
+      ${card('Golds per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(golds(x.awards) / x.entries.length).toFixed(2)])), 'Companies with 10 or more entries')}
+      ${card('Most Golds in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, golds(e.awards)])))}
+      ${card('Most entries · companies', top(C.map(x => [L.company(x.name), x.entries.length])))}
+      ${card('Most-staged plays', top(Pl.map(x => [L.play(x.name), x.entries.length])))}
+      ${card('Most productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
+      ${card('Most-entered playwrights', top(P.map(x => [L.person(x.name), x.wrote.length])))}
     </div>`;
-
-    document.getElementById('vd-insights-grid').innerHTML =
-      (prodList.length ? card('Productions Entered Multiple Times', prodList, maxProd) : noMulti) +
-      card('Playwright with the Most Submissions', pwList, maxPw) +
-      card('Companies with the Most Submissions', compList, maxComp) +
-      card('Director with the Most Submissions', dirList, maxDir) +
-      card('Genre Breakdown', genreList, maxGenre);
   }
 
-  /* Insights toggle */
-  document.getElementById('vd-insights-toggle').addEventListener('click', function () {
-    const panel = document.getElementById('vd-insights');
-    const open = panel.classList.toggle('open');
-    this.classList.toggle('active', open);
-  });
-
-  /* Sort */
-  document.querySelectorAll('.vd-table thead th').forEach(th => {
-    th.addEventListener('click', () => {
-      const col = th.dataset.col;
-      sortAsc = sortCol === col ? !sortAsc : (col !== 'YEAR');
-      sortCol = col;
-      document.querySelectorAll('.vd-table thead th').forEach(h => {
-        const isSorted = h.dataset.col === sortCol;
-        h.classList.toggle('vd-sorted', isSorted);
-        h.setAttribute('aria-sort', isSorted ? (sortAsc ? 'ascending' : 'descending') : 'none');
-        const arr = h.querySelector('.vd-sort-arrow');
-        if (arr) arr.textContent = isSorted ? (sortAsc ? '↑' : '↓') : '↕';
-      });
-      render();
-    });
-    /* Keyboard operability: Enter/Space trigger the same sort handler */
-    th.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-        e.preventDefault();
-        e.target.click();
-      }
-    });
-  });
-
-  /* Search */
-  const searchEl = document.getElementById('vd-search');
-  const clearBtn = document.getElementById('vd-search-clear');
-  let debounceTimer;
-  searchEl.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      query = searchEl.value.trim().toLowerCase();
-      clearBtn.style.display = query ? 'block' : 'none';
-      render();
-    }, 180);
-  });
-  clearBtn.addEventListener('click', () => {
-    searchEl.value = ''; query = '';
-    clearBtn.style.display = 'none'; render();
-  });
-
-  /* Clear all */
-  document.getElementById('vd-clear-all').addEventListener('click', () => {
-    searchEl.value = ''; query = '';
-    clearBtn.style.display = 'none';
-    activeGenre = 'all'; activeYear = 'all'; activeCompany = 'all';
-    document.getElementById('vd-company-select').value = 'all';
-    document.getElementById('vd-year-select').value = 'all';
-    document.querySelectorAll('#vd-genre-row .vd-chip').forEach(c => c.classList.toggle('active', c.dataset.genre === 'all'));
-    render();
-  });
-
-  /* Highlight */
-  function hl(text) {
-    const safe = esc(text || '');
-    if (!query || !safe) return safe;
-    /* Escape regex metacharacters in the query, then match against the
-       already-HTML-escaped text so we never wrap our own <mark> tags. */
-    const rx = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return safe.replace(new RegExp(`(${rx})`, 'gi'), '<mark>$1</mark>');
-  }
-
-  /* Genre badge class */
-  function genreCls(g) {
-    if (!g) return 'vd-genre-badge';
-    const norm = g.trim().toLowerCase();
-    if (norm === 'comedy') return 'vd-genre-badge vd-genre-comedy';
-    if (norm === 'drama')  return 'vd-genre-badge vd-genre-drama';
-    return 'vd-genre-badge';
-  }
-
-  /* Render */
-  function render() {
-    const rows = allRows.filter(r => {
-      if (activeGenre   !== 'all' && r.GENRE   !== activeGenre)   return false;
-      if (activeYear    !== 'all' && r.YEAR    !== activeYear)    return false;
-      if (activeCompany !== 'all' && !splitCompanies(r.COMPANY).includes(activeCompany)) return false;
-      if (query) {
-        const hay = [r.PRODUCTION, r.COMPANY, r.DIRECTOR, r.PLAYWRIGHT].join(' ').toLowerCase();
-        if (!hay.includes(query)) return false;
-      }
-      return true;
-    });
-
-    rows.sort((a, b) => {
-      let va = a[sortCol] || '', vb = b[sortCol] || '';
-      if (sortCol === 'YEAR') { va = parseInt(va) || 0; vb = parseInt(vb) || 0; }
-      const cmp = typeof va === 'number' ? va - vb : va.localeCompare(vb, undefined, { sensitivity: 'base' });
-      return sortAsc ? cmp : -cmp;
-    });
-
-    const filtersActive = query || activeGenre !== 'all' || activeYear !== 'all' || activeCompany !== 'all';
-    document.getElementById('vd-clear-all').style.display = filtersActive ? 'inline' : 'none';
-    document.getElementById('vd-count').textContent = `${rows.length} result${rows.length !== 1 ? 's' : ''}`;
-
-    const tbody = document.getElementById('vd-tbody');
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="vd-message">No productions match your search</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = rows.map(r => `
-      <tr>
-        <td class="vd-year">${esc(r.YEAR)}</td>
-        <td class="vd-production">${hl(r.PRODUCTION)}</td>
-        <td class="vd-company">${hl(r.COMPANY)}</td>
-        <td class="vd-genre"><span class="${genreCls(r.GENRE)}">${r.GENRE ? esc(r.GENRE) : '—'}</span></td>
-        <td class="vd-director">${hl(r.DIRECTOR)}</td>
-        <td class="vd-playwright">${hl(r.PLAYWRIGHT)}</td>
-      </tr>`).join('');
-  }
-
-  load();
-})();
-
-/* ── Jump to top ── */
-(function () {
-  const btn = document.getElementById('vd-jump-top');
-  window.addEventListener('scroll', () => {
-    btn.classList.toggle('visible', window.scrollY > 400);
-  }, { passive: true });
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-})();
-
-/* ── VDL QUIZ ── */
-(function () {
-  const overlay  = document.getElementById('vd-quiz-overlay');
-  const closeBtn = document.getElementById('vd-quiz-close');
-  const quizBtn  = document.getElementById('vd-quiz-btn');
-  const qEl      = document.getElementById('vd-quiz-q');
-  const optsEl   = document.getElementById('vd-quiz-opts');
-  const nextBtn  = document.getElementById('vd-quiz-next');
-  const resultEl = document.getElementById('vd-quiz-result');
-
-  function rows()           { return window._vdlRows || []; }
-  function sample(arr)      { return arr[Math.floor(Math.random() * arr.length)]; }
-  function shuffle(arr)     { return [...arr].sort(() => Math.random() - 0.5); }
-  function uniq(arr)        { return [...new Set(arr.filter(Boolean))]; }
-  function pick(pool, excl, n = 3) {
-    return shuffle(pool.filter(x => x && x !== excl)).slice(0, n);
-  }
-
-  const Q = [
-    function companyYearToProduction() {
-      const v = rows().filter(r => r.COMPANY && r.YEAR && r.PRODUCTION);
-      if (v.length < 5) return null;
-      const row = sample(v);
-      const wrong = pick(uniq(rows().map(r => r.PRODUCTION)), row.PRODUCTION);
-      if (wrong.length < 3) return null;
-      return { q: `What production did ${row.COMPANY} submit in ${row.YEAR}?`,
-               correct: row.PRODUCTION, opts: shuffle([row.PRODUCTION, ...wrong]) };
+  /* ── Quiz ── */
+  const score = [0, 0];
+  const questions = [
+    () => { // award winner
+      const pool = A.filter(a => a.result === 'Gold' && a.name && a.cat !== 'Production');
+      const a = pick(pool), answer = splitPeople(a.name)[0];
+      const others = shuffle([...new Set(pool.filter(x => x.cat === a.cat).map(x => splitPeople(x.name)[0]))].filter(n => n !== answer)).slice(0, 3);
+      return { q: `Who won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>, for <em>${esc(a.prod)}</em> (${esc(a.company)})?`, answer, opts: [answer, ...others] };
     },
-    function companyOfProduction() {
-      const v = rows().filter(r => r.COMPANY && r.YEAR && r.PRODUCTION);
-      if (v.length < 5) return null;
-      const row = sample(v);
-      const wrong = pick(uniq(rows().map(r => r.COMPANY)), row.COMPANY);
-      if (wrong.length < 3) return null;
-      return { q: `Which company submitted "${row.PRODUCTION}" in ${row.YEAR}?`,
-               correct: row.COMPANY, opts: shuffle([row.COMPANY, ...wrong]) };
+    () => { // company of a production
+      const e = pick(E), answer = e.company;
+      const others = shuffle([...new Set(E.map(x => x.company))].filter(c => c !== answer)).slice(0, 3);
+      return { q: `Which company entered <em>${esc(e.prod)}</em> in <b>${e.year}</b>?`, answer, opts: [answer, ...others] };
     },
-    function yearOfSubmission() {
-      const v = rows().filter(r => r.COMPANY && r.YEAR && r.PRODUCTION);
-      if (v.length < 5) return null;
-      const row = sample(v);
-      const wrong = pick(uniq(rows().map(r => r.YEAR)), row.YEAR);
-      if (wrong.length < 3) return null;
-      return { q: `In what year did ${row.COMPANY} submit "${row.PRODUCTION}"?`,
-               correct: row.YEAR, opts: shuffle([row.YEAR, ...wrong]) };
+    () => { // director
+      const e = pick(E.filter(x => x.director)), answer = e.director;
+      const others = shuffle([...new Set(E.map(x => x.director).filter(Boolean))].filter(d => d !== answer)).slice(0, 3);
+      return { q: `Who directed <em>${esc(e.prod)}</em> for ${esc(e.company)} in <b>${e.year}</b>?`, answer, opts: [answer, ...others] };
     },
-    function submissionCount() {
-      const r = rows().filter(r => r.PRODUCTION);
-      if (r.length < 10) return null;
-      const counts = {};
-      r.forEach(x => { counts[x.PRODUCTION] = (counts[x.PRODUCTION] || 0) + 1; });
-      const prod = sample(Object.keys(counts));
-      const correct = String(counts[prod]);
-      const wrong = pick(uniq(Object.values(counts).map(String)), correct);
-      if (wrong.length < 3) return null;
-      return { q: `How many times has "${prod}" been submitted as a VDL entry?`,
-               correct, opts: shuffle([correct, ...wrong]) };
-    },
-    function directorOfProduction() {
-      const v = rows().filter(r => r.COMPANY && r.YEAR && r.PRODUCTION && r.DIRECTOR);
-      if (v.length < 5) return null;
-      const row = sample(v);
-      const correct = row.DIRECTOR.split(/ & |,/)[0].trim();
-      if (!correct) return null;
-      const pool = uniq(rows().flatMap(r => r.DIRECTOR ? r.DIRECTOR.split(/ & |,/).map(d => d.trim()) : []));
-      const wrong = pick(pool, correct);
-      if (wrong.length < 3) return null;
-      return { q: `Who directed ${row.COMPANY}'s production of "${row.PRODUCTION}" in ${row.YEAR}?`,
-               correct, opts: shuffle([correct, ...wrong]) };
-    },
-    function playwrightOfProduction() {
-      const v = rows().filter(r => r.COMPANY && r.YEAR && r.PRODUCTION && r.PLAYWRIGHT);
-      if (v.length < 5) return null;
-      const row = sample(v);
-      const correct = row.PLAYWRIGHT.split(/ & |,/)[0].trim();
-      if (!correct) return null;
-      const pool = uniq(rows().flatMap(r => r.PLAYWRIGHT ? r.PLAYWRIGHT.split(/ & |,/).map(p => p.trim()) : []));
-      const wrong = pick(pool, correct);
-      if (wrong.length < 3) return null;
-      return { q: `Who wrote "${row.PRODUCTION}", submitted by ${row.COMPANY} in ${row.YEAR}?`,
-               correct, opts: shuffle([correct, ...wrong]) };
-    },
-    function productionInYear() {
-      const years = uniq(rows().map(r => r.YEAR));
-      if (years.length < 4) return null;
-      const year = sample(years);
-      const inYear = rows().filter(r => r.YEAR === year && r.PRODUCTION);
-      if (!inYear.length) return null;
-      const correct = sample(inYear).PRODUCTION;
-      const wrong = pick(uniq(rows().filter(r => r.YEAR !== year).map(r => r.PRODUCTION)), correct);
-      if (wrong.length < 3) return null;
-      return { q: `Which of these productions was submitted to the VDL in ${year}?`,
-               correct, opts: shuffle([correct, ...wrong]) };
-    },
-    function totalEntriesForCompany() {
-      const cos = uniq(rows().filter(r => r.COMPANY && !r.COMPANY.includes(' & ')).map(r => r.COMPANY));
-      if (cos.length < 4) return null;
-      const co = sample(cos);
-      const correct = String(rows().filter(r => r.COMPANY === co).length);
-      const wrong = pick(uniq(cos.map(c => String(rows().filter(r => r.COMPANY === c).length))), correct);
-      if (wrong.length < 3) return null;
-      return { q: `How many VDL entries has ${co} submitted across all years?`,
-               correct, opts: shuffle([correct, ...wrong]) };
+    () => { // best production
+      const a = pick(A.filter(x => x.cat === 'Production' && x.result === 'Gold')), answer = a.prod;
+      const others = shuffle([...new Set(A.filter(x => x.year === a.year && x.cat === 'Production' && x.genre === a.genre && x.prod !== answer).map(x => x.prod))]).slice(0, 3);
+      if (others.length < 2) return null;
+      return { q: `Which show won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>?`, answer, opts: [answer, ...others] };
     },
   ];
-
-  function nextQuestion() {
-    for (let i = 0; i < 20; i++) {
-      const q = sample(Q)();
-      if (q) return q;
-    }
-    return null;
-  }
-
-  function renderQuestion() {
-    nextBtn.hidden = true;
-    resultEl.textContent = '';
-    resultEl.className = 'vd-quiz-result';
-    optsEl.innerHTML = '';
-    const q = nextQuestion();
-    if (!q) { qEl.textContent = 'Data is still loading — try again in a moment.'; return; }
-    qEl.textContent = q.q;
-    let answered = false;
-    q.opts.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = 'vd-quiz-opt';
-      btn.textContent = opt;
-      btn.addEventListener('click', () => {
-        if (answered) return;
-        answered = true;
-        const isCorrect = opt === q.correct;
-        optsEl.querySelectorAll('.vd-quiz-opt').forEach(b => {
-          b.disabled = true;
-          if (b.textContent === q.correct) b.classList.add('correct');
-          else if (b === btn) b.classList.add('wrong');
-        });
-        resultEl.textContent = isCorrect ? '✓ Correct!' : '✗ Incorrect';
-        resultEl.classList.add(isCorrect ? 'ok' : 'bad');
-        nextBtn.hidden = false;
-      });
-      optsEl.appendChild(btn);
+  function quiz() {
+    let q = null;
+    for (let i = 0; i < 20 && !(q && q.opts.length >= 3); i++) q = pick(questions)();
+    const opts = shuffle(q.opts);
+    view.innerHTML = crumb('Quiz') + `<div class="quiz"><h2>Quiz</h2><p class="lede" id="qs">Score ${score[0]} / ${score[1]}</p>
+    <p class="q">${q.q}</p>
+    <div class="opts">${opts.map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="chip" id="qn" hidden>Next question →</button></div></div>`;
+    view.querySelectorAll('.opt').forEach(b => {
+      b.onclick = () => {
+        score[1]++; if (b.dataset.o === q.answer) score[0]++;
+        view.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        $('#qs').textContent = `Score ${score[0]} / ${score[1]}`;
+        $('#qn').hidden = false; $('#qn').focus();
+      };
     });
+    $('#qn').onclick = quiz;
   }
 
-  function openQuiz() {
-    overlay.classList.add('open');
-    renderQuestion();
-  }
-  function closeQuiz() {
-    overlay.classList.remove('open');
+  function notFound() { view.innerHTML = crumb('Not found') + `<h2>Not found</h2><p class="lede">That page isn't in the archive. <a href="#">Back to the start</a>.</p>`; }
+
+  function route() {
+    let h = location.hash.slice(1);
+    try { h = decodeURIComponent(h); } catch (e) {}
+    let m;
+    if (!h) home();
+    else if (h === 'entries') entries();
+    else if ((m = h.match(/^awards-(\d{4})$/))) awardsYear(+m[1]);
+    else if ((m = h.match(/^award-(.+)$/))) awardOverTime(m[1]);
+    else if ((m = h.match(/^person-(.+)$/))) personPage(m[1]);
+    else if ((m = h.match(/^company-(.+)$/))) companyPage(m[1]);
+    else if ((m = h.match(/^play-(.+)$/))) playPage(m[1]);
+    else if (h === 'people' || h === 'companies' || h === 'plays') directory(h);
+    else if (h === 'stats') stats();
+    else if (h === 'quiz') quiz();
+    else notFound();
+    window.scrollTo(0, 0);
   }
 
-  quizBtn.addEventListener('click', openQuiz);
-  closeBtn.addEventListener('click', closeQuiz);
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeQuiz(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeQuiz(); });
-  nextBtn.addEventListener('click', renderQuestion);
+  const grab = url => fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+  Promise.all([grab(ENTRIES_URL), grab(AWARDS_URL)])
+    .then(([e, a]) => { index(parseCSV(e), parseCSV(a)); route(); window.addEventListener('hashchange', route); })
+    .catch(() => { view.innerHTML = '<p class="msg">The archive didn\'t load. Check your connection and refresh the page.</p>'; });
 })();
 </script>
 </body>
