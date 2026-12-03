@@ -435,6 +435,17 @@
   }
 
   /* ── Directories ── */
+  const AREAS = [
+    { key: 'all', label: 'All results', test: () => true },
+    { key: 'directing', label: 'Directing', test: c => c === 'Director' },
+    { key: 'acting', label: 'Acting', test: c => /^(Lead|Supporting|Minor Role) /.test(c) },
+    { key: 'costume', label: 'Costume', test: c => c === 'Costume' },
+    { key: 'lighting', label: 'Lighting', test: c => c === 'Lighting' },
+    { key: 'props', label: 'Props', test: c => c === 'Props' },
+    { key: 'set', label: 'Set', test: c => c === 'Set' },
+    { key: 'sound', label: 'Sound', test: c => c === 'Sound' },
+  ];
+  let peopleArea = 'all';
   function directory(kind) {
     const gPlay = x => x.entries.reduce((n, e) => n + golds(e.awards), 0);
     const sPlay = x => x.entries.reduce((n, e) => n + count(e.awards, 'Silver'), 0);
@@ -443,9 +454,20 @@
       companies: { title: 'Companies', map: companies, link: 'company', score: x => x.entries.length * 100 + golds(x.awards), sub: x => `${plural(x.entries.length, 'entry').replace('entrys', 'entries')} · ${golds(x.awards)} Gold · ${count(x.awards, 'Silver')} Silver` },
       plays: { title: 'Plays', map: plays, link: 'play', score: x => x.entries.length * 100 + gPlay(x), sub: x => `${plural(x.entries.length, 'production')} · ${gPlay(x)} Gold · ${sPlay(x)} Silver` },
     }[kind];
-    const all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} in the archive</p>
-    <div class="row"><input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
+    let all = [...conf.map.values()].sort((a, b) => conf.score(b) - conf.score(a) || a.name.localeCompare(b.name));
+    if (kind === 'people') {
+      /* Narrow to one area of the awards; rank by wins, then Golds, then nominations. */
+      const area = AREAS.find(x => x.key === peopleArea) || AREAS[0];
+      const inArea = x => x.awards.filter(a => area.test(a.cat));
+      all = [...people.values()].map(x => ({ x, aw: inArea(x) }))
+        .filter(({ x, aw }) => area.key === 'all' || aw.length || (area.key === 'directing' && x.directed.length))
+        .sort((p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.x.directed.length - p.x.directed.length || p.x.name.localeCompare(q.x.name))
+        .map(({ x, aw }) => Object.assign(Object.create(x), { areaSub: [aw.length ? `Wins ${wins(aw)} · Nominations ${aw.length}` : '', (area.key === 'all' || area.key === 'directing') && x.directed.length ? `Directed ${x.directed.length}` : '', area.key === 'all' && x.wrote.length ? 'Playwright' : ''].filter(Boolean).join(' · ') }));
+      conf.sub = x => x.areaSub;
+    }
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${all.length.toLocaleString()} ${kind !== 'people' || peopleArea === 'all' ? 'in the archive' : peopleArea === 'directing' ? 'who directed an entry or were nominated for directing' : 'with a nomination in ' + AREAS.find(x => x.key === peopleArea).label.toLowerCase()}</p>
+    <div class="row">${kind === 'people' ? `<select id="da" aria-label="Show results for">${AREAS.map(a => `<option value="${a.key}" ${a.key === peopleArea ? 'selected' : ''}>${a.key === 'all' ? 'All results' : a.label}</option>`).join('')}</select>` : ''}<input class="filter" id="df" type="search" placeholder="Filter ${conf.title.toLowerCase()}" aria-label="Filter ${conf.title.toLowerCase()}" autocomplete="off"></div><div class="list" id="dl"></div><p class="msg" id="dm" hidden></p>`;
+    if ($('#da')) $('#da').onchange = e => { peopleArea = e.target.value; directory('people'); };
     const draw = t => {
       const f = all.filter(x => !t || x.slug.includes(slug(t)));
       $('#dl').innerHTML = f.slice(0, 100).map(x => `<div class="item"><span></span><div><a href="#${conf.link}-${x.slug}">${kind === 'plays' ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
@@ -458,16 +480,16 @@
 
   /* ── Stats ── */
   function stats() {
-    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); const max = arr.length ? arr[0][1] : 1; return arr.slice(0, n).map(([html, v]) => `<div class="bar"><span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`).join(''); };
+    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[2] || 0) - (a[2] || 0));   /* [html, value, tiebreak] */ const max = arr.length ? arr[0][1] : 1; return arr.slice(0, n).map(([html, v]) => `<div class="bar"><span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`).join(''); };
     const P = [...people.values()], C = [...companies.values()], Pl = [...plays.values()];
     const card = (t, body, note) => `<div class="card"><h3>${t}</h3>${note ? `<p class="lede" style="margin:-4px 0 6px">${note}</p>` : ''}${body}</div>`;
     view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Leaderboards across every entry and award since 1997</p>
     <div class="board">
-      ${card('Most wins · people', top(P.map(x => [L.person(x.name), wins(x.awards)])), 'Gold and Silver combined')}
+      ${card('Most wins · people', top(P.map(x => [L.person(x.name), wins(x.awards), golds(x.awards)])), 'Gold and Silver combined; ties go to more Golds')}
       ${card('Most nominated · people', top(P.map(x => [L.person(x.name), x.awards.length])))}
-      ${card('Most wins · companies', top(C.map(x => [L.company(x.name), wins(x.awards)])), 'Gold and Silver combined')}
-      ${card('Wins per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(wins(x.awards) / x.entries.length).toFixed(2)])), 'Companies with 10 or more entries')}
-      ${card('Most wins in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, wins(e.awards)])))}
+      ${card('Most wins · companies', top(C.map(x => [L.company(x.name), wins(x.awards), golds(x.awards)])), 'Gold and Silver combined; ties go to more Golds')}
+      ${card('Wins per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(wins(x.awards) / x.entries.length).toFixed(2), golds(x.awards) / x.entries.length])), 'Companies with 10 or more entries')}
+      ${card('Most wins in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, wins(e.awards), golds(e.awards)])))}
       ${card('Most entries · companies', top(C.map(x => [L.company(x.name), x.entries.length])))}
       ${card('Most-staged plays', top(Pl.map(x => [L.play(x.name), x.entries.length])))}
       ${card('Most productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
