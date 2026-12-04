@@ -197,7 +197,7 @@ const year = YEARS.indexOf(yearParam) !== -1 ? yearParam
            : YEARS.indexOf(thisYear)  !== -1 ? thisYear
            : (thisYear < YEARS[0] ? YEARS[0] : YEARS[YEARS.length - 1]);
 document.getElementById('ss-year').textContent = year;
-const MODE_LABEL = mode === 'musical' ? 'Musicals' : mode === 'all' ? 'Everything' : 'Plays';
+const MODE_LABEL = mode === 'musical' ? 'Musicals' : mode === 'all' ? 'All' : 'Plays';
 document.getElementById('ss-mode').textContent = '— ' + MODE_LABEL;
 document.title = 'Theatredex ' + year + ' — ' + MODE_LABEL + ' Spreadsheet';
 /* Printed date + source line, shown only on paper. */
@@ -322,7 +322,7 @@ function fmtDates(row) {
 function typeTag(row) {
   const t = (row.type || '').trim();
   if (!t) return '';
-  /* Everything mode: a plain Play or Musical isn't worth a tag; anything else
+  /* All mode: a plain Play or Musical isn't worth a tag; anything else
      (Pantomime, Variety…) still is. */
   if (mode === 'all') return ['play', 'musical'].indexOf(t.toLowerCase()) !== -1 ? '' : ' <span class="type">[' + esc(t) + ']</span>';
   const primary = mode === 'musical' ? 'musical' : 'play';
