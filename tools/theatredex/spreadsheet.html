@@ -105,15 +105,30 @@
     padding: 60px 24px; text-align: center; color: #555; font-size: 15px;
   }
 
-  /* ── PRINT BUTTON (screen only) ── */
+  /* ── BACK + PRINT BUTTONS (screen only) ──
+     A matched pair either side of the title: Back on the left (outlined),
+     Print on the right (solid gold, the main action). On phones they move to
+     a row under the title so they never crowd it. */
   .ss-banner { position: relative; }
-  .ss-print {
-    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-    background: none; border: 1px solid rgba(202,167,44,0.6); color: #caa72c;
-    font: 13px Arial, sans-serif; padding: 8px 12px; border-radius: 2px; cursor: pointer;
+  .ss-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 16px; border-radius: 3px; cursor: pointer;
+    font: 600 13px/1 Arial, 'Helvetica Neue', Helvetica, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
-  .ss-print:hover { background: #caa72c; color: #000; }
+  .ss-btn svg { width: 16px; height: 16px; flex: none; }
+  .ss-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .ss-back { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+  .ss-back:hover { border-color: #caa72c; color: #caa72c; }
+  .ss-print { background: #caa72c; color: #000; border: 1px solid #caa72c; }
+  .ss-print:hover { background: #e0bd3c; border-color: #e0bd3c; }
+  .ss-actions { position: absolute; inset: 0 16px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+  .ss-actions .ss-btn { pointer-events: auto; }
   .print-only { display: none; }
+  /* Below ~1000px the title needs the full width: buttons drop to a row beneath it. */
+  @media (max-width: 999px) {
+    .ss-actions { position: static; justify-content: center; gap: 10px; margin-top: 12px; }
+  }
 
   /* ── PRINT ──
      A tidy, ink-light printout: landscape A4, black-on-white with the gold
@@ -124,7 +139,7 @@
   @media print {
     html, body { background: #fff; }
     body { display: block; height: auto; font-size: 9.5pt; }
-    .ss-print { display: none; }
+    .ss-actions { display: none; }
     .print-only { display: block; }
     .ss-banner { background: none; color: #000; text-align: left; padding: 0 0 3mm; border-bottom: 2px solid #000; margin-bottom: 3mm; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .ss-banner h1 { font-size: 18pt; letter-spacing: 0.22em; padding-left: 0; }
@@ -157,12 +172,15 @@
     .ss thead th, .ss td { padding: 6px 8px; }
     .ss td.co, .ss thead th.co-h { width: 118px; min-width: 118px; max-width: 118px; }
     .ss td.co .co-name { font-size: 14px; }
-    .ss-print { display: none; }   /* no room beside the title; phones print from the browser menu */
+    .ss-btn { height: 36px; padding: 0 14px; font-size: 12px; }
   }
 </style>
 </head>
 <body>
-  <div class="ss-banner"><h1>theatredex <span id="ss-year">2026</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><button class="ss-print" type="button" onclick="window.print()" title="Print or save as PDF">Print</button></div>
+  <div class="ss-banner"><h1>theatredex <span id="ss-year">2026</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><div class="ss-actions">
+    <a class="ss-btn ss-back" id="ss-back" href="/tools/theatredex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
+    <button class="ss-btn ss-print" type="button" onclick="window.print()" title="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Print</button>
+  </div></div>
   <div class="ss-scroll" id="ss-scroll">
     <div class="ss-state" id="ss-state">Loading…</div>
   </div>
@@ -200,6 +218,14 @@ document.getElementById('ss-year').textContent = year;
 const MODE_LABEL = mode === 'musical' ? 'Musicals' : mode === 'all' ? 'All' : 'Plays';
 document.getElementById('ss-mode').textContent = '— ' + MODE_LABEL;
 document.title = 'Theatredex ' + year + ' — ' + MODE_LABEL + ' Spreadsheet';
+/* Back: return to Theatredex. If we came from it, step back in history so it
+   keeps its filters and scroll position; otherwise (opened from a link or a
+   bookmark) just go to it. */
+document.getElementById('ss-back').addEventListener('click', e => {
+  let fromTdx = false;
+  try { const r = new URL(document.referrer); fromTdx = r.origin === location.origin && /\/tools\/theatredex\/?$/.test(r.pathname); } catch (err) {}
+  if (fromTdx && history.length > 1) { e.preventDefault(); history.back(); }
+});
 /* Printed date + source line, shown only on paper. */
 document.getElementById('ss-printed').textContent = 'Printed ' + new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · blakestringer.com/tools/theatredex';
 
