@@ -98,21 +98,62 @@
     padding: 60px 24px; text-align: center; color: #555; font-size: 15px;
   }
 
-  /* Printing gets the whole table, not one screen's worth of the scroller. */
+  /* ── PRINT BUTTON (screen only) ── */
+  .ss-banner { position: relative; }
+  .ss-print {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: 1px solid rgba(202,167,44,0.6); color: #caa72c;
+    font: 13px Arial, sans-serif; padding: 8px 12px; border-radius: 2px; cursor: pointer;
+  }
+  .ss-print:hover { background: #caa72c; color: #000; }
+  .print-only { display: none; }
+
+  /* ── PRINT ──
+     A tidy, ink-light printout: landscape A4, black-on-white with the gold
+     company rules kept, the header row repeated on every page, each company
+     kept together on one page where it fits, and the four Link columns
+     (useless on paper) swapped for the company's web address in text. */
+  @page { size: A4 landscape; margin: 12mm 10mm 12mm; }
   @media print {
-    body { display: block; height: auto; }
+    html, body { background: #fff; }
+    body { display: block; height: auto; font-size: 9.5pt; }
+    .ss-print { display: none; }
+    .print-only { display: block; }
+    .ss-banner { background: none; color: #000; text-align: left; padding: 0 0 3mm; border-bottom: 2px solid #000; margin-bottom: 3mm; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .ss-banner h1 { font-size: 18pt; letter-spacing: 0.22em; padding-left: 0; }
+    .ss-banner h1 .ss-mode { color: #8a6d10; }
+    .ss-printed { font-size: 8.5pt; color: #444; white-space: nowrap; }
     .ss-scroll { overflow: visible; }
+    table.ss { min-width: 0; width: 100%; font-size: 9.5pt; table-layout: fixed; }
+    .ss thead { display: table-header-group; }
+    .ss thead th { position: static; background: #fff; color: #000; border: 0; border-bottom: 1.5pt solid #000; padding: 4pt 5pt; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; white-space: normal; }
+    .ss thead th.link-h, .ss td.link { display: none; }
+    .ss thead th.co-h, .ss thead th.dates-h { text-align: left; }
+    .ss tbody { break-inside: avoid; page-break-inside: avoid; }
+    .ss tr { break-inside: avoid; page-break-inside: avoid; }
+    .ss td { padding: 3pt 5pt; border-bottom: 0.5pt solid #cfcfcf; background: #fff; vertical-align: top; }
+    .ss td.co { background: #fff; color: #4a1530; text-align: left; border-right: 1pt solid #caa72c; padding: 4pt 6pt; }
+    .ss td.co .co-name { font-size: 11pt; font-weight: 700; }
+    .ss td.co .co-sub, .ss td.co .co-web { font-size: 8pt; color: #555; opacity: 1; margin-top: 1pt; overflow-wrap: anywhere; }
+    .ss td.num { color: #8a6d10; border-right: 0.5pt solid #caa72c; padding: 3pt 2pt; }
+    .ss td.dates { text-align: left; white-space: normal; }
+    .ss td .type { color: #555; }
+    .ss tr.co-end > td, .ss td.co { border-bottom: 1.5pt solid #caa72c; }
+    .ss col.c-co { width: 19%; } .ss col.c-num { width: 3.5%; } .ss col.c-title { width: 27%; }
+    .ss col.c-dir { width: 18%; } .ss col.c-pw { width: 20%; } .ss col.c-dates { width: 12.5%; }
+    .ss col.c-link { width: 0; }
   }
 
   @media (max-width: 639px) {
     .ss { font-size: 13px; }
     .ss thead th, .ss td { padding: 8px 9px; }
     .ss td.co .co-name { font-size: 16px; }
+    .ss-print { display: none; }   /* no room beside the title; phones print from the browser menu */
   }
 </style>
 </head>
 <body>
-  <div class="ss-banner"><h1>theatredex <span id="ss-year">2026</span> <span class="ss-mode" id="ss-mode"></span></h1></div>
+  <div class="ss-banner"><h1>theatredex <span id="ss-year">2026</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><button class="ss-print" type="button" onclick="window.print()" title="Print or save as PDF">Print</button></div>
   <div class="ss-scroll" id="ss-scroll">
     <div class="ss-state" id="ss-state">Loading…</div>
   </div>
@@ -150,6 +191,8 @@ document.getElementById('ss-year').textContent = year;
 const MODE_LABEL = mode === 'musical' ? 'Musicals' : mode === 'all' ? 'Everything' : 'Plays';
 document.getElementById('ss-mode').textContent = '— ' + MODE_LABEL;
 document.title = 'Theatredex ' + year + ' — ' + MODE_LABEL + ' Spreadsheet';
+/* Printed date + source line, shown only on paper. */
+document.getElementById('ss-printed').textContent = 'Printed ' + new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · blakestringer.com/tools/theatredex';
 
 /* ── CSV ──
    Identical to the parser in index.html and scripts/build-theatredex.mjs —
@@ -308,12 +351,15 @@ function render(rows) {
     const suburb = (shows.find(s => s.suburb) || {}).suburb || '';
     const first = k => (shows.find(s => s[k]) || {})[k] || '';
 
+    body += '<tbody>';
     shows.forEach((s, i) => {
       const last = i === n - 1;
       body += '<tr' + (last ? ' class="co-end"' : '') + '>';
       if (i === 0) {
+        const web = safeUrl(first('url_web')).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
         body += '<td class="co"' + span + '><div class="co-name">' + esc(co) + '</div>' +
-          (suburb ? '<div class="co-sub">(' + esc(suburb) + ')</div>' : '') + '</td>';
+          (suburb ? '<div class="co-sub">(' + esc(suburb) + ')</div>' : '') +
+          (web ? '<div class="co-web print-only">' + esc(web) + '</div>' : '') + '</td>';
       }
       body += '<td class="num">' + (s.production_number ? esc(s.production_number) : '–') + '</td>';
       body += '<td>' + esc(s.title) + typeTag(s) + '</td>';
@@ -328,10 +374,12 @@ function render(rows) {
       }
       body += '</tr>';
     });
+    body += '</tbody>';
   });
 
   scroll.innerHTML =
-    '<table class="ss"><thead><tr>' +
+    '<table class="ss"><colgroup><col class="c-co"><col class="c-num"><col class="c-title"><col class="c-dir"><col class="c-pw"><col class="c-dates">' +
+      '<col class="c-link"><col class="c-link"><col class="c-link"><col class="c-link"></colgroup><thead><tr>' +
       '<th class="co-h">Company (A-Z)</th>' +
       '<th class="num-h">#</th>' +
       '<th>' + (mode === 'musical' ? 'Musical' : mode === 'all' ? 'Production' : 'Play') + '</th>' +
@@ -342,7 +390,7 @@ function render(rows) {
       '<th class="link-h">FB</th>' +
       '<th class="link-h">IG</th>' +
       '<th class="link-h">Web</th>' +
-    '</tr></thead><tbody>' + body + '</tbody></table>';
+    '</tr></thead>' + body + '</table>';
 }
 
 async function init() {
