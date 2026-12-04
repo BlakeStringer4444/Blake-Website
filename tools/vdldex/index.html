@@ -348,7 +348,7 @@
       <a class="btn" href="#stats"><b>Stats</b><span>Leaderboards and records</span></a>
       <a class="btn" href="#quiz"><b>Quiz</b><span>Test your VDL knowledge</span></a>
     </div>
-    <div class="facts"><span><b>${E.length}</b> entries</span><span><b>${golds(A)}</b> Gold awards</span><span><b>${people.size.toLocaleString()}</b> people</span><span><b>1997–2026</b>, no festival in 2020</span></div>`;
+    <div class="facts"><span><b>${E.length}</b> entries</span><span><b>${golds(A)}</b> Gold awards</span><span><b>${count(A, 'Silver')}</b> Silver awards</span><span><b>${people.size.toLocaleString()}</b> people</span><span><b>1997–2026</b></span></div>`;
     const q = $('#q'), hits = $('#hits');
     const find = (map, kind, score, sub) => {
       const t = slug(q.value);
