@@ -588,13 +588,15 @@
       const genderOk = c => area.key !== 'acting' || ps.gender === 'all' || c.endsWith(ps.gender === 'female' ? ' Female' : ' Male');
       const showDir = area.key === 'all' || area.key === 'directing';
       const cmp = {
-        wins: (p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.dir.length - p.dir.length,
-        noms: (p, q) => q.aw.length - p.aw.length || wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.dir.length - p.dir.length,
+        /* People rank on wins and nominations only: the same wins and nominations
+           is a tie (shared rank, listed A–Z). Directing credits never break it. */
+        wins: (p, q) => wins(q.aw) - wins(p.aw) || q.aw.length - p.aw.length,
+        noms: (p, q) => q.aw.length - p.aw.length || wins(q.aw) - wins(p.aw),
         az: () => 0,
       }[ps.sort];
       const key = {
-        wins: r => (r.aw.length || r.dir.length) ? [wins(r.aw), golds(r.aw), r.aw.length, r.dir.length].join('|') : '',
-        noms: r => r.aw.length ? [r.aw.length, wins(r.aw), golds(r.aw), r.dir.length].join('|') : '',
+        wins: r => r.aw.length ? [wins(r.aw), r.aw.length].join('|') : '',
+        noms: r => r.aw.length ? [r.aw.length, wins(r.aw)].join('|') : '',
         az: () => '',
       }[ps.sort];
       all = [...people.values()].map(x => ({
@@ -617,7 +619,7 @@
         : (w => `with ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} nomination`)((ps.area === 'acting' && ps.gender !== 'all' ? ps.gender + ' ' : '') + AREAS.find(x => x.key === ps.area).label.toLowerCase());
       return `${all.length.toLocaleString()} ${what}${ps.decade === 'all' ? '' : ' in the ' + ps.decade}`;
     };
-    const SORT_HINT = { wins: 'Gold and Silver combined. Ties go to whoever has more Golds.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
+    const SORT_HINT = { wins: 'Gold and Silver combined, then nominations. The same wins and nominations is a tie.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
     const peopleChanged = ps.area !== 'all' || ps.decade !== 'all' || ps.sort !== 'wins' || ps.gender !== 'all';
     view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997, and the playwrights behind them.'}</p>
     <div class="panel">
