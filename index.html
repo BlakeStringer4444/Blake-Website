@@ -1552,13 +1552,14 @@ body[data-theme="terminal"] .music-progress-fill.playing { animation: music-glow
 }
 
 /* ── DIRECTING POSTERS + LIGHTBOX ── */
+/* Half-size posters: the pair takes half the panel's width (left-aligned);
+   tap either to see it full size in the lightbox. */
 .dir-posters {
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-  margin: 26px 0 6px; align-items: start;
+  margin: 26px 0 6px; align-items: start; max-width: 50%;
 }
-/* One per row below this: two 3:4 portraits side by side get too narrow to
-   read on a phone. */
-@media (max-width: 560px) { .dir-posters { grid-template-columns: 1fr; } }
+/* On a phone, half of the old one-per-row size is the two side by side. */
+@media (max-width: 560px) { .dir-posters { max-width: none; gap: 10px; } }
 .dir-banner {
   display: block; width: 100%;
   border-radius: 6px; overflow: hidden; cursor: zoom-in;
@@ -3356,15 +3357,15 @@ body[data-theme="terminal"] :focus-visible {
       </div>
 
       <div class="dir-posters">
-        <a class="dir-banner" href="Images/ASimpleActOfKindnessPoster.webp"
-           data-cap="&lt;em&gt;A Simple Act of Kindness&lt;/em&gt; — dir. Blake Stringer (6 – 21 Nov, 2026)"
-           aria-label="Expand poster: A Simple Act of Kindness">
-          <img loading="lazy" decoding="async" src="Images/ASimpleActOfKindnessPoster.webp" alt="A Simple Act of Kindness by Ross Mueller, directed by Blake Stringer — Brighton Theatre Company, 6–21 November 2026">
-        </a>
         <a class="dir-banner" href="Images/ScenesFromTheClimateEraPoster.jpg"
            data-cap="&lt;em&gt;Scenes From the Climate Era&lt;/em&gt; — dir. Blake Stringer (24 Jun – 4 Jul, 2027)"
            aria-label="Expand poster: Scenes From the Climate Era">
           <img loading="lazy" decoding="async" src="Images/ScenesFromTheClimateEraPoster.jpg" alt="Scenes From the Climate Era by David Finnigan, directed by Blake Stringer — Malvern Theatre, 24 June – 4 July 2027">
+        </a>
+        <a class="dir-banner" href="Images/ASimpleActOfKindnessPoster.webp"
+           data-cap="&lt;em&gt;A Simple Act of Kindness&lt;/em&gt; — dir. Blake Stringer (6 – 21 Nov, 2026)"
+           aria-label="Expand poster: A Simple Act of Kindness">
+          <img loading="lazy" decoding="async" src="Images/ASimpleActOfKindnessPoster.webp" alt="A Simple Act of Kindness by Ross Mueller, directed by Blake Stringer — Brighton Theatre Company, 6–21 November 2026">
         </a>
       </div>
 
