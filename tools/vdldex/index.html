@@ -350,7 +350,7 @@
       <a class="btn" href="#stats"><b>Stats</b><span>Leaderboards and records</span></a>
       <a class="btn" href="#quiz"><b>Quiz</b><span>Test your VDL knowledge</span></a>
     </div>
-    <div class="facts"><span><b>${E.length}</b> entries</span><span><b>${golds(A)}</b> Gold awards</span><span><b>${count(A, 'Silver')}</b> Silver awards</span><span><b>${people.size.toLocaleString()}</b> people</span><span><b>1997–2026</b></span></div>`;
+    <div class="facts"><span><b>${E.length}</b> entries</span><span><b>${golds(A)}</b> Gold awards</span><span><b>${count(A, 'Silver')}</b> Silver awards</span><span><b>${[...people.values()].filter(x => x.awards.length).length.toLocaleString()}</b> people nominated</span><span><b>1997–2026</b></span></div>`;
     const q = $('#q'), hits = $('#hits');
     const find = (map, kind, score, sub) => {
       const t = slug(q.value);
@@ -360,10 +360,14 @@
     };
     q.addEventListener('input', () => {
       if (slug(q.value).length < 2) { hits.hidden = true; return; }
-      const pp = find(people, 'person', x => x.awards.length + x.directed.length + x.wrote.length, x => x.awards.length ? `Wins ${wins(x.awards)} · Nominations ${x.awards.length}` : x.directed.length ? `Directed ${x.directed.length}` : 'Playwright');
+      /* People = anyone nominated; playwrights get their own group, as on the Plays page. */
+      const nominated = new Map([...people].filter(([, x]) => x.awards.length));
+      const writers = new Map([...people].filter(([, x]) => x.wrote.length));
+      const pp = find(nominated, 'person', x => x.awards.length, x => `Wins ${wins(x.awards)} · Nominations ${x.awards.length}`);
+      const pw = find(writers, 'person', x => x.wrote.length, x => plural(new Set(x.wrote.map(e => slug(e.prod))).size, 'play'));
       const pl = find(plays, 'play', x => x.entries.length, x => plural(x.entries.length, 'production'));
       const co = find(companies, 'company', x => x.entries.length, x => plural(x.entries.length, 'entry').replace('entrys', 'entries'));
-      hits.innerHTML = (pp ? '<h4>People</h4>' + pp : '') + (pl ? '<h4>Plays</h4>' + pl : '') + (co ? '<h4>Companies</h4>' + co : '') || '<h4>No matches</h4>';
+      hits.innerHTML = (pp ? '<h4>People</h4>' + pp : '') + (pl ? '<h4>Plays</h4>' + pl : '') + (pw ? '<h4>Playwrights</h4>' + pw : '') + (co ? '<h4>Companies</h4>' + co : '') || '<h4>No matches</h4>';
       hits.hidden = false;
     });
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { const f = hits.querySelector('a'); if (f) location.hash = f.getAttribute('href'); } if (e.key === 'Escape') hits.hidden = true; });
@@ -466,7 +470,8 @@
     if (!p) return notFound();
     const aw = [...p.awards].sort(byYearDesc);
     const years = [...aw.map(a => a.year), ...p.directed.map(e => e.year)];
-    view.innerHTML = crumb('<a href="#people">People</a>', esc(p.name)) + `<h2>${esc(p.name)}</h2>
+    /* A playwright with no nominations isn't on the People list: their trail leads back to Playwrights. */
+    view.innerHTML = crumb(aw.length || !p.wrote.length ? '<a href="#people">People</a>' : '<a href="#playwrights">Playwrights</a>', esc(p.name)) + `<h2>${esc(p.name)}</h2>
     <p class="lede">${years.length ? (Math.min(...years) === Math.max(...years) ? `In ${years[0]}` : `Between ${Math.min(...years)} and ${Math.max(...years)}`) : 'Playwright'}</p>
     <div class="tally">${aw.length ? `<div class="g"><b>${golds(aw)}</b><span>Gold</span></div><div class="s"><b>${count(aw, 'Silver')}</b><span>Silver</span></div><div><b>${aw.length}</b><span>Nominations</span></div>` : ''}${p.directed.length ? `<div><b>${p.directed.length}</b><span>Directed</span></div>` : ''}${p.wrote.length ? `<div><b>${p.wrote.length}</b><span>Plays entered</span></div>` : ''}</div>
     ${aw.length ? `<h3>Awards</h3>${AWARD_SECTIONS.map(([title, test]) => { const r = aw.filter(a => test(a.cat)); return r.length ? `<h4 class="sub">${title} <span class="meta">${golds(r)} Gold · ${count(r, 'Silver')} Silver · ${plural(r.length, 'nomination')}</span></h4>${paged(r.map(a => awardRow(a, 'play')))}` : ''; }).join('')}` : ''}
@@ -605,23 +610,23 @@
           dir: showDir ? x.directed.filter(e => inDecade(e.year)) : [],
           wr: area.key === 'all' ? x.wrote.filter(e => inDecade(e.year)) : [],
         }))
-        .filter(r => r.aw.length || r.dir.length || r.wr.length)
+        .filter(r => r.aw.length)          // People = nominated; playwrights live under Plays › Playwrights
         .sort((p, q) => cmp(p, q) || p.x.name.localeCompare(q.x.name))
         .map(r => Object.assign(Object.create(r.x), {
           rankKey: key(r),
           years: (ys => ys.length ? [Math.min(...ys), Math.max(...ys)] : null)([...r.x.awards, ...r.x.directed, ...r.x.wrote].map(v => v.year)),
-          areaSub: [r.aw.length ? `Wins ${wins(r.aw)} · Nominations ${r.aw.length}` : '', r.dir.length ? `Directed ${r.dir.length}` : '', r.wr.length ? 'Playwright' : ''].filter(Boolean).join(' · '),
+          areaSub: `Wins ${wins(r.aw)} · Nominations ${r.aw.length}`,
         }));
       conf.sub = x => x.areaSub;
     }
     const peopleLede = () => {
-      const what = ps.area === 'all' ? 'people' : ps.area === 'directing' ? 'who directed an entry or were nominated for directing'
+      const what = ps.area === 'all' ? 'people' : ps.area === 'directing' ? 'with a directing nomination'
         : (w => `with ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} nomination`)((ps.area === 'acting' && ps.gender !== 'all' ? ps.gender + ' ' : '') + AREAS.find(x => x.key === ps.area).label.toLowerCase());
       return `${all.length.toLocaleString()} ${what}${ps.decade === 'all' ? '' : ' in the ' + ps.decade}`;
     };
     const SORT_HINT = { wins: 'Gold and Silver combined, then nominations. The same wins and nominations is a tie.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
     const peopleChanged = ps.area !== 'all' || ps.decade !== 'all' || ps.sort !== 'wins' || ps.gender !== 'all';
-    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997, and the playwrights behind them.'}</p>
+    view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated for a VDL award since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997, and the playwrights behind them.'}</p>
     <div class="panel">
       ${kind === 'people' ? `
       ${group('Show', seg('area', AREAS.map(a => [a.key, a.key === 'all' ? 'Everything' : a.label]), ps.area), ps.area === 'acting' ? 'Lead, supporting and minor roles together.' : '')}
@@ -746,6 +751,7 @@
     else if ((m = h.match(/^company-(.+)$/))) companyPage(m[1]);
     else if ((m = h.match(/^play-(.+)$/))) playPage(m[1]);
     else if (h === 'people' || h === 'companies' || h === 'plays') directory(h);
+    else if (h === 'playwrights') { pls.view = 'writers'; directory('plays'); }
     else if (h === 'stats') stats();
     else if (h === 'quiz') quiz();
     else notFound();
