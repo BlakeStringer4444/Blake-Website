@@ -115,7 +115,9 @@
     .item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 0; border-bottom: 1px solid var(--border); align-items: baseline; }
     .yr { font-weight: 500; white-space: nowrap; }
     /* Rank: small, dim, right-aligned in its own narrow column, so names still line up */
-    .item.ranked { grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 12px; }
+    .item.ranked { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 4px 12px; }
+    /* Years active on the People list: quiet, right-aligned, beside the name */
+    .span { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.85; cursor: default; }
     .rk { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; opacity: 0.85; }
     .bar .rk { display: inline-block; min-width: 2em; margin-right: 6px; text-align: right; }
     .meta { color: var(--dim); font-size: 13px; }
@@ -175,7 +177,7 @@
       .small .btn:last-child { grid-column: 1 / -1; }
       .item { grid-template-columns: auto minmax(0, 1fr); }
       .item > .badges, .item > .res { grid-column: 2; justify-content: flex-start; }
-      .item.ranked { grid-template-columns: 2.2em minmax(0, 1fr); gap: 4px 10px; }
+      .item.ranked { grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 4px 10px; }
     }
     @media (max-width: 420px) {
       .big .btn { padding: 18px 16px; }
@@ -586,13 +588,15 @@
       const genderOk = c => area.key !== 'acting' || ps.gender === 'all' || c.endsWith(ps.gender === 'female' ? ' Female' : ' Male');
       const showDir = area.key === 'all' || area.key === 'directing';
       const cmp = {
-        wins: (p, q) => wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.aw.length - p.aw.length || q.dir.length - p.dir.length,
-        noms: (p, q) => q.aw.length - p.aw.length || wins(q.aw) - wins(p.aw) || golds(q.aw) - golds(p.aw) || q.dir.length - p.dir.length,
+        /* People rank on wins and nominations only: the same wins and nominations
+           is a tie (shared rank, listed A–Z). Directing credits never break it. */
+        wins: (p, q) => wins(q.aw) - wins(p.aw) || q.aw.length - p.aw.length,
+        noms: (p, q) => q.aw.length - p.aw.length || wins(q.aw) - wins(p.aw),
         az: () => 0,
       }[ps.sort];
       const key = {
-        wins: r => (r.aw.length || r.dir.length) ? [wins(r.aw), golds(r.aw), r.aw.length, r.dir.length].join('|') : '',
-        noms: r => r.aw.length ? [r.aw.length, wins(r.aw), golds(r.aw), r.dir.length].join('|') : '',
+        wins: r => r.aw.length ? [wins(r.aw), r.aw.length].join('|') : '',
+        noms: r => r.aw.length ? [r.aw.length, wins(r.aw)].join('|') : '',
         az: () => '',
       }[ps.sort];
       all = [...people.values()].map(x => ({
@@ -605,6 +609,7 @@
         .sort((p, q) => cmp(p, q) || p.x.name.localeCompare(q.x.name))
         .map(r => Object.assign(Object.create(r.x), {
           rankKey: key(r),
+          years: (ys => ys.length ? [Math.min(...ys), Math.max(...ys)] : null)([...r.x.awards, ...r.x.directed, ...r.x.wrote].map(v => v.year)),
           areaSub: [r.aw.length ? `Wins ${wins(r.aw)} · Nominations ${r.aw.length}` : '', r.dir.length ? `Directed ${r.dir.length}` : '', r.wr.length ? 'Playwright' : ''].filter(Boolean).join(' · '),
         }));
       conf.sub = x => x.areaSub;
@@ -614,7 +619,7 @@
         : (w => `with ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} nomination`)((ps.area === 'acting' && ps.gender !== 'all' ? ps.gender + ' ' : '') + AREAS.find(x => x.key === ps.area).label.toLowerCase());
       return `${all.length.toLocaleString()} ${what}${ps.decade === 'all' ? '' : ' in the ' + ps.decade}`;
     };
-    const SORT_HINT = { wins: 'Gold and Silver combined. Ties go to whoever has more Golds.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
+    const SORT_HINT = { wins: 'Gold and Silver combined, then nominations. The same wins and nominations is a tie.', noms: 'Every nomination, whether it won or not.', az: 'Alphabetical by first name.' };
     const peopleChanged = ps.area !== 'all' || ps.decade !== 'all' || ps.sort !== 'wins' || ps.gender !== 'all';
     view.innerHTML = crumb(conf.title) + `<h2>${conf.title}</h2><p class="lede">${kind === 'people' ? 'Everyone nominated, directing or writing at the VDL since 1997.' : kind === 'companies' ? 'Every company that has entered the VDL since 1997.' : 'Every play entered at the VDL since 1997, and the playwrights behind them.'}</p>
     <div class="panel">
@@ -653,7 +658,7 @@
       $('#dcount').textContent = kind === 'people'
         ? (term ? `${f.length.toLocaleString()} of ` : '') + peopleLede()
         : `${term ? f.length.toLocaleString() + ' of ' : ''}${all.length.toLocaleString()} ${kind === 'plays' ? (pls.view === 'writers' ? 'playwrights' : 'plays') + (pls.genre === 'all' ? '' : ' · ' + pls.genre) + (pls.decade === 'all' ? '' : ' · ' + pls.decade) : kind}`;
-      $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="${x.href || '#' + conf.link + '-' + x.slug}">${kind === 'plays' && !x.plain ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div></div>`).join('');
+      $('#dl').innerHTML = f.slice(0, limit).map(x => `<div class="item ranked"><span class="rk">${rankOf.has(x) ? rankOf.get(x).toLocaleString() : ''}</span><div><a href="${x.href || '#' + conf.link + '-' + x.slug}">${kind === 'plays' && !x.plain ? `<em>${esc(x.name)}</em>` : esc(x.name)}</a><div class="meta">${conf.sub(x)}</div></div>${x.years ? (([a, b]) => `<span class="span" title="${a === b ? 'Active in ' + a : 'Active between ' + a + ' and ' + b}">${a === b ? a : a + '–' + b}</span>`)(x.years) : ''}</div>`).join('');
       const m = $('#dm');
       m.hidden = f.length > 0 && f.length <= limit;
       m.innerHTML = !f.length ? 'No matches.' : `Showing ${Math.min(limit, f.length).toLocaleString()} of ${f.length.toLocaleString()} <button class="chip" id="dmore" style="margin-left:10px">Show ${Math.min(100, f.length - limit)} more</button>`;
