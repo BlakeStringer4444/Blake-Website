@@ -159,7 +159,7 @@
     .rmore[open] summary::after { content: ' ▴'; }
     .rmore ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: r; }
     .rmore li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); }
-    .rmore li b { white-space: nowrap; color: var(--dim); font-weight: 500; }
+    .record .rmore li b { white-space: nowrap; color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
     .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .fact-card .note { font-size: 13px; color: var(--dim); margin: -2px 0 8px; min-height: 2.8em; }
     .fl-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -745,25 +745,23 @@
     $('#df').oninput = e => { term = dirTerm[kind] = e.target.value; limit = 100; draw(); };
   }
 
-  /* ── Stats: records, one steerable leaderboard, fun facts ──
+  /* ── Stats: records and fun facts ──
      All worked out from the live data each visit, so 2027 results flow in. */
   /* Records: each is a ranked list. The card shows the record holder(s) —
-     everyone tied for first — and "Show the next 5" opens the runners-up. */
+     everyone level on the headline number is a joint holder — and
+     "Show the next 5" opens the runners-up. */
   function statRecords() {
     const P = [...people.values()].filter(p => p.awards.length);
     const show = e => `${L.play(e.prod)} <span class="meta">${esc(e.company)}, ${e.year}</span>`;
     const pers = p => L.person(p.name);
     const firstWinGap = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? Math.min(...w) - Math.min(...p.awards.map(a => a.year)) : -1; };
-    const cy = new Map();
-    for (const a of A) if (a.result === 'Gold') { const k = a.company + '|' + a.year; cy.set(k, (cy.get(k) || 0) + 1); }
     /* [title, rows, value, tiebreak, label, format] */
     const RECS = [
       ['Most Golds for one production', E, e => golds(e.awards), e => e.awards.length, show],
       ['Most nominations for one production', E, e => e.awards.length, e => golds(e.awards), show],
       ['Most wins by a person', P, p => wins(p.awards), p => golds(p.awards), p => `${pers(p)} <span class="meta">${golds(p.awards)} Gold</span>`],
       ['Most nominations by a person', P, p => p.awards.length, p => wins(p.awards), pers],
-      ['Most Golds by a company in one year', [...cy].map(([k, v]) => ({ c: k.split('|')[0], y: k.split('|')[1], v })), r => r.v, () => 0, r => `${L.company(r.c)} <span class="meta">${r.y}</span>`],
-      ['Longest wait from first nomination to first win', P, firstWinGap, () => 0, pers, v => v + ' yrs'],
+      ['Longest wait from first nomination to first win', P, firstWinGap, () => 0, p => { const y0 = Math.min(...p.awards.map(a => a.year)); return `${pers(p)} <span class="meta">${y0} → ${y0 + firstWinGap(p)}</span>`; }, v => v + ' yrs'],
       ['Best perfect record', P.filter(p => p.awards.length >= 2 && wins(p.awards) === p.awards.length), p => p.awards.length, () => 0, pers, v => `${v} for ${v}`],
       ['Most different award categories', P, p => new Set(p.awards.map(a => a.cat)).size, p => p.awards.length, pers],
       ['Most nominations without a win', P.filter(p => !wins(p.awards)), p => p.awards.length, () => 0, pers],
@@ -771,7 +769,7 @@
     return `<div class="records">${RECS.map(([title, rows, val, tb, lab, fmt = v => v]) => {
       const sorted = rows.map(r => [r, val(r), tb(r)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
       if (!sorted.length) return '';
-      const top = sorted.filter(x => x[1] === sorted[0][1] && x[2] === sorted[0][2]);
+      const top = sorted.filter(x => x[1] === sorted[0][1]);
       const rest = sorted.slice(top.length, top.length + 5);
       return `<div class="record"><b>${fmt(sorted[0][1])}</b><span class="rt">${title}</span><span class="rw">${top.map(x => lab(x[0])).join(', ')}</span>
         ${rest.length ? `<details class="rmore"><summary>Show the next ${rest.length}</summary><ol>${rest.map(x => `<li><span>${lab(x[0])}</span><b>${fmt(x[1])}</b></li>`).join('')}</ol></details>` : ''}</div>`;
@@ -803,15 +801,8 @@
     }
     // entries with no nominations, by year (award years only)
     const shut = yrs.filter(y => E.some(e => e.year === y)).slice(-8).reverse().map(y => { const en = E.filter(e => e.year === y); return [`${y}`, `${en.filter(e => !e.awards.length).length} of ${en.length}`]; });
-    const zero = P.filter(p => !wins(p.awards)).sort((a, b) => b.awards.length - a.awards.length).slice(0, 6).map(p => [L.person(p.name), p.awards.length]);
-    const waitOf = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? [Math.min(...p.awards.map(a => a.year)), Math.min(...w)] : null; };
-    const waits = P.map(p => [p, waitOf(p)]).filter(([, w]) => w && w[1] > w[0]).sort((a, b) => (b[1][1] - b[1][0]) - (a[1][1] - a[1][0])).slice(0, 6).map(([p, w]) => [`${L.person(p.name)} <span class="meta">${w[0]} → ${w[1]}</span>`, `${w[1] - w[0]} yrs`]);
-    const perfect = P.filter(p => p.awards.length >= 3 && wins(p.awards) === p.awards.length).sort((a, b) => b.awards.length - a.awards.length).map(p => [L.person(p.name), `${p.awards.length} for ${p.awards.length}`]);
     return `<div class="facts-grid">
       ${card('First-time winners', 'Gold winners each year who had never been nominated before.', rowsOf(freshRows))}
-      ${card('Still waiting', 'Most nominations without a Gold or Silver.', rowsOf(zero))}
-      ${card('Worth the wait', 'Longest gap from first nomination to first win.', rowsOf(waits))}
-      ${card('Perfect records', 'Won every time they were nominated (3 or more).', rowsOf(perfect.length ? perfect : [['Nobody yet', '']]))}
       ${card('Back to back', 'Gold in consecutive festivals (2019 → 2021 counts).', rowsOf(b2b.slice(0, 8).map(r => [r[0], r[1]])))}
       ${card('Directing themselves', 'Nominated for directing and acting in the same show.', rowsOf(self.length ? self : [['Nobody yet', '']]))}
       ${card('Shut out', 'Entries with no nominations at all, by year.', rowsOf(shut))}
