@@ -160,6 +160,17 @@
     .rmore ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: r; }
     .rmore li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); }
     .record .rmore li b { white-space: nowrap; color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
+    .pie { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .pie svg { width: 160px; height: 160px; flex: none; }
+    .pie path { stroke: var(--bg2); stroke-width: 2; }
+    .pie path:hover { opacity: .85; }
+    .pie-0 { fill: var(--gold); background: var(--gold); } .pie-1 { fill: var(--link); background: var(--link); }
+    .pie text { text-anchor: middle; fill: var(--text); }
+    .pie .pie-n { font: 400 28px 'Bebas Neue', Impact, sans-serif; } .pie .pie-l { font-size: 11px; fill: var(--dim); }
+    .pie-key { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 150px; }
+    .pie-key li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 14px; }
+    .pie-key i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+    .pie-key b { margin-left: auto; font-weight: 500; white-space: nowrap; }
     .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .fact-card .note { font-size: 13px; color: var(--dim); margin: -2px 0 8px; min-height: 2.8em; }
     .fl-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -754,14 +765,16 @@
     const P = [...people.values()].filter(p => p.awards.length);
     const show = e => `${L.play(e.prod)} <span class="meta">${esc(e.company)}, ${e.year}</span>`;
     const pers = p => L.person(p.name);
+    const winGap = p => { const w = [...new Set(p.awards.filter(a => a.result !== 'Nominee').map(a => a.year))].sort((a, b) => a - b); let best = [0, 0]; for (let i = 1; i < w.length; i++) if (w[i] - w[i - 1] > best[0]) best = [w[i] - w[i - 1], w[i - 1]]; return best; };
     const firstWinGap = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? Math.min(...w) - Math.min(...p.awards.map(a => a.year)) : -1; };
     /* [title, rows, value, tiebreak, label, format] */
     const RECS = [
       ['Most Golds for one production', E, e => golds(e.awards), e => e.awards.length, show],
       ['Most nominations for one production', E, e => e.awards.length, e => golds(e.awards), show],
-      ['Most wins by a person', P, p => wins(p.awards), p => golds(p.awards), p => `${pers(p)} <span class="meta">${golds(p.awards)} Gold</span>`],
+      ['Most wins by a person', P, p => wins(p.awards), p => golds(p.awards), pers],
       ['Most nominations by a person', P, p => p.awards.length, p => wins(p.awards), pers],
       ['Longest wait from first nomination to first win', P, firstWinGap, () => 0, p => { const y0 = Math.min(...p.awards.map(a => a.year)); return `${pers(p)} <span class="meta">${y0} → ${y0 + firstWinGap(p)}</span>`; }, v => v + ' yrs'],
+      ['Longest wait between wins', P, p => winGap(p)[0], () => 0, p => { const [g, y] = winGap(p); return `${pers(p)} <span class="meta">${y} → ${y + g}</span>`; }, v => v + ' yrs'],
       ['Best perfect record', P.filter(p => p.awards.length >= 2 && wins(p.awards) === p.awards.length), p => p.awards.length, () => 0, pers, v => `${v} for ${v}`],
       ['Most different award categories', P, p => new Set(p.awards.map(a => a.cat)).size, p => p.awards.length, pers],
       ['Most nominations without a win', P.filter(p => !wins(p.awards)), p => p.awards.length, () => 0, pers],
@@ -780,7 +793,8 @@
     const P = [...people.values()].filter(p => p.awards.length);
     const yrs = [...new Set(A.map(a => a.year))].sort((a, b) => a - b);
     const card = (t, note, body) => `<div class="card fact-card"><h3>${t}</h3><p class="note">${note}</p>${body}</div>`;
-    const rowsOf = items => `<ol class="fl-list">${items.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ol>`;
+    const li = ([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`;
+    const rowsOf = (items, n = items.length) => `<ol class="fl-list">${items.slice(0, n).map(li).join('')}</ol>${items.length > n ? `<details class="rmore"><summary>Show ${items.length - n} more</summary><ol class="fl-list">${items.slice(n).map(li).join('')}</ol></details>` : ''}`;
     // first-time nominees among each year's Gold winners
     const seen = new Set(), fresh = [];
     for (const y of yrs) {
@@ -788,11 +802,29 @@
       fresh.push([y, ws.filter(n => !seen.has(n)).length, ws.length]);
       A.filter(a => a.year === y).forEach(a => splitPeople(a.name).forEach(n => seen.add(n)));
     }
-    const freshRows = fresh.slice(-10).reverse().map(([y, f, t]) => [`${y}`, `${f} of ${t}`]);
-    // back-to-back Golds (2020 had no festival, so 2019 → 2021 counts)
-    const nextYr = y => y === 2019 ? 2021 : y + 1, b2b = [];
-    for (const p of P) { const g = new Set(p.awards.filter(a => a.result === 'Gold').map(a => a.year)); for (const y of g) if (g.has(nextYr(y))) b2b.push([L.person(p.name), `${y}–${nextYr(y)}`, y]); }
-    b2b.sort((a, b) => b[2] - a[2]);
+    const freshRows = fresh.slice().reverse().map(([y, f, t]) => [`${y}`, `${f} of ${t}`]);
+    // back-to-back Golds: Gold at two festivals in a row (no festival in 2020,
+    // so 2019 and 2021 are consecutive festivals)
+    const nextYr = y => yrs[yrs.indexOf(y) + 1], b2b = [];
+    // a run of three or more festivals in a row is one line: "2024–2026 · 3 in a row"
+    for (const p of P) {
+      const g = new Set(p.awards.filter(a => a.result === 'Gold').map(a => a.year));
+      for (const y of [...g].sort((a, b) => a - b)) {
+        if (g.has(yrs[yrs.indexOf(y) - 1])) continue;          // not the start of a run
+        let end = y, len = 1; while (g.has(nextYr(end))) { end = nextYr(end); len++; }
+        if (len > 1) b2b.push([L.person(p.name) + (len > 2 ? ` <span class="meta">${len} in a row</span>` : ''), len === 2 && end !== y + 1 ? `${y} &amp; ${end}` : `${y}–${end}`, end, p.name]);
+      }
+    }
+    b2b.sort((a, b) => b[2] - a[2] || a[3].localeCompare(b[3]));
+    // Drama vs Comedy entries, as a donut
+    const gc = ['Drama', 'Comedy'].map(g => [g, E.filter(e => e.genre === g).length]);
+    const gt = gc[0][1] + gc[1][1] || 1;
+    const R0 = 70, R1 = 44, C = 80, pt = (f, r) => [C + r * Math.sin(2 * Math.PI * f), C - r * Math.cos(2 * Math.PI * f)].map(v => v.toFixed(2)).join(' ');
+    let acc = 0;
+    const arcs = gc.map(([g, n], i) => { const a = acc / gt, b = (acc += n) / gt, big = b - a > 0.5 ? 1 : 0, pc = Math.round(n / gt * 100);
+      return `<path class="pie-${i}" d="M ${pt(a, R0)} A ${R0} ${R0} 0 ${big} 1 ${pt(b, R0)} L ${pt(b, R1)} A ${R1} ${R1} 0 ${big} 0 ${pt(a, R1)} Z"><title>${g}: ${n} entries (${pc}%)</title></path>`; }).join('');
+    const pie = `<div class="pie"><svg viewBox="0 0 160 160" role="img" aria-label="${gc.map(([g, n]) => `${g} ${n}`).join(', ')}">${arcs}<text x="80" y="78" class="pie-n">${gt.toLocaleString()}</text><text x="80" y="96" class="pie-l">entries</text></svg>
+      <ul class="pie-key">${gc.map(([g, n], i) => `<li><i class="pie-${i}"></i><span>${g}</span><b>${n.toLocaleString()} · ${Math.round(n / gt * 100)}%</b></li>`).join('')}</ul></div>`;
     // directed it and acted in it, nominated for both
     const self = [];
     for (const e of E) {
@@ -802,8 +834,9 @@
     // entries with no nominations, by year (award years only)
     const shut = yrs.filter(y => E.some(e => e.year === y)).slice(-8).reverse().map(y => { const en = E.filter(e => e.year === y); return [`${y}`, `${en.filter(e => !e.awards.length).length} of ${en.length}`]; });
     return `<div class="facts-grid">
-      ${card('First-time winners', 'Gold winners each year who had never been nominated before.', rowsOf(freshRows))}
-      ${card('Back to back', 'Gold in consecutive festivals (2019 → 2021 counts).', rowsOf(b2b.slice(0, 8).map(r => [r[0], r[1]])))}
+      ${card('Drama vs Comedy', 'Every production entered since 1997, by genre.', pie)}
+      ${card('First-time winners', 'Gold winners each year who had never been nominated before.', rowsOf(freshRows, 10))}
+      ${card('Back to back', 'Won Gold at two or more festivals in a row.', rowsOf(b2b.map(r => [r[0], r[1]]), 8))}
       ${card('Directing themselves', 'Nominated for directing and acting in the same show.', rowsOf(self.length ? self : [['Nobody yet', '']]))}
       ${card('Shut out', 'Entries with no nominations at all, by year.', rowsOf(shut))}
     </div>`;
