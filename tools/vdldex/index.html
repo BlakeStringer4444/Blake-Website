@@ -524,7 +524,7 @@
     { key: '1990s', label: '1990s', from: 1990 },
   ];
   const ps = { area: 'all', sort: 'wins', decade: 'all', gender: 'all' };   // People list settings
-  const cs = { sort: 'az' };                                                 // Companies list settings
+  const cs = { sort: 'az', award: 'all' };                                   // Companies list settings
   const pls = { view: 'plays', genre: 'all', decade: 'all', sort: 'az' };   // Plays list settings
   const dirTerm = {};                                                         // search text kept per list
   function directory(kind) {
@@ -573,20 +573,25 @@
       conf.sub = x => x.areaSub;
     }
     if (kind === 'companies') {
-      /* A–Z by default; the other sorts rank, with ties broken as on People. */
+      /* "Show" picks which awards count: all of them, or only Best Production.
+         A–Z by default; the other sorts rank, with ties broken as on People. */
+      const AW = x => cs.award === 'production' ? x.awards.filter(a => a.cat === 'Production') : x.awards;
       const cmp = {
         az: () => 0,
-        entries: (a, b) => b.entries.length - a.entries.length || wins(b.awards) - wins(a.awards),
-        wins: (a, b) => wins(b.awards) - wins(a.awards) || golds(b.awards) - golds(a.awards) || b.awards.length - a.awards.length,
-        noms: (a, b) => b.awards.length - a.awards.length || wins(b.awards) - wins(a.awards) || golds(b.awards) - golds(a.awards),
+        entries: (a, b) => b.entries.length - a.entries.length || wins(AW(b)) - wins(AW(a)),
+        wins: (a, b) => wins(AW(b)) - wins(AW(a)) || golds(AW(b)) - golds(AW(a)) || AW(b).length - AW(a).length,
+        noms: (a, b) => AW(b).length - AW(a).length || wins(AW(b)) - wins(AW(a)) || golds(AW(b)) - golds(AW(a)),
       }[cs.sort];
       const key = {
         az: () => '',
-        entries: x => x.entries.length ? [x.entries.length, wins(x.awards)].join('|') : '',
-        wins: x => wins(x.awards) ? [wins(x.awards), golds(x.awards), x.awards.length].join('|') : '',
-        noms: x => x.awards.length ? [x.awards.length, wins(x.awards), golds(x.awards)].join('|') : '',
+        entries: x => x.entries.length ? [x.entries.length, wins(AW(x))].join('|') : '',
+        wins: x => wins(AW(x)) ? [wins(AW(x)), golds(AW(x)), AW(x).length].join('|') : '',
+        noms: x => AW(x).length ? [AW(x).length, wins(AW(x)), golds(AW(x))].join('|') : '',
       }[cs.sort];
-      all = [...companies.values()].sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name)).map(x => Object.assign(Object.create(x), { rankKey: key(x) }));
+      all = [...companies.values()].sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name))
+        .map(x => Object.assign(Object.create(x), { rankKey: key(x),
+          areaSub: `${plural(x.entries.length, 'entry').replace('entrys', 'entries')} · ${golds(AW(x))} Gold · ${count(AW(x), 'Silver')} Silver · ${plural(AW(x).length, 'nomination')}` }));
+      conf.sub = x => x.areaSub;
     }
     if (kind === 'people') {
       /* Narrow by award area, decade and (for acting) gender, then sort. */
@@ -636,6 +641,7 @@
       ${ps.area === 'acting' ? group('Gender', seg('gender', [['all', 'All'], ['female', 'Female'], ['male', 'Male']], ps.gender), 'Based on the award category: Actress or Actor.') : ''}
       ${group('Decade', seg('decade', DECADES.map(d => [d.key, d.key === 'all' ? 'All years' : d.label]), ps.decade))}
       ${group('Sort by', seg('sort', [['wins', 'Wins'], ['noms', 'Nominations'], ['az', 'A–Z']], ps.sort), SORT_HINT[ps.sort])}` : ''}
+      ${kind === 'companies' ? group('Show', seg('caward', [['all', 'All awards'], ['production', 'Best Production']], cs.award), cs.award === 'production' ? 'Gold, Silver and nominations counted for Best Production only.' : '') : ''}
       ${kind === 'companies' ? group('Sort by', seg('csort', [['az', 'A–Z'], ['entries', 'Entries'], ['wins', 'Wins'], ['noms', 'Nominations']], cs.sort), { az: 'Alphabetical.', entries: 'Most productions entered since 1997.', wins: SORT_HINT.wins, noms: SORT_HINT.noms }[cs.sort]) : ''}
       ${kind === 'plays' ? `
       ${group('Show', seg('pview', [['plays', 'Plays'], ['writers', 'Playwrights']], pls.view), pls.view === 'writers' ? 'Every playwright whose work has been entered, with how their plays have done.' : '')}
@@ -650,9 +656,9 @@
       const set = (k, v) => { ps[k] = v; if (k === 'area' && v !== 'acting') ps.gender = 'all'; directory('people'); };
       wireSegs(set);
     }
-    if (kind === 'companies') wireSegs((k, v) => { cs.sort = v; directory('companies'); });
+    if (kind === 'companies') wireSegs((k, v) => { cs[k === 'caward' ? 'award' : 'sort'] = v; directory('companies'); });
     if (kind === 'plays') wireSegs((k, v) => { pls[{ pview: 'view', pgenre: 'genre', pdecade: 'decade', psort: 'sort' }[k]] = v; directory('plays'); });
-    $('#reset').onclick = () => { if (kind === 'people') Object.assign(ps, { area: 'all', sort: 'wins', decade: 'all', gender: 'all' }); if (kind === 'companies') cs.sort = 'az'; if (kind === 'plays') Object.assign(pls, { view: 'plays', genre: 'all', decade: 'all', sort: 'az' }); dirTerm[kind] = ''; directory(kind); };
+    $('#reset').onclick = () => { if (kind === 'people') Object.assign(ps, { area: 'all', sort: 'wins', decade: 'all', gender: 'all' }); if (kind === 'companies') Object.assign(cs, { sort: 'az', award: 'all' }); if (kind === 'plays') Object.assign(pls, { view: 'plays', genre: 'all', decade: 'all', sort: 'az' }); dirTerm[kind] = ''; directory(kind); };
     /* Ranks are worked out on the full list (ties share a number), so a name
        keeps its rank while the list is filtered. Nothing ranked = no number. */
     const rankOf = new Map();
@@ -662,7 +668,7 @@
     let limit = 100, term = dirTerm[kind] || '';
     const draw = () => {
       const f = all.filter(x => !term || (x.find || x.slug).includes(slug(term)));
-      $('#reset').hidden = !(term || (kind === 'people' && peopleChanged) || (kind === 'companies' && cs.sort !== 'az') || (kind === 'plays' && (pls.view !== 'plays' || pls.genre !== 'all' || pls.decade !== 'all' || pls.sort !== 'az')));
+      $('#reset').hidden = !(term || (kind === 'people' && peopleChanged) || (kind === 'companies' && (cs.sort !== 'az' || cs.award !== 'all')) || (kind === 'plays' && (pls.view !== 'plays' || pls.genre !== 'all' || pls.decade !== 'all' || pls.sort !== 'az')));
       $('#dcount').textContent = kind === 'people'
         ? (term ? `${f.length.toLocaleString()} of ` : '') + peopleLede()
         : `${term ? f.length.toLocaleString() + ' of ' : ''}${all.length.toLocaleString()} ${kind === 'plays' ? (pls.view === 'writers' ? 'playwrights' : 'plays') + (pls.genre === 'all' ? '' : ' · ' + pls.genre) + (pls.decade === 'all' ? '' : ' · ' + pls.decade) : kind}`;
