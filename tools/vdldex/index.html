@@ -832,13 +832,13 @@
       for (const a of e.awards) if (/^(Lead|Supporting|Minor Role) /.test(a.cat)) for (const n of splitPeople(a.name)) if (d.has(n)) self.push([`${L.person(n)} <span class="meta">${L.play(e.prod)}</span>`, `${e.year}`]);
     }
     // entries with no nominations, by year (award years only)
-    const shut = yrs.filter(y => E.some(e => e.year === y)).slice(-8).reverse().map(y => { const en = E.filter(e => e.year === y); return [`${y}`, `${en.filter(e => !e.awards.length).length} of ${en.length}`]; });
+    const shut = yrs.filter(y => E.some(e => e.year === y)).reverse().map(y => { const en = E.filter(e => e.year === y); return [`${y}`, `${en.filter(e => !e.awards.length).length} of ${en.length}`]; });
     return `<div class="facts-grid">
       ${card('Drama vs Comedy', 'Every production entered since 1997, by genre.', pie)}
       ${card('First-time winners', 'Gold winners each year who had never been nominated before.', rowsOf(freshRows, 10))}
       ${card('Back to back', 'Won Gold at two or more festivals in a row.', rowsOf(b2b.map(r => [r[0], r[1]]), 8))}
       ${card('Directing themselves', 'Nominated for directing and acting in the same show.', rowsOf(self.length ? self : [['Nobody yet', '']]))}
-      ${card('Shut out', 'Entries with no nominations at all, by year.', rowsOf(shut))}
+      ${card('Shut out', 'Entries with no nominations at all, by year.', rowsOf(shut, 8))}
     </div>`;
   }
 
