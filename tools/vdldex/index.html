@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>VDLdex — Blake Stringer</title>
+  <title>VDLdex | Blake Stringer</title>
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://www.blakestringer.com/tools/vdldex">
   <meta property="og:title" content="VDLdex | Blake Stringer">
@@ -252,8 +252,8 @@
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
   /* Display order: actor before actress at each level; design awards alphabetical. */
-  const CATS = ['Production', 'Director', 'Lead Male', 'Lead Female', 'Supporting Male', 'Supporting Female', 'Minor Role Male', 'Minor Role Female', 'Costume', 'Lighting', 'Props', 'Set', 'Sound'];
-  const CATLABEL = { 'Production': 'Best Production', 'Director': 'Best Director', 'Lead Female': 'Best Actress', 'Lead Male': 'Best Actor', 'Supporting Female': 'Supporting Actress', 'Supporting Male': 'Supporting Actor', 'Minor Role Female': 'Minor Role Actress', 'Minor Role Male': 'Minor Role Actor', 'Set': 'Set Design', 'Lighting': 'Lighting Design', 'Sound': 'Sound Design', 'Costume': 'Costume Design', 'Props': 'Properties' };
+  const CATS = ['Production', 'Director', 'Lead Male', 'Lead Female', 'Supporting Male', 'Supporting Female', 'Minor Role Male', 'Minor Role Female', 'Costume', 'Lighting', 'Props', 'Set', 'Sound', 'Technical Operation', 'Stage Management'];   // last two from 2026
+  const CATLABEL = { 'Production': 'Best Production', 'Director': 'Best Director', 'Lead Female': 'Best Actress', 'Lead Male': 'Best Actor', 'Supporting Female': 'Supporting Actress', 'Supporting Male': 'Supporting Actor', 'Minor Role Female': 'Minor Role Actress', 'Minor Role Male': 'Minor Role Actor', 'Set': 'Set Design', 'Lighting': 'Lighting Design', 'Sound': 'Sound Design', 'Costume': 'Costume Design', 'Props': 'Properties', 'Technical Operation': 'Technical Operation', 'Stage Management': 'Stage Management' };
   const label = (c, g) => (CATLABEL[c] || c) + (g ? ' · ' + g : '');
   const RANK = { Gold: 0, Silver: 1, Nominee: 2 };
 
@@ -453,7 +453,7 @@
     const c = CATS.find(x => slug(x) === cs);
     if (!c) return notFound();
     const gold = A.filter(a => a.cat === c && a.result === 'Gold').sort(byYearDesc);
-    view.innerHTML = crumb(`<a href="#awards-${latestAwardYear()}">Awards</a>`, CATLABEL[c]) + `<h2>${CATLABEL[c]}</h2><p class="lede">Every Gold since 1997 · ${plural(gold.length, 'winner')}</p>
+    view.innerHTML = crumb(`<a href="#awards-${latestAwardYear()}">Awards</a>`, CATLABEL[c]) + `<h2>${CATLABEL[c]}</h2><p class="lede">Every Gold since ${Math.min(...A.filter(a => a.cat === c).map(a => a.year))} · ${plural(gold.length, 'winner')}</p>
     ${paged(gold.map(a => awardRow(a, a.name ? 'person' : 'play', { genreOnly: true })))}`;
   }
 
@@ -463,6 +463,7 @@
     ['Directing', c => c === 'Director'],
     ['Acting', c => /^(Lead|Supporting|Minor Role) /.test(c)],
     ['Design', c => ['Set', 'Lighting', 'Sound', 'Costume', 'Props'].includes(c)],
+    ['Technical & Stage Management', c => c === 'Technical Operation' || c === 'Stage Management'],
     ['Production', c => c === 'Production'],
   ];
   function personPage(s) {
@@ -512,6 +513,8 @@
     { key: 'props', label: 'Props', test: c => c === 'Props' },
     { key: 'set', label: 'Set', test: c => c === 'Set' },
     { key: 'sound', label: 'Sound', test: c => c === 'Sound' },
+    { key: 'tech', label: 'Technical Operation', test: c => c === 'Technical Operation' },
+    { key: 'stage', label: 'Stage Management', test: c => c === 'Stage Management' },
   ];
   const DECADES = [
     { key: 'all', label: 'All years' },

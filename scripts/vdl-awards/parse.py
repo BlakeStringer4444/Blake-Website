@@ -29,7 +29,8 @@ COMPANY_ALIASES = {
     # 2011 'Allo 'Allo, directed by Alaine Beek, under Wyndham)
     'werribeetheatre': 'Wyndham',
     'athenaeumtheatre': 'Lilydale',               # 1998: "Athenaeum Theatre Co." = Lilydale Athenaeum
-    'mansfield': 'MMUDS',                        # "Mansfield (MMDS)" in 2003
+    'mansfield': 'MMUDS',
+    'aspect': 'Aspect Inc',                       # 2026 misspells it "Aspect Thetare"                        # "Mansfield (MMDS)" in 2003
 }
 
 # Stylised titles fold to nothing like their plain spelling: Margaret Edson's
@@ -144,15 +145,18 @@ def category(heading):
     genre = '' if 'comedy or a drama' in h else 'Comedy' if 'comedy' in h else 'Drama' if 'drama' in h else ''
     # props first: 2015's "HAND and SET PROPERTIES" is Props, not Set
     for key, cat in [('propert', 'Props'), ('props', 'Props'), ('set design', 'Set'), ('lighting', 'Lighting'),
-                     ('sound', 'Sound'), ('costume', 'Costume')]:
+                     ('sound', 'Sound'), ('costume', 'Costume'),
+                     ('technical operation', 'Technical Operation'), ('stage management', 'Stage Management')]:   # last two from 2026
         if key in h: return cat, genre
     if re.search(r'\bset\b', h): return 'Set', genre          # 2001: plain "BEST SET"
-    if 'minor role' in h:   return ('Minor Role Female' if 'actress' in h else 'Minor Role Male'), genre
-    if 'supporting' in h:   return ('Supporting Female' if 'actress' in h else 'Supporting Male'), genre
+    # 2026 words acting awards "Best Actor in a Minor Female Role": gender from
+    # "Female"/"Male" as well as "Actress"/"Actor".
+    sex = 'Female' if ('actress' in h or 'female' in h) else 'Male'
+    if 'minor' in h:        return 'Minor Role ' + sex, genre
+    if 'supporting' in h:   return 'Supporting ' + sex, genre
     if 'director' in h:     return 'Director', genre
     if 'production' in h:   return 'Production', genre
-    if 'actress' in h:      return 'Lead Female', genre
-    if 'actor' in h:        return 'Lead Male', genre
+    if 'actress' in h or 'actor' in h: return 'Lead ' + sex, genre
     return '?', genre
 
 def split_role(who):
@@ -173,6 +177,9 @@ def split_role(who):
     if role.strip().startswith("'"):
       role = re.sub(r"(?:(?<=^)|(?<=[\s,]))'|'(?=\s*,|$)", '', role.strip())
     role = re.sub(r'\s+,', ',', role)
+    # 2026 repeats the actor's name after the role: "Gertrude - Emma Langridge"
+    m = re.match(r'(.*\S)\s+[-–]\s+(.+)$', role)
+    if m and fold(m.group(2)) == fold(name): role = m.group(1)
     return name.strip(), tidy(role)
 
 TITLE = re.compile(r'\[([^\]]+)\]\(')
@@ -337,10 +344,11 @@ def main(year):
                      and company_matches(s['COMPANY'], n['vdl_company'])]
             if len(cands) == 1: retitled.add(f"'{n['title']}' -> '{cands[0]['PRODUCTION']}'")
         if not cands:
-            # The VDL put the novelist in front ("F.Scott Fitgerald's The Great
-            # Gatsby"): VDLDex's title ends the VDL's, and the company agrees.
+            # The VDL's title is longer and contains VDLDex's ("F.Scott Fitgerald's
+            # The Great Gatsby"; 2026's "The Tragedy of Hamlet Prince of Denmark"),
+            # and the company agrees.
             cands = [s for s in shows if company_matches(s['COMPANY'], n['vdl_company'])
-                     and len(fold(s['PRODUCTION'])) >= 6 and fold(n['title']).endswith(fold(s['PRODUCTION']))]
+                     and len(fold(s['PRODUCTION'])) >= 6 and fold(s['PRODUCTION']) in fold(n['title'])]
             if len(cands) == 1: retitled.add(f"'{n['title']}' -> '{cands[0]['PRODUCTION']}'")
         if not cands:
             # A misspelt title ("Calender Girls"): nearly the same letters and
@@ -383,7 +391,7 @@ def main(year):
         key = (n['cat'], n['genre'])
         if key not in seen: seen.append(key)
     # one fixed category order every year (2018's page shuffles them)
-    CATS = ['Set', 'Lighting', 'Sound', 'Costume', 'Props', 'Minor Role Female', 'Minor Role Male',
+    CATS = ['Set', 'Lighting', 'Sound', 'Costume', 'Props', 'Technical Operation', 'Stage Management', 'Minor Role Female', 'Minor Role Male',
             'Supporting Female', 'Supporting Male', 'Lead Female', 'Lead Male', 'Director', 'Production']
     GEN = ['', 'Comedy', 'Drama']
     seen.sort(key=lambda k: (CATS.index(k[0]) if k[0] in CATS else 99, GEN.index(k[1]) if k[1] in GEN else 9))
