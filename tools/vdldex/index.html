@@ -764,8 +764,10 @@
   };
   const leveled = (arr, test) => { const f = arr.filter(test); return f.length >= 8 ? f : arr; };
   const first = n => splitPeople(n)[0];
-  const showLink = (p, t) => `<a href="#play-${slug(p)}">${t || 'See the play →'}</a>`;
-  const personLink = n => `<a href="#person-${slug(n)}">See ${esc(n)}'s record →</a>`;
+  /* Links in the answer facts open in a new tab, so the round isn't lost. */
+  const NEW_TAB = 'target="_blank" rel="noopener"';
+  const showLink = (p, t) => `<a href="#play-${slug(p)}" ${NEW_TAB}>${t || 'See the play →'}</a>`;
+  const personLink = n => `<a href="#person-${slug(n)}" ${NEW_TAB}>See ${esc(n)}'s record →</a>`;
 
   const QUESTIONS = [
     () => { // who won this Gold
@@ -820,7 +822,7 @@
       if (x === y || x.entries.length === y.entries.length) return null;
       const win = x.entries.length > y.entries.length ? x : y;
       return { tag: 'Head to head', two: true, q: 'Which company has entered <b>more productions</b> at the VDL?', answer: win.name, opts: [x.name, y.name],
-        fact: `${esc(x.name)} has entered ${x.entries.length}, ${esc(y.name)} ${y.entries.length}.`, link: `<a href="#company-${win.slug}">See ${esc(win.name)} →</a>` };
+        fact: `${esc(x.name)} has entered ${x.entries.length}, ${esc(y.name)} ${y.entries.length}.`, link: `<a href="#company-${win.slug}" ${NEW_TAB}>See ${esc(win.name)} →</a>` };
     },
     () => { // true or false
       const pool = leveled(A.filter(a => a.name && a.cat !== 'Production'), awardLevel);
@@ -906,7 +908,9 @@
     const score = qz.log.filter(x => x.ok).length, m = medalFor(score);
     const prevBest = store.get('best-' + qz.level), isBest = prevBest == null || score > prevBest;
     if (isBest) store.set('best-' + qz.level, score);
-    const strip = s => s.replace(/<[^>]+>/g, '');
+    /* The recap shows each question as plain text: read it back through the
+       DOM so tags go and entities (The Game&#39;s Afoot) become characters. */
+    const strip = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
     view.innerHTML = crumb('<a href="#quiz" id="qquit">Quiz</a>', 'Result') + `<div class="quiz"><div class="ticket"><div class="ticket-head">Final curtain <span>${qz.level}</span></div><div class="ticket-body result">
       <div class="medal ${m}">${score}<small>out of 10</small></div>
       <h3>${m === 'Nominee' ? 'Nominee' : m + ' award'}</h3>
