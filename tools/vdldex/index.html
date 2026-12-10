@@ -163,14 +163,54 @@
     .reset { background: none; border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 13px; padding: 6px 12px; min-height: 36px; border-radius: 2px; }
     .reset:hover { border-color: var(--purple); }
     @media (max-width: 600px) { .fg { grid-template-columns: minmax(0, 1fr); gap: 6px; } .fl { padding-top: 0; } }
-    .quiz { max-width: 640px; }
-    .q { font-size: 18px; line-height: 1.45; margin: 8px 0 16px; }
+    /* ── Quiz: rounds of 10 on a ticket-style card ── */
+    .quiz { max-width: 680px; }
+    .qtop { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; font-size: 13px; color: var(--dim); }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-block; }
+    .dots i.ok { background: var(--gold); border-color: var(--gold); }
+    .dots i.no { background: rgba(217,72,15,0.75); border-color: transparent; }
+    .dots i.cur { border-color: var(--purple); box-shadow: 0 0 0 2px rgba(153,51,255,0.25); }
+    .streak b { color: var(--text); }
+    .ticket { position: relative; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .ticket-head { background: var(--purple); color: var(--lime); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 18px; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 2px; }
+    .ticket-head span { font: 500 12px 'DM Mono', monospace; letter-spacing: 1px; text-transform: uppercase; color: rgba(212,255,26,0.8); }
+    /* the "perforation" between stub and body */
+    .ticket-body { position: relative; padding: 20px 18px 18px; border-top: 2px dashed rgba(153,51,255,0.35); }
+    .ticket-body::before, .ticket-body::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); }
+    .ticket-body::before { left: -11px; } .ticket-body::after { right: -11px; }
+    .q { font-size: 18px; line-height: 1.45; margin: 0 0 18px; }
     .opts { display: grid; gap: 10px; }
-    .opt { text-align: left; padding: 14px 16px; border: 1px solid var(--border); background: var(--bg2); cursor: pointer; border-radius: 2px; min-height: 48px; }
+    .opts.two { grid-template-columns: 1fr 1fr; }
+    .opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; border-radius: 6px; min-height: 52px; transition: border-color .15s, background .15s; }
     .opt:hover:not([disabled]) { border-color: var(--purple); }
-    .opt.right { border-color: #2f9e44; background: rgba(47,158,68,0.16); }
-    .opt.wrong { border-color: #d9480f; background: rgba(217,72,15,0.14); }
+    .opt .ltr { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); font-size: 12px; color: var(--dim); }
+    .opt.right { border-color: var(--gold); background: rgba(201,151,28,0.16); }
+    .opt.right .ltr { background: var(--gold); border-color: var(--gold); color: #000; animation: pop .35s ease; }
+    .opt.wrong { border-color: #d9480f; background: rgba(217,72,15,0.12); animation: shake .35s ease; }
+    .opt.dim { opacity: .55; }
     .opt[disabled] { cursor: default; }
+    .fact { margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--gold); background: rgba(201,151,28,0.08); font-size: 14px; line-height: 1.5; }
+    .fact b.ok { color: var(--gold); } .fact b.no { color: #d9480f; }
+    .qnext { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .qbtn { background: var(--purple); color: var(--lime); border: 0; border-radius: 6px; padding: 12px 20px; min-height: 46px; font: 500 14px 'DM Mono', monospace; cursor: pointer; }
+    .qbtn:hover { filter: brightness(1.1); }
+    .qbtn.ghost { background: none; color: var(--text); border: 1px solid var(--border); }
+    .medal { width: 132px; height: 132px; border-radius: 50%; margin: 6px auto 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #111; font: 400 48px/1 'Bebas Neue', Impact, sans-serif; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.25); animation: pop .5s ease; }
+    .medal small { font: 500 11px 'DM Mono', monospace; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+    .medal.Gold { background: radial-gradient(circle at 35% 30%, #ffe28a, #c9971c 70%); }
+    .medal.Silver { background: radial-gradient(circle at 35% 30%, #f3f5f7, #8d96a0 70%); }
+    .medal.Nominee { background: radial-gradient(circle at 35% 30%, #c79bff, #7a1fdc 70%); color: #fff; }
+    .result { text-align: center; padding: 22px 18px; }
+    .result h3 { font-size: 30px; margin: 0 0 4px; }
+    .recap { list-style: none; padding: 0; margin: 18px 0 0; text-align: left; font-size: 13px; }
+    .recap li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); }
+    .recap .ok { color: var(--gold); } .recap .no { color: #d9480f; }
+    .qrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+    @keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @media (prefers-reduced-motion: reduce) { .opt, .opt .ltr, .medal { animation: none !important; } }
+    @media (max-width: 420px) { .opts.two { grid-template-columns: 1fr; } }
 
     @media (max-width: 720px) {
       .small { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -701,49 +741,182 @@
     </div>`;
   }
 
-  /* ── Quiz ── */
-  const score = [0, 0];
-  const questions = [
-    () => { // award winner
-      const pool = A.filter(a => a.result === 'Gold' && a.name && a.cat !== 'Production');
-      const a = pick(pool), answer = splitPeople(a.name)[0];
-      const others = shuffle([...new Set(pool.filter(x => x.cat === a.cat).map(x => splitPeople(x.name)[0]))].filter(n => n !== answer)).slice(0, 3);
-      return { q: `Who won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>, for <em>${esc(a.prod)}</em> (${esc(a.company)})?`, answer, opts: [answer, ...others] };
+  /* ── Quiz: rounds of 10, Easy / Mixed / Hard ──
+     Every question is built from the live data, so the pool grows each year.
+     Each generator returns { tag, q, answer, opts, fact, link } or null when
+     the dice give it something unusable (the caller just rolls again). */
+  const LEVELS = [['easy', 'Easy'], ['mixed', 'Mixed'], ['hard', 'Hard']];
+  const LEVEL_HINT = { easy: 'Recent years, big winners and the headline awards.', mixed: 'Anything from 1997 to now.', hard: 'Earlier years, minor roles and the design awards.' };
+  const qz = { level: 'mixed', phase: 'start', n: 0, log: [], streak: 0, used: new Set(), cur: null };
+  const store = {
+    get: k => { try { return JSON.parse(localStorage.getItem('vdlquiz-' + k)); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem('vdlquiz-' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+  const headline = c => ['Production', 'Director', 'Lead Female', 'Lead Male', 'Supporting Female', 'Supporting Male'].includes(c);
+  /* Which records suit the chosen level: Easy = 2008 on, headline awards,
+     well-nominated shows; Hard = the rest; Mixed = everything. */
+  const entryLevel = e => qz.level === 'mixed' ? true : (e.year >= 2008 && e.awards.length >= 5) === (qz.level === 'easy');
+  const awardLevel = a => {
+    if (qz.level === 'mixed') return true;
+    const e = entryByKey.get(ekey(a.year, a.prod, a.company));
+    const easy = a.year >= 2008 && headline(a.cat) && (!e || e.awards.length >= 4);
+    return easy === (qz.level === 'easy');
+  };
+  const leveled = (arr, test) => { const f = arr.filter(test); return f.length >= 8 ? f : arr; };
+  const first = n => splitPeople(n)[0];
+  const showLink = (p, t) => `<a href="#play-${slug(p)}">${t || 'See the play →'}</a>`;
+  const personLink = n => `<a href="#person-${slug(n)}">See ${esc(n)}'s record →</a>`;
+
+  const QUESTIONS = [
+    () => { // who won this Gold
+      const pool = leveled(A.filter(a => a.result === 'Gold' && a.name && a.cat !== 'Production'), awardLevel);
+      const a = pick(pool), answer = first(a.name);
+      const others = shuffle([...new Set(A.filter(x => x.cat === a.cat && x.name && first(x.name) !== answer).map(x => first(x.name)))]).slice(0, 3);
+      return { tag: 'Awards', q: `Who won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>, for <em>${esc(a.prod)}</em> (${esc(a.company)})?`, answer, opts: [answer, ...others],
+        fact: `${esc(a.name)} won${a.role ? ' as ' + esc(a.role) : ''} in <em>${esc(a.prod)}</em>.`, link: personLink(answer) };
     },
-    () => { // company of a production
-      const e = pick(E), answer = e.company;
+    () => { // which company
+      const e = pick(leveled(E, entryLevel)), answer = e.company;
       const others = shuffle([...new Set(E.map(x => x.company))].filter(c => c !== answer)).slice(0, 3);
-      return { q: `Which company entered <em>${esc(e.prod)}</em> in <b>${e.year}</b>?`, answer, opts: [answer, ...others] };
+      return { tag: 'Companies', q: `Which company entered <em>${esc(e.prod)}</em> in <b>${e.year}</b>?`, answer, opts: [answer, ...others],
+        fact: `${esc(e.company)} entered it${e.director ? ', directed by ' + esc(e.director) : ''}${e.awards.length ? `, and it picked up ${plural(e.awards.length, 'nomination')}` : ''}.`, link: showLink(e.prod) };
     },
-    () => { // director
-      const e = pick(E.filter(x => x.director)), answer = e.director;
+    () => { // who directed
+      const e = pick(leveled(E.filter(x => x.director), entryLevel)), answer = e.director;
       const others = shuffle([...new Set(E.map(x => x.director).filter(Boolean))].filter(d => d !== answer)).slice(0, 3);
-      return { q: `Who directed <em>${esc(e.prod)}</em> for ${esc(e.company)} in <b>${e.year}</b>?`, answer, opts: [answer, ...others] };
+      return { tag: 'Directors', q: `Who directed <em>${esc(e.prod)}</em> for ${esc(e.company)} in <b>${e.year}</b>?`, answer, opts: [answer, ...others],
+        fact: `${esc(e.director)} directed it.`, link: personLink(first(e.director)) };
     },
     () => { // best production
-      const a = pick(A.filter(x => x.cat === 'Production' && x.result === 'Gold')), answer = a.prod;
+      const a = pick(leveled(A.filter(x => x.cat === 'Production' && x.result === 'Gold'), awardLevel)), answer = a.prod;
       const others = shuffle([...new Set(A.filter(x => x.year === a.year && x.cat === 'Production' && x.genre === a.genre && x.prod !== answer).map(x => x.prod))]).slice(0, 3);
       if (others.length < 2) return null;
-      return { q: `Which show won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>?`, answer, opts: [answer, ...others] };
+      return { tag: 'Awards', q: `Which show won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b>?`, answer, opts: [answer, ...others],
+        fact: `<em>${esc(a.prod)}</em> by ${esc(a.company)} took it.`, link: showLink(a.prod) };
+    },
+    () => { // head to head: more Golds
+      const pool = leveled(E.filter(e => e.awards.length), entryLevel);
+      const x = pick(pool), y = pick(pool);
+      if (x === y || golds(x.awards) === golds(y.awards) || x.prod === y.prod) return null;
+      const win = golds(x.awards) > golds(y.awards) ? x : y;
+      const lab = e => `${e.prod} (${e.company}, ${e.year})`;
+      return { tag: 'Head to head', two: true, q: 'Which production won <b>more Golds</b>?', answer: lab(win), opts: [lab(x), lab(y)],
+        fact: `<em>${esc(x.prod)}</em> won ${golds(x.awards)}, <em>${esc(y.prod)}</em> won ${golds(y.awards)}.`, link: showLink(win.prod, `See <em>${esc(win.prod)}</em> →`) };
+    },
+    () => { // first Gold year
+      const pool = [...people.values()].filter(p => golds(p.awards) >= 2 && (qz.level !== 'easy' || p.awards.some(a => a.year >= 2008)));
+      const p = pick(pool); if (!p) return null;
+      const yr = Math.min(...p.awards.filter(a => a.result === 'Gold').map(a => a.year));
+      const years = [...new Set(A.map(a => a.year))].filter(y => y !== yr && Math.abs(y - yr) <= 8);
+      const others = shuffle(years).slice(0, 3).map(String);
+      if (others.length < 3) return null;
+      const g = p.awards.find(a => a.result === 'Gold' && a.year === yr);
+      return { tag: 'People', q: `In what year did <b>${esc(p.name)}</b> win their <b>first</b> Gold?`, answer: String(yr), opts: [String(yr), ...others],
+        fact: `${yr}: ${label(g.cat, g.genre)} for <em>${esc(g.prod)}</em>. ${esc(p.name)} has ${golds(p.awards)} Golds in all.`, link: personLink(p.name) };
+    },
+    () => { // head to head: more entries
+      const cos = [...companies.values()].filter(c => c.entries.length >= (qz.level === 'easy' ? 10 : 2));
+      const x = pick(cos), y = pick(cos);
+      if (x === y || x.entries.length === y.entries.length) return null;
+      const win = x.entries.length > y.entries.length ? x : y;
+      return { tag: 'Head to head', two: true, q: 'Which company has entered <b>more productions</b> at the VDL?', answer: win.name, opts: [x.name, y.name],
+        fact: `${esc(x.name)} has entered ${x.entries.length}, ${esc(y.name)} ${y.entries.length}.`, link: `<a href="#company-${win.slug}">See ${esc(win.name)} →</a>` };
+    },
+    () => { // true or false
+      const pool = leveled(A.filter(a => a.name && a.cat !== 'Production'), awardLevel);
+      const a = pick(pool);
+      const won = a.result === 'Gold';
+      const truth = won ? 'True' : 'False';
+      const winner = A.find(x => x.year === a.year && x.cat === a.cat && x.genre === a.genre && x.result === 'Gold');
+      return { tag: 'True or false', two: true, q: `True or false: <b>${esc(first(a.name))}</b> won Gold for <b>${label(a.cat, a.genre)}</b> in <b>${a.year}</b> (<em>${esc(a.prod)}</em>).`, answer: truth, opts: ['True', 'False'], keep: true,
+        fact: won ? `They did${a.role ? ', as ' + esc(a.role) : ''}.` : `They were ${a.result === 'Silver' ? 'awarded Silver' : 'nominated'}; Gold went to ${winner ? (winner.name ? esc(winner.name) : '<em>' + esc(winner.prod) + '</em>') : 'someone else'}.`,
+        link: personLink(first(a.name)) };
+    },
+    () => { // odd one out
+      const shows = leveled(E.filter(e => new Set(e.awards.flatMap(a => splitPeople(a.name))).size >= 3), entryLevel);
+      const e = pick(shows);
+      const ins = shuffle([...new Set(e.awards.flatMap(a => splitPeople(a.name)))]).slice(0, 3);
+      const outPool = A.filter(a => a.year === e.year && a.prod !== e.prod && a.name).flatMap(a => splitPeople(a.name)).filter(n => !ins.includes(n));
+      if (!outPool.length) return null;
+      const out = pick(outPool);
+      const outAw = A.find(a => a.year === e.year && splitPeople(a.name).includes(out));
+      return { tag: 'Odd one out', q: `Three of these were nominated for <em>${esc(e.prod)}</em> (${esc(e.company)}, ${e.year}). Which one <b>wasn't</b>?`, answer: out, opts: [out, ...ins],
+        fact: `${esc(out)} was nominated that year for <em>${esc(outAw.prod)}</em> (${esc(outAw.company)}).`, link: showLink(e.prod, `See <em>${esc(e.prod)}</em> →`) };
     },
   ];
+
+  function nextQuestion() {
+    for (let i = 0; i < 60; i++) {
+      const q = pick(QUESTIONS)();
+      if (!q || q.opts.length < 2 || new Set(q.opts).size !== q.opts.length || qz.used.has(q.q)) continue;
+      qz.used.add(q.q);
+      if (!q.keep) q.opts = shuffle(q.opts);
+      return q;
+    }
+    return null;
+  }
+  const medalFor = n => n >= 9 ? 'Gold' : n >= 7 ? 'Silver' : 'Nominee';
+  const VERDICT = { Gold: 'Standing ovation. You know your VDL.', Silver: 'A strong showing, with a few dropped lines.', Nominee: 'A nomination is still an honour. Back to rehearsals.' };
+  const dots = () => `<span class="dots" aria-label="Progress">${Array.from({ length: 10 }, (_, k) => `<i class="${k < qz.log.length ? (qz.log[k].ok ? 'ok' : 'no') : k === qz.log.length ? 'cur' : ''}"></i>`).join('')}</span>`;
+
   function quiz() {
-    let q = null;
-    for (let i = 0; i < 20 && !(q && q.opts.length >= 3); i++) q = pick(questions)();
-    const opts = shuffle(q.opts);
-    view.innerHTML = crumb('Quiz') + `<div class="quiz"><h2>Quiz</h2><p class="lede" id="qs">Score ${score[0]} / ${score[1]}</p>
-    <p class="q">${q.q}</p>
-    <div class="opts">${opts.map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:16px"><button class="chip" id="qn" hidden>Next question →</button></div></div>`;
+    if (qz.phase === 'start') return quizStart();
+    if (qz.phase === 'end') return quizEnd();
+    quizQuestion();
+  }
+  function quizStart() {
+    const best = store.get('best-' + qz.level), streak = store.get('streak');
+    view.innerHTML = crumb('Quiz') + `<div class="quiz"><h2>VDL Quiz</h2><p class="lede">Ten questions from three decades of VDL entries and awards.</p>
+    <div class="ticket"><div class="ticket-head">Admit one <span>Round of 10</span></div><div class="ticket-body">
+      ${group('Difficulty', seg('qlevel', LEVELS, qz.level), LEVEL_HINT[qz.level])}
+      <p class="meta" style="margin:14px 0 0">${best != null ? `Your best on ${qz.level}: <b>${best}/10</b>` : 'No score on this difficulty yet.'}${streak ? ` · Longest streak: <b>${streak}</b>` : ''}</p>
+      <div class="qnext"><button class="qbtn" id="qgo">Start the quiz →</button></div>
+    </div></div></div>`;
+    wireSegs((k, v) => { qz.level = v; quizStart(); });
+    $('#qgo').onclick = () => { Object.assign(qz, { phase: 'play', n: 0, log: [], streak: 0, used: new Set(), cur: null }); quiz(); };
+    $('#qgo').focus();
+  }
+  function quizQuestion() {
+    const q = qz.cur = nextQuestion();
+    if (!q) { view.innerHTML = '<p class="msg">The quiz couldn\'t build a question just now. Try again.</p>'; return; }
+    view.innerHTML = crumb('<a href="#quiz" id="qquit">Quiz</a>', `Question ${qz.n + 1}`) + `<div class="quiz">
+    <div class="qtop">${dots()}<span class="streak">Streak <b>${qz.streak}</b></span></div>
+    <div class="ticket"><div class="ticket-head">Question ${qz.n + 1} <span>${q.tag}</span></div><div class="ticket-body">
+      <p class="q">${q.q}</p>
+      <div class="opts${q.two ? ' two' : ''}">${q.opts.map((o, k) => `<button class="opt" data-o="${esc(o)}"><span class="ltr">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="qfact"></div>
+    </div></div></div>`;
     view.querySelectorAll('.opt').forEach(b => {
       b.onclick = () => {
-        score[1]++; if (b.dataset.o === q.answer) score[0]++;
-        view.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-        $('#qs').textContent = `Score ${score[0]} / ${score[1]}`;
-        $('#qn').hidden = false; $('#qn').focus();
+        const ok = b.dataset.o === q.answer;
+        qz.log.push({ ok, q: q.q }); qz.streak = ok ? qz.streak + 1 : 0; qz.n++;
+        if (qz.streak > (store.get('streak') || 0)) store.set('streak', qz.streak);
+        view.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.o === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); else x.classList.add('dim'); });
+        view.querySelector('.qtop').innerHTML = `${dots()}<span class="streak">Streak <b>${qz.streak}</b></span>`;
+        const last = qz.n >= 10;
+        $('#qfact').innerHTML = `<div class="fact"><b class="${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.fact} ${q.link || ''}</div>
+          <div class="qnext"><button class="qbtn" id="qn">${last ? 'See your result →' : 'Next question →'}</button></div>`;
+        $('#qn').onclick = () => { if (last) qz.phase = 'end'; quiz(); };
+        $('#qn').focus();
       };
     });
-    $('#qn').onclick = quiz;
+    $('#qquit').onclick = e => { e.preventDefault(); qz.phase = 'start'; quiz(); };
+  }
+  function quizEnd() {
+    const score = qz.log.filter(x => x.ok).length, m = medalFor(score);
+    const prevBest = store.get('best-' + qz.level), isBest = prevBest == null || score > prevBest;
+    if (isBest) store.set('best-' + qz.level, score);
+    const strip = s => s.replace(/<[^>]+>/g, '');
+    view.innerHTML = crumb('<a href="#quiz" id="qquit">Quiz</a>', 'Result') + `<div class="quiz"><div class="ticket"><div class="ticket-head">Final curtain <span>${qz.level}</span></div><div class="ticket-body result">
+      <div class="medal ${m}">${score}<small>out of 10</small></div>
+      <h3>${m === 'Nominee' ? 'Nominee' : m + ' award'}</h3>
+      <p class="lede" style="margin:0">${VERDICT[m]}${isBest && qz.log.length ? ' <b>New personal best!</b>' : ''}</p>
+      <ol class="recap">${qz.log.map((x, k) => `<li><span class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span><span>${k + 1}. ${esc(strip(x.q))}</span></li>`).join('')}</ol>
+      <div class="qrow"><button class="qbtn" id="qagain">Play again</button><button class="qbtn ghost" id="qlevel">Change difficulty</button></div>
+    </div></div></div>`;
+    $('#qagain').onclick = () => { Object.assign(qz, { phase: 'play', n: 0, log: [], streak: 0, used: new Set() }); quiz(); };
+    $('#qlevel').onclick = () => { qz.phase = 'start'; quiz(); };
+    $('#qquit').onclick = e => { e.preventDefault(); qz.phase = 'start'; quiz(); };
   }
 
   function notFound() { view.innerHTML = crumb('Not found') + `<h2>Not found</h2><p class="lede">That page isn't in the archive. <a href="#">Back to the start</a>.</p>`; }
