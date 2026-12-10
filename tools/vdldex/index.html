@@ -145,6 +145,26 @@
     .stack > .card + .card { margin-top: 12px; }
     .more { margin-top: 14px; }
     .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    /* Stats */
+    h3.sec { font-size: 30px; margin: 34px 0 12px; }
+    .records { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .record { background: var(--bg2); border: 1px solid var(--border); border-top: 3px solid var(--gold); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .record b { font: 400 44px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 1px; color: var(--gold); }
+    .record .rt { font-size: 13px; color: var(--dim); }
+    .record .rw { font-size: 14px; line-height: 1.4; }
+    .lb { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: start; }
+    .lb .rk { padding-top: 2px; }
+    .lb-name { font-weight: 500; }
+    .lb .track { display: block; height: 5px; background: var(--border); margin-top: 7px; }
+    .lb .track i { display: block; height: 100%; background: var(--purple); }
+    .lb-v { font: 400 26px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: 1px; min-width: 2.2em; text-align: right; }
+    .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .fact-card .note { font-size: 13px; color: var(--dim); margin: -2px 0 8px; min-height: 2.8em; }
+    .fl-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+    .fl-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border); }
+    .fl-list li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (max-width: 900px) { .records { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 420px) { .record b { font-size: 36px; } }
     .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; padding: 5px 0; }
     .bar .track { grid-column: 1 / -1; height: 6px; background: var(--border); }
     .bar .track i { display: block; height: 100%; background: var(--purple); }
@@ -417,21 +437,21 @@
   /* ── Long lists: 100 rows, then "Show 100 more" ── */
   const PAGE = 100;
   const pages = {}; let pageSeq = 0;
-  function paged(rows, empty) {
+  function paged(rows, empty, size = PAGE) {     // size: rows per page (the Stats leaderboard uses 20)
     const id = 'pg' + (++pageSeq);
-    pages[id] = { rows, shown: Math.min(PAGE, rows.length) };
-    return `<div class="list" data-pg="${id}">${rows.slice(0, PAGE).join('') || empty || ''}</div>${rows.length > PAGE ? `<p class="msg" data-pgm="${id}">${pageMsg(id)}</p>` : ''}`;
+    pages[id] = { rows, size, shown: Math.min(size, rows.length) };
+    return `<div class="list" data-pg="${id}">${rows.slice(0, size).join('') || empty || ''}</div>${rows.length > size ? `<p class="msg" data-pgm="${id}">${pageMsg(id)}</p>` : ''}`;
   }
   function pageMsg(id) {
     const p = pages[id], left = p.rows.length - p.shown;
-    return `Showing ${p.shown.toLocaleString()} of ${p.rows.length.toLocaleString()} <button class="chip" data-pgb="${id}" style="margin-left:10px">Show ${Math.min(PAGE, left)} more</button>`;
+    return `Showing ${p.shown.toLocaleString()} of ${p.rows.length.toLocaleString()} <button class="chip" data-pgb="${id}" style="margin-left:10px">Show ${Math.min(p.size, left)} more</button>`;
   }
   view.addEventListener('click', e => {
     const b = e.target.closest('[data-pgb]');
     if (!b) return;
     const id = b.dataset.pgb, p = pages[id];
-    view.querySelector(`[data-pg="${id}"]`).insertAdjacentHTML('beforeend', p.rows.slice(p.shown, p.shown + PAGE).join(''));
-    p.shown = Math.min(p.rows.length, p.shown + PAGE);
+    view.querySelector(`[data-pg="${id}"]`).insertAdjacentHTML('beforeend', p.rows.slice(p.shown, p.shown + p.size).join(''));
+    p.shown = Math.min(p.rows.length, p.shown + p.size);
     const m = view.querySelector(`[data-pgm="${id}"]`);
     if (p.shown >= p.rows.length) m.remove(); else m.innerHTML = pageMsg(id);
   });
@@ -722,23 +742,142 @@
     $('#df').oninput = e => { term = dirTerm[kind] = e.target.value; limit = 100; draw(); };
   }
 
-  /* ── Stats ── */
-  function stats() {
-    const top = (arr, n = 8) => { arr = arr.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || (b[2] || 0) - (a[2] || 0));   /* [html, value, tiebreak] */ const max = arr.length ? arr[0][1] : 1; let r = 0; return arr.slice(0, n).map(([html, v, tb], i) => { if (!i || v !== arr[i - 1][1] || (tb || 0) !== (arr[i - 1][2] || 0)) r = i + 1; return `<div class="bar"><span><span class="rk">${r}</span>${html}</span><b>${v}</b><span class="track"><i style="width:${v / max * 100}%"></i></span></div>`; }).join(''); };
-    const P = [...people.values()], C = [...companies.values()], Pl = [...plays.values()];
-    const card = (t, body, note) => `<div class="card"><h3>${t}</h3>${note ? `<p class="lede" style="margin:-4px 0 6px">${note}</p>` : ''}${body}</div>`;
-    view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Leaderboards across every entry and award since 1997</p>
-    <div class="board">
-      ${card('Most wins · people', top(P.map(x => [L.person(x.name), wins(x.awards), golds(x.awards)])), 'Gold and Silver combined; ties go to more Golds')}
-      ${card('Most nominated · people', top(P.map(x => [L.person(x.name), x.awards.length])))}
-      ${card('Most wins · companies', top(C.map(x => [L.company(x.name), wins(x.awards), golds(x.awards)])), 'Gold and Silver combined; ties go to more Golds')}
-      ${card('Wins per entry', top(C.filter(x => x.entries.length >= 10).map(x => [L.company(x.name), +(wins(x.awards) / x.entries.length).toFixed(2), golds(x.awards) / x.entries.length])), 'Companies with 10 or more entries')}
-      ${card('Most wins in one show', top(E.map(e => [`${L.play(e.prod)} <span class="meta">${e.year}</span>`, wins(e.awards), golds(e.awards)])))}
-      ${card('Most entries · companies', top(C.map(x => [L.company(x.name), x.entries.length])))}
-      ${card('Most-staged plays', top(Pl.map(x => [L.play(x.name), x.entries.length])))}
-      ${card('Most VDL productions directed', top(P.map(x => [L.person(x.name), x.directed.length])))}
-      ${card('Most-entered playwrights', top(P.map(x => [L.person(x.name), x.wrote.length])))}
+  /* ── Stats: records, one steerable leaderboard, fun facts ──
+     All worked out from the live data each visit, so 2027 results flow in. */
+  const STAT_AREAS = [
+    ['all', 'All awards', () => true],
+    ['acting', 'Acting', c => /^(Lead|Supporting|Minor Role) /.test(c)],
+    ['directing', 'Directing', c => c === 'Director'],
+    ['design', 'Design', c => ['Set', 'Lighting', 'Sound', 'Costume', 'Props'].includes(c)],
+    ['technical', 'Technical', c => c === 'Technical Operation' || c === 'Stage Management'],
+    ['production', 'Best Production', c => c === 'Production'],
+  ];
+  const STAT_BY = {
+    people: [['wins', 'Wins'], ['golds', 'Golds'], ['noms', 'Nominations'], ['directed', 'Productions directed']],
+    companies: [['wins', 'Wins'], ['golds', 'Golds'], ['noms', 'Nominations'], ['entries', 'Entries'], ['rate', 'Wins per entry']],
+    plays: [['wins', 'Wins'], ['golds', 'Golds'], ['noms', 'Nominations'], ['entries', 'Productions']],
+    writers: [['wins', 'Wins'], ['golds', 'Golds'], ['noms', 'Nominations'], ['entries', 'Productions']],
+  };
+  const BY_HINT = { wins: 'Gold and Silver combined. Ties go to whoever has more Golds.', golds: 'Golds only. Ties go to whoever has more Silvers.', noms: 'Every nomination, whether it won or not.', directed: 'Productions directed at the VDL, from the VDLDex tab.', entries: 'Productions entered at the VDL.', rate: 'Wins divided by entries, for companies with 10 or more entries in the period.' };
+  const sts = { rank: 'people', by: 'wins', area: 'all', decade: 'all' };
+
+  function statRecords() {
+    const best = (rows, val) => { const m = Math.max(...rows.map(val)); return { m, who: rows.filter(r => val(r) === m) }; };
+    const list = (arr, f, n = 3) => arr.slice(0, n).map(f).join(', ') + (arr.length > n ? ` +${arr.length - n} more` : '');
+    const P = [...people.values()].filter(p => p.awards.length);
+    const firstWin = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? Math.min(...w) - Math.min(...p.awards.map(a => a.year)) : -1; };
+    const cy = new Map();
+    for (const a of A) if (a.result === 'Gold') { const k = a.company + '|' + a.year; cy.set(k, (cy.get(k) || 0) + 1); }
+    const cyMax = Math.max(...cy.values()), cyWho = [...cy].filter(([, v]) => v === cyMax).map(([k]) => k.split('|'));
+    const g1 = best(E, e => golds(e.awards)), n1 = best(E, e => e.awards.length);
+    const pw = best(P, p => wins(p.awards)); const pwTop = best(pw.who, p => golds(p.awards)).who;
+    const wait = best(P, firstWin);
+    const perfect = best(P.filter(p => p.awards.length >= 3 && wins(p.awards) === p.awards.length), p => p.awards.length);
+    const cats = best(P, p => new Set(p.awards.map(a => a.cat)).size);
+    const zero = best(P.filter(p => !wins(p.awards)), p => p.awards.length);
+    const show = e => `${L.play(e.prod)} <span class="meta">${esc(e.company)}, ${e.year}</span>`;
+    const cards = [
+      [g1.m, 'Most Golds for one production', list(g1.who, show)],
+      [n1.m, 'Most nominations for one production', list(n1.who, show)],
+      [pw.m, 'Most wins by a person', list(pwTop, p => L.person(p.name)) + ` <span class="meta">(${golds(pwTop[0].awards)} Gold)</span>`],
+      [cyMax, 'Most Golds by a company in one year', list(cyWho, ([c, y]) => `${L.company(c)} <span class="meta">${y}</span>`)],
+      [wait.m + ' yrs', 'Longest wait from first nomination to first win', list(wait.who, p => L.person(p.name))],
+      [perfect.who.length ? `${perfect.m} for ${perfect.m}` : '–', 'Best perfect record', list(perfect.who, p => L.person(p.name))],
+      [cats.m, 'Most different award categories', list(cats.who, p => L.person(p.name))],
+      [zero.m, 'Most nominations without a win', list(zero.who, p => L.person(p.name))],
+    ];
+    return `<div class="records">${cards.map(([n, t, who]) => `<div class="record"><b>${n}</b><span class="rt">${t}</span><span class="rw">${who}</span></div>`).join('')}</div>`;
+  }
+
+  function statBoard() {
+    const area = STAT_AREAS.find(a => a[0] === sts.area), dec = DECADES.find(d => d.key === sts.decade) || DECADES[0];
+    const inDec = y => dec.key === 'all' || (y >= dec.from && y <= dec.from + 9);
+    const okAw = a => area[2](a.cat) && inDec(a.year);
+    let rows;
+    if (sts.rank === 'people') rows = [...people.values()].map(x => ({ html: L.person(x.name), aw: x.awards.filter(okAw), n: x.directed.filter(e => inDec(e.year)).length }));
+    else if (sts.rank === 'companies') rows = [...companies.values()].map(x => ({ html: L.company(x.name), aw: x.awards.filter(okAw), n: x.entries.filter(e => inDec(e.year)).length }));
+    else if (sts.rank === 'plays') rows = [...plays.values()].map(x => { const en = x.entries.filter(e => inDec(e.year)); return { html: L.play(x.name), aw: en.flatMap(e => e.awards).filter(okAw), n: en.length }; });
+    else rows = [...people.values()].filter(x => x.wrote.length).map(x => { const en = x.wrote.filter(e => inDec(e.year)); return { html: L.person(x.name), aw: en.flatMap(e => e.awards).filter(okAw), n: en.length }; });
+    const V = {
+      wins: r => [wins(r.aw), golds(r.aw)], golds: r => [golds(r.aw), count(r.aw, 'Silver')], noms: r => [r.aw.length, wins(r.aw)],
+      directed: r => [r.n, 0], entries: r => [r.n, wins(r.aw)], rate: r => r.n >= 10 ? [+(wins(r.aw) / r.n).toFixed(2), golds(r.aw) / r.n] : [0, 0],
+    }[sts.by];
+    rows = rows.map(r => Object.assign(r, { v: V(r) })).filter(r => r.v[0] > 0)
+      .sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || a.html.replace(/<[^>]+>/g, '').localeCompare(b.html.replace(/<[^>]+>/g, '')));
+    const max = rows.length ? rows[0].v[0] : 1;
+    let rank = 0;
+    const html = rows.map((r, i) => {
+      if (!i || r.v[0] !== rows[i - 1].v[0] || r.v[1] !== rows[i - 1].v[1]) rank = i + 1;
+      const meta = ['entries', 'directed'].includes(sts.by) ? (r.aw.length ? `${golds(r.aw)} Gold · ${count(r.aw, 'Silver')} Silver · ${plural(r.aw.length, 'nomination')}` : 'No nominations')
+        : `${golds(r.aw)} Gold · ${count(r.aw, 'Silver')} Silver · ${plural(r.aw.length, 'nomination')}${sts.rank !== 'people' ? ' · ' + plural(r.n, sts.rank === 'companies' ? 'entry' : 'production').replace('entrys', 'entries') : ''}`;
+      return `<div class="lb"><span class="rk">${rank}</span><div class="lb-main"><div class="lb-name">${r.html}</div><div class="meta">${meta}</div><span class="track"><i style="width:${r.v[0] / max * 100}%"></i></span></div><b class="lb-v">${r.v[0]}</b></div>`;
+    });
+    return { html, count: rows.length };
+  }
+
+  function statFacts() {
+    const P = [...people.values()].filter(p => p.awards.length);
+    const yrs = [...new Set(A.map(a => a.year))].sort((a, b) => a - b);
+    const card = (t, note, body) => `<div class="card fact-card"><h3>${t}</h3><p class="note">${note}</p>${body}</div>`;
+    const rowsOf = items => `<ol class="fl-list">${items.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('')}</ol>`;
+    // first-time nominees among each year's Gold winners
+    const seen = new Set(), fresh = [];
+    for (const y of yrs) {
+      const ws = [...new Set(A.filter(a => a.year === y && a.result === 'Gold' && a.name).flatMap(a => splitPeople(a.name)))];
+      fresh.push([y, ws.filter(n => !seen.has(n)).length, ws.length]);
+      A.filter(a => a.year === y).forEach(a => splitPeople(a.name).forEach(n => seen.add(n)));
+    }
+    const freshRows = fresh.slice(-10).reverse().map(([y, f, t]) => [`${y}`, `${f} of ${t}`]);
+    // back-to-back Golds (2020 had no festival, so 2019 → 2021 counts)
+    const nextYr = y => y === 2019 ? 2021 : y + 1, b2b = [];
+    for (const p of P) { const g = new Set(p.awards.filter(a => a.result === 'Gold').map(a => a.year)); for (const y of g) if (g.has(nextYr(y))) b2b.push([L.person(p.name), `${y}–${nextYr(y)}`, y]); }
+    b2b.sort((a, b) => b[2] - a[2]);
+    // directed it and acted in it, nominated for both
+    const self = [];
+    for (const e of E) {
+      const d = new Set(e.awards.filter(a => a.cat === 'Director').flatMap(a => splitPeople(a.name)));
+      for (const a of e.awards) if (/^(Lead|Supporting|Minor Role) /.test(a.cat)) for (const n of splitPeople(a.name)) if (d.has(n)) self.push([`${L.person(n)} <span class="meta">${L.play(e.prod)}</span>`, `${e.year}`]);
+    }
+    // entries with no nominations, by year (award years only)
+    const shut = yrs.filter(y => E.some(e => e.year === y)).slice(-8).reverse().map(y => { const en = E.filter(e => e.year === y); return [`${y}`, `${en.filter(e => !e.awards.length).length} of ${en.length}`]; });
+    const zero = P.filter(p => !wins(p.awards)).sort((a, b) => b.awards.length - a.awards.length).slice(0, 6).map(p => [L.person(p.name), p.awards.length]);
+    const waitOf = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? [Math.min(...p.awards.map(a => a.year)), Math.min(...w)] : null; };
+    const waits = P.map(p => [p, waitOf(p)]).filter(([, w]) => w && w[1] > w[0]).sort((a, b) => (b[1][1] - b[1][0]) - (a[1][1] - a[1][0])).slice(0, 6).map(([p, w]) => [`${L.person(p.name)} <span class="meta">${w[0]} → ${w[1]}</span>`, `${w[1] - w[0]} yrs`]);
+    const perfect = P.filter(p => p.awards.length >= 3 && wins(p.awards) === p.awards.length).sort((a, b) => b.awards.length - a.awards.length).map(p => [L.person(p.name), `${p.awards.length} for ${p.awards.length}`]);
+    return `<div class="facts-grid">
+      ${card('First-time winners', 'Gold winners each year who had never been nominated before.', rowsOf(freshRows))}
+      ${card('Still waiting', 'Most nominations without a Gold or Silver.', rowsOf(zero))}
+      ${card('Worth the wait', 'Longest gap from first nomination to first win.', rowsOf(waits))}
+      ${card('Perfect records', 'Won every time they were nominated (3 or more).', rowsOf(perfect.length ? perfect : [['Nobody yet', '']]))}
+      ${card('Back to back', 'Gold in consecutive festivals (2019 → 2021 counts).', rowsOf(b2b.slice(0, 8).map(r => [r[0], r[1]])))}
+      ${card('Directing themselves', 'Nominated for directing and acting in the same show.', rowsOf(self.length ? self : [['Nobody yet', '']]))}
+      ${card('Shut out', 'Entries with no nominations at all, by year.', rowsOf(shut))}
     </div>`;
+  }
+
+  function stats() {
+    if (!STAT_BY[sts.rank].some(([k]) => k === sts.by)) sts.by = 'wins';
+    /* Best Production goes to the production, not a person: no People area for it. */
+    const areas = STAT_AREAS.filter(a => !(sts.rank === 'people' && a[0] === 'production'));
+    if (!areas.some(a => a[0] === sts.area)) sts.area = 'all';
+    const usesArea = !['directed', 'entries'].includes(sts.by);
+    const board = statBoard();
+    const RANK = [['people', 'People'], ['companies', 'Companies'], ['plays', 'Plays'], ['writers', 'Playwrights']];
+    const changed = sts.rank !== 'people' || sts.by !== 'wins' || sts.area !== 'all' || sts.decade !== 'all';
+    view.innerHTML = crumb('Stats') + `<h2>Stats</h2><p class="lede">Records, rankings and curiosities from every VDL entry and award since 1997.</p>
+    <h3 class="sec">Records</h3>${statRecords()}
+    <h3 class="sec">Leaderboard</h3>
+    <div class="panel">
+      ${group('Rank', seg('srank', RANK, sts.rank))}
+      ${group('By', seg('sby', STAT_BY[sts.rank], sts.by), BY_HINT[sts.by])}
+      ${usesArea ? group('Area', seg('sarea', areas.map(a => [a[0], a[1]]), sts.area)) : ''}
+      ${group('Decade', seg('sdecade', DECADES.map(d => [d.key, d.key === 'all' ? 'All years' : d.label]), sts.decade))}
+      ${footer(`${board.count.toLocaleString()} ranked`, changed)}
+    </div>
+    ${paged(board.html, '<p class="msg">Nothing to rank for that combination.</p>', 20)}
+    <h3 class="sec">Fun facts</h3>${statFacts()}`;
+    wireSegs((k, v) => { sts[{ srank: 'rank', sby: 'by', sarea: 'area', sdecade: 'decade' }[k]] = v; stats(); });
+    $('#reset').onclick = () => { Object.assign(sts, { rank: 'people', by: 'wins', area: 'all', decade: 'all' }); stats(); };
   }
 
   /* ── Quiz: rounds of 10, Easy / Mixed / Hard ──
