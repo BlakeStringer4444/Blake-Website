@@ -766,11 +766,24 @@
     const show = e => `${L.play(e.prod)} <span class="meta">${esc(e.company)}, ${e.year}</span>`;
     const pers = p => L.person(p.name);
     const winGap = p => { const w = [...new Set(p.awards.filter(a => a.result !== 'Nominee').map(a => a.year))].sort((a, b) => a - b); let best = [0, 0]; for (let i = 1; i < w.length; i++) if (w[i] - w[i - 1] > best[0]) best = [w[i] - w[i - 1], w[i - 1]]; return best; };
+    /* Each company's longest unbroken run of the same genre, counted over its
+       own entries (a year it skipped doesn't break the run). */
+    const genreRuns = [];
+    for (const c of new Set(E.map(e => e.company))) {
+      const l = E.filter(e => e.company === c && e.genre).sort((x, y) => x.year - y.year || x.genre.localeCompare(y.genre));
+      let best = null;
+      for (let i = 0, j; i < l.length; i = j + 1) {
+        for (j = i; j + 1 < l.length && l[j + 1].genre === l[i].genre; j++);
+        if (!best || j - i + 1 > best.n) best = { c, g: l[i].genre, n: j - i + 1, from: l[i].year, to: l[j].year, live: j === l.length - 1 };
+      }
+      if (best && best.n > 1) genreRuns.push(best);
+    }
     const firstWinGap = p => { const w = p.awards.filter(a => a.result !== 'Nominee').map(a => a.year); return w.length ? Math.min(...w) - Math.min(...p.awards.map(a => a.year)) : -1; };
     /* [title, rows, value, tiebreak, label, format] */
     const RECS = [
       ['Most Golds for one production', E, e => golds(e.awards), e => e.awards.length, show],
       ['Most nominations for one production', E, e => e.awards.length, e => golds(e.awards), show],
+      ['Longest run of one genre', genreRuns, r => r.n, () => 0, r => `${L.company(r.c)} <span class="meta">${r.g}, ${r.from}–${r.to}${r.live ? ' · still going' : ''}</span>`],
       ['Most wins by a person', P, p => wins(p.awards), p => golds(p.awards), pers],
       ['Most nominations by a person', P, p => p.awards.length, p => wins(p.awards), pers],
       ['Longest wait from first nomination to first win', P, firstWinGap, () => 0, p => { const y0 = Math.min(...p.awards.map(a => a.year)); return `${pers(p)} <span class="meta">${y0} → ${y0 + firstWinGap(p)}</span>`; }, v => v + ' yrs'],
