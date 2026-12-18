@@ -259,6 +259,23 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .td-header-btn .td-btn-ic { width: 14px; height: 14px; flex-shrink: 0; }
+/* Two groups: the three ways of seeing the data (joined, like one switch)
+   and the two standalone tools. Each has a small caption above it. */
+.td-btn-group { display: flex; flex-direction: column; min-width: 0; }
+.td-btn-row { display: flex; flex: 1; }
+.td-views { flex: 1 1 360px; }
+.td-tools { flex: 0 1 auto; }
+.td-tools .td-btn-row { gap: 10px; }
+.td-group-label {
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(245,245,240,0.45);
+}
+.td-views .td-header-btn { border-radius: 0; }
+.td-views .td-header-btn + .td-header-btn { margin-left: -1px; }
+.td-views .td-header-btn:first-child { border-radius: 10px 0 0 10px; }
+.td-views .td-header-btn:last-child { border-radius: 0 10px 10px 0; }
+.td-views .td-header-btn:hover { transform: none; position: relative; z-index: 1; }
 .td-header-btn:hover {
   background: color-mix(in srgb, var(--purple) 34%, #0a0a0a);
   border-color: color-mix(in srgb, var(--purple) 70%, transparent);
@@ -510,6 +527,40 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
 }
+/* Month headings between tiles; a show sits under the month it opens. */
+.td-month-head {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; gap: 12px;
+  font-family: 'Bebas Neue', sans-serif; font-weight: 400;
+  font-size: 26px; letter-spacing: 2px; color: var(--fg);
+  margin-top: 14px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--card-border);
+}
+.td-month-head:first-child { margin-top: 0; }
+.td-month-head small {
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted);
+}
+/* Colour key beside the result count. Hidden in Terminal and Synthwave,
+   which deliberately use one colour for every type. */
+.td-key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0;
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.td-key li { display: inline-flex; align-items: center; gap: 6px; }
+.td-key i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.td-key .k-play i     { background: #9933FF; }
+.td-key .k-musical i  { background: var(--musical); }
+.td-key .k-panto i    { background: var(--panto); }
+.td-key .k-vdl i      { background: #e06000; }
+.td-key .k-lyrebird i { background: #3a3a3a; }
+.td-key .k-now i      { background: #dc2626; }
+[data-theme="dark"] .td-key .k-vdl i      { background: #ff8000; }
+[data-theme="dark"] .td-key .k-lyrebird i { background: #e8e8e8; }
+[data-theme="dark"] .td-key .k-now i      { background: #ff6b6b; }
+[data-mode="play"] .td-key .k-musical,
+[data-mode="musical"] .td-key .k-play,
+[data-mode="musical"] .td-key .k-panto,
+[data-mode="musical"] .td-key .k-vdl { display: none; }
+[data-theme="terminal"] .td-key, [data-theme="synthwave"] .td-key { display: none; }
 
 /* ── CARD ── */
 .td-card {
@@ -567,12 +618,14 @@ body {
 }
 .td-company {
   font-family: 'DM Mono', monospace;
-  font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase;
-  color: rgba(0,0,0,0.55);
+  font-size: 12.5px; letter-spacing: 0.2px; font-weight: 500;
+  color: rgba(0,0,0,0.82);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px;
 }
-[data-theme="dark"]     .td-company { color: rgba(255,255,255,0.55); }
-[data-theme="terminal"] .td-company { color: rgba(255,255,255,0.45); }
+.td-suburb { font-weight: 400; color: var(--muted); }
+[data-theme="dark"]     .td-company { color: rgba(255,255,255,0.85); }
+[data-theme="terminal"] .td-company { color: rgba(255,255,255,0.75); }
 .td-star-btn {
   background: none; border: none; cursor: pointer; padding: 0;
   display: flex; align-items: center;
@@ -603,7 +656,9 @@ body {
   color: var(--purple);
   line-height: 1.1;
 }
-[data-theme="dark"]     .td-title-text { color: var(--lime); }
+/* Dark mode keeps each show's type colour (purple / pink / teal), lifted a
+   little so it holds up against the dark card. */
+[data-theme="dark"]     .td-title-text { color: color-mix(in srgb, var(--purple) 78%, #fff); }
 [data-theme="terminal"] .td-title-text { color: #ffffff; }
 
 
@@ -869,9 +924,10 @@ button.td-link { background: none; cursor: pointer; }
   .td-mode-toggle { display: flex; width: 100%; }
   .td-mode-btn    { flex: 1 1 0; min-width: 0; justify-content: center; padding: 9px 4px; gap: 6px; letter-spacing: 1px; }
 
-  .td-header-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .td-header-btns { flex-direction: column; gap: 12px; }
+  .td-views, .td-tools { flex: none; width: 100%; }
+  .td-tools .td-btn-row { gap: 8px; }
   .td-header-btn  { padding: 11px 6px; letter-spacing: 1px; font-size: 9.5px; gap: 6px; min-width: 0; }
-  .td-header-btn:last-child { grid-column: 1 / -1; }
 
   /* Filter chips in one swipeable strip under the dropdowns, instead of
      wrapping onto two rows. The right edge fades while there's more to
@@ -8197,11 +8253,21 @@ button.td-link { background: none; cursor: pointer; }
     <button type="button" id="td-mode-all"      class="td-mode-btn"        aria-pressed="false"><span class="td-mode-emoji" aria-hidden="true">🎟️</span>All</button>
   </div>
   <div class="td-header-btns">
-    <a id="td-spreadsheet-btn" class="td-header-btn" href="/tools/theatredex/spreadsheet.html?mode=play"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Spreadsheet View</span></a>
-    <button id="td-map-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-6 2V6l6-2 6 2 6-2v16l-6 2-6-2z"/><path d="M9 4v16M15 6v16"/></svg><span>Map View</span></button>
-    <button id="td-cal-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar View</span></button>
-    <button id="td-clash-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="11" height="4" rx="1"/><rect x="10" y="15" width="11" height="4" rx="1"/></svg><span>Will it Clash?</span></button>
-    <a id="td-auditions-btn" class="td-header-btn" href="https://vdl.org.au/auditions/" target="_blank" rel="noopener noreferrer"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 001 1h2l5 4V5L6 9H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/></svg><span>Current Auditions</span></a>
+    <div class="td-btn-group td-views" role="group" aria-label="Views">
+      <span class="td-group-label" aria-hidden="true">View</span>
+      <div class="td-btn-row">
+      <a id="td-spreadsheet-btn" class="td-header-btn" title="Spreadsheet View" href="/tools/theatredex/spreadsheet.html?mode=play"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Spreadsheet</span></a>
+      <button id="td-map-btn" class="td-header-btn" title="Map View"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-6 2V6l6-2 6 2 6-2v16l-6 2-6-2z"/><path d="M9 4v16M15 6v16"/></svg><span>Map</span></button>
+      <button id="td-cal-btn" class="td-header-btn" title="Calendar View"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar</span></button>
+      </div>
+    </div>
+    <div class="td-btn-group td-tools" role="group" aria-label="Tools">
+      <span class="td-group-label" aria-hidden="true">Tools</span>
+      <div class="td-btn-row">
+      <button id="td-clash-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="11" height="4" rx="1"/><rect x="10" y="15" width="11" height="4" rx="1"/></svg><span>Will it Clash?</span></button>
+      <a id="td-auditions-btn" class="td-header-btn" href="https://vdl.org.au/auditions/" target="_blank" rel="noopener noreferrer"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 001 1h2l5 4V5L6 9H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/></svg><span>Current Auditions</span></a>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -8229,6 +8295,14 @@ button.td-link { background: none; cursor: pointer; }
   </div>
   <div class="td-controls-bottom">
     <div class="td-count" id="td-count" aria-live="polite" aria-atomic="true"></div>
+    <ul class="td-key" aria-label="Colour key">
+      <li class="k-play"><i></i>Play</li>
+      <li class="k-panto"><i></i>Pantomime</li>
+      <li class="k-musical"><i></i>Musical</li>
+      <li class="k-vdl"><i></i>VDL entrant</li>
+      <li class="k-lyrebird"><i></i>Lyrebird eligible</li>
+      <li class="k-now"><i></i>Now showing</li>
+    </ul>
   </div>
 </div>
 
@@ -9502,7 +9576,7 @@ function card(show) {
     <div class="td-title-text">${escapeHtml(show.title)}</div>
     <div class="td-dates">${fmtRange(show)}</div>
     ${progressBar}
-    <div class="td-company" title="${escapeHtml(show.company)}">${escapeHtml(show.company)}</div>
+    <div class="td-company" title="${escapeHtml(show.company + (show.suburb ? ' · ' + show.suburb : ''))}">${escapeHtml(show.company)}${show.suburb ? `<span class="td-suburb"> · ${escapeHtml(show.suburb)}</span>` : ''}</div>
     ${people ? `<div class="td-people">${people}</div>` : ''}
     <div class="td-card-foot">
     <div class="td-links">${links.join('')}</div>
@@ -9517,6 +9591,26 @@ function card(show) {
       data-url-fb="${safeUrl(show.url_facebook)}">✦ Ask BlakeAI about this show</button>
     </div>
   </div>`;
+}
+
+/* Tiles grouped under the month each show opens, with a heading whenever the
+   month changes. Shows without a date go under "Dates TBC". */
+function withMonthHeads(list) {
+  let last = null, out = '';
+  const n = {};
+  const keyOf = s => { const d = parseDate(s.date_start); return d ? d.getFullYear() + '-' + d.getMonth() : 'tbc'; };
+  list.forEach(s => { const k = keyOf(s); n[k] = (n[k] || 0) + 1; });
+  list.forEach(s => {
+    const k = keyOf(s);
+    if (k !== last) {
+      const d = parseDate(s.date_start);
+      const label = d ? MONTHS_LONG[d.getMonth()] + (d.getFullYear() !== year ? ' ' + d.getFullYear() : '') : 'Dates TBC';
+      out += `<h2 class="td-month-head">${label}<small>${n[k]} ${n[k] === 1 ? 'show' : 'shows'}</small></h2>`;
+      last = k;
+    }
+    out += card(s);
+  });
+  return out;
 }
 
 /* ── FILTER + RENDER ── */
@@ -9551,7 +9645,7 @@ function render() {
   const emptyMsg = (mode === 'musical' && allShows.length === 0)
     ? 'No musicals listed yet — check back soon'
     : 'No shows match — try adjusting your filters';
-  grid.innerHTML    = twCard + (results.length ? results.map(card).join('') : `<div class="td-empty">${emptyMsg}</div>`);
+  grid.innerHTML    = twCard + (results.length ? withMonthHeads(results) : `<div class="td-empty">${emptyMsg}</div>`);
   count.textContent = `Showing ${results.length} of ${allShows.length} ${mode === 'musical' ? 'musicals' : 'productions'}`;
   if (twCard) {
     const launchBtn = document.getElementById('tw-launch-btn');
