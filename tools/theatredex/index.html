@@ -38,6 +38,7 @@
   --lime:   #D4FF1A;
   --purple: #9933FF;
   --musical:#FF17C3;
+  --panto:  #0A9396;   /* pantomime: teal, so it reads apart from plays' purple */
   --black:  #0a0a0a;
   --offwhite: #f5f5f0;
   --bg:         var(--offwhite);
@@ -154,6 +155,9 @@
    BlakeAI button, the calendar bar — from a single rule. */
 [data-mode="all"] .td-card.is-musical,
 [data-mode="all"] .td-cal-row.is-musical { --purple: var(--musical); }
+/* Pantomimes live in Plays but wear their own teal in every mode. */
+.td-card.is-panto, .td-cal-row.is-panto { --purple: var(--panto); }
+[data-theme="dark"] { --panto: #2FD0C8; }
 /* The chrome isn't about any one show, so in All it takes the midpoint of the
    two accents rather than picking a side — the view buttons, the filter chips,
    the selects and the search focus all read as a blend of the two modes they
@@ -546,7 +550,7 @@ body {
 .td-badge-play,
 .td-badge-musical,
 .td-badge-variety,
-.td-badge-pantomime { background: rgba(153,51,255,0.1); color: var(--purple); }
+.td-badge-pantomime { background: color-mix(in srgb, var(--purple) 12%, transparent); color: var(--purple); }
 .td-badge-vdl       { background: rgba(220,96,0,0.13);  color: #e06000; }
 .td-badge-lyrebird  { background: rgba(0,0,0,0.07);   color: #3a3a3a; }
 [data-theme="dark"] .td-badge-vdl       { color: #ff8000; background: rgba(255,128,0,0.20); }
@@ -619,9 +623,11 @@ body {
   border-top: 1px solid var(--card-border);
   padding-top: 7px; margin-top: 2px;
 }
+.td-card-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
 .td-links {
   display: flex; gap: 5px;
 }
+.td-link--off { opacity: .35; pointer-events: none; }
 .td-link {
   font-family: 'DM Mono', monospace;
   font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
@@ -8191,9 +8197,9 @@ button.td-link { background: none; cursor: pointer; }
     <button type="button" id="td-mode-all"      class="td-mode-btn"        aria-pressed="false"><span class="td-mode-emoji" aria-hidden="true">🎟️</span>All</button>
   </div>
   <div class="td-header-btns">
+    <a id="td-spreadsheet-btn" class="td-header-btn" href="/tools/theatredex/spreadsheet.html?mode=play"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Spreadsheet View</span></a>
     <button id="td-map-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-6 2V6l6-2 6 2 6-2v16l-6 2-6-2z"/><path d="M9 4v16M15 6v16"/></svg><span>Map View</span></button>
     <button id="td-cal-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar View</span></button>
-    <a id="td-spreadsheet-btn" class="td-header-btn" href="/tools/theatredex/spreadsheet.html?mode=play"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Spreadsheet View</span></a>
     <button id="td-clash-btn" class="td-header-btn"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="11" height="4" rx="1"/><rect x="10" y="15" width="11" height="4" rx="1"/></svg><span>Will it Clash?</span></button>
     <a id="td-auditions-btn" class="td-header-btn" href="https://vdl.org.au/auditions/" target="_blank" rel="noopener noreferrer"><svg class="td-btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 001 1h2l5 4V5L6 9H4a1 1 0 00-1 1z"/><path d="M16 8a5 5 0 010 8"/></svg><span>Current Auditions</span></a>
   </div>
@@ -9457,14 +9463,20 @@ function card(show) {
   const starred   = isSaved(key);
   const nowShowing = isNowShowing(show);
 
-  const links = [];
-  if (show.url_map)       links.push(`<a class="td-link" href="${safeUrl(show.url_map)}" target="_blank" rel="noopener noreferrer" aria-label="Map (opens in new tab)">${iconMap} Map</a>`);
-  if (show.url_facebook)  links.push(`<a class="td-link" href="${safeUrl(show.url_facebook)}"  target="_blank" rel="noopener noreferrer" aria-label="Facebook (opens in new tab)">${iconFB} FB</a>`);
-  if (show.url_instagram) links.push(`<a class="td-link" href="${safeUrl(show.url_instagram)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in new tab)">${iconIG} IG</a>`);
-  if (show.url_web)       links.push(`<a class="td-link" href="${safeUrl(show.url_web)}"       target="_blank" rel="noopener noreferrer" aria-label="Website (opens in new tab)">${iconWeb} Web</a>`);
+  /* Footer: always the same four social slots in one row, so every tile's
+     footer lines up. A missing link shows as a faded, unclickable slot. */
+  const link = (url, icon, label, name) => url
+    ? `<a class="td-link" href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer" aria-label="${name} (opens in new tab)">${icon} ${label}</a>`
+    : `<span class="td-link td-link--off" aria-hidden="true" title="No ${name.toLowerCase()} listed">${icon} ${label}</span>`;
+  const links = [
+    link(show.url_map, iconMap, 'Map', 'Map'),
+    link(show.url_facebook, iconFB, 'FB', 'Facebook'),
+    link(show.url_instagram, iconIG, 'IG', 'Instagram'),
+    link(show.url_web, iconWeb, 'Web', 'Website'),
+  ];
 
   const people = [
-    show.director   ? 'DIRECTOR · <span style="text-transform:none">'   + escapeHtml(show.director)   + '</span>' : '',
+    'DIRECTOR · <span style="text-transform:none">' + (show.director ? escapeHtml(show.director) : '(TBC)') + '</span>',
     show.playwright ? 'PLAYWRIGHT · <span style="text-transform:none">' + escapeHtml(show.playwright)  + '</span>' : '',
   ].filter(Boolean).join('<br>');
 
@@ -9475,7 +9487,7 @@ function card(show) {
     progressBar = `<div class="td-progress-bar" title="${pct}% through the season"><div class="td-progress-fill" style="width:${pct}%"></div></div>`;
   }
 
-  return `<div class="td-card${isMusicalShow(show) ? ' is-musical' : ''}">
+  return `<div class="td-card${isMusicalShow(show) ? ' is-musical' : ''}${isPanto(show) ? ' is-panto' : ''}">
     <div class="td-card-row1">
       <span class="td-badges">
         <span class="${badgeCls}">${type}</span>
@@ -9492,7 +9504,8 @@ function card(show) {
     ${progressBar}
     <div class="td-company" title="${escapeHtml(show.company)}">${escapeHtml(show.company)}</div>
     ${people ? `<div class="td-people">${people}</div>` : ''}
-    ${links.length ? `<div class="td-links">${links.join('')}</div>` : ''}
+    <div class="td-card-foot">
+    <div class="td-links">${links.join('')}</div>
     <button class="td-blakeai"
       data-title="${show.title.replace(/"/g,'&quot;')}"
       data-company="${show.company.replace(/"/g,'&quot;')}"
@@ -9502,6 +9515,7 @@ function card(show) {
       data-dates="${fmtRange(show).replace(/"/g,'&quot;')}"
       data-url-web="${safeUrl(show.url_web)}"
       data-url-fb="${safeUrl(show.url_facebook)}">✦ Ask BlakeAI about this show</button>
+    </div>
   </div>`;
 }
 
@@ -9696,6 +9710,7 @@ const MUSICAL_TYPES = ['musical', 'variety'];
 function isMusicalShow(s) {
   return MUSICAL_TYPES.indexOf((s.type || '').trim().toLowerCase()) !== -1;
 }
+function isPanto(s) { return (s.type || '').trim().toLowerCase() === 'pantomime'; }
 function inMode(s, m) {
   if (m === 'all') return true;
   return (m === 'musical') ? isMusicalShow(s) : !isMusicalShow(s);
@@ -9857,10 +9872,10 @@ function openBlakeAI(dataset) {
   baTitleEl.textContent = baShow.title;
   baCoEl.textContent    = baShow.company;
 
-  baDirectorEl.textContent    = baShow.director   ? `Directed by ${baShow.director}`   : '';
-  baDirectorEl.style.display  = baShow.director   ? '' : 'none';
-  baPlaywrightEl.textContent  = baShow.playwright ? `Written by ${baShow.playwright}`  : '';
-  baPlaywrightEl.style.display = baShow.playwright ? '' : 'none';
+  baDirectorEl.textContent    = `Directed by ${baShow.director || '(TBC)'}`;
+  baDirectorEl.style.display  = '';
+  baPlaywrightEl.textContent  = `Written by ${baShow.playwright || '(TBC)'}`;
+  baPlaywrightEl.style.display = '';
   baDatesEl.textContent       = baShow.dates || '';
   baDatesEl.style.display     = baShow.dates ? '' : 'none';
 
@@ -11721,8 +11736,8 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
       linksHtml +
       shows.map(s => {
         const people = [
-          s.director   ? 'Dir · ' + s.director   : '',
-          s.playwright ? 'By · '  + s.playwright  : '',
+          'Dir · ' + (s.director   || '(TBC)'),
+          'By · '  + (s.playwright || '(TBC)'),
         ].filter(Boolean).join('<br>');
         return `<div class="td-map-detail-show">
           <div class="td-map-detail-show-title">${s.title}</div>
@@ -12107,7 +12122,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
             ? barHTML('td-cal-bar' + (s.monthOnly ? ' td-cal-bar--approx' : ''), pS, pE,
                       esc(s.title) + ' · ' + esc(fmtRange(s)))
             : '';
-          return '<div class="td-cal-row' + (isMusicalShow(s) ? ' is-musical' : '') +
+          return '<div class="td-cal-row' + (isMusicalShow(s) ? ' is-musical' : '') + (isPanto(s) ? ' is-panto' : '') +
             '" data-company="' + esc(s.company) + '" data-title="' + esc(s.title) + '">' +
             '<div class="td-cal-row-label" style="width:' + labelW + 'px;min-width:' + labelW + 'px">' +
               '<div class="td-cal-row-company" title="' + esc(s.company) + '">' + esc(s.company) + '</div>' +
