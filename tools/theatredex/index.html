@@ -524,9 +524,12 @@ body {
 
 .td-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 14px;
 }
+/* A tile may never be wider than its column: without this, one long
+   nowrap line (company · suburb) stretched the whole grid past the screen. */
+.td-grid > * { min-width: 0; }
 /* Month headings between tiles; a show sits under the month it opens. */
 .td-month-head {
   grid-column: 1 / -1;
@@ -620,10 +623,10 @@ body {
   font-family: 'DM Mono', monospace;
   font-size: 12.5px; letter-spacing: 0.2px; font-weight: 500;
   color: rgba(0,0,0,0.82);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.4; overflow-wrap: anywhere;
   margin-top: 2px;
 }
-.td-suburb { font-weight: 400; color: var(--muted); }
+.td-suburb { font-weight: 400; color: var(--muted); white-space: nowrap; }
 [data-theme="dark"]     .td-company { color: rgba(255,255,255,0.85); }
 [data-theme="terminal"] .td-company { color: rgba(255,255,255,0.75); }
 .td-star-btn {
