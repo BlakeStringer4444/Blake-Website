@@ -6855,7 +6855,10 @@ function buildFilters(shows) {
   companySel.length = 1;
   monthSel.length   = 1;
 
-  [...new Set(shows.map(s => s.company).filter(Boolean))].sort().forEach(co => {
+  /* A–Z ignoring case: a plain sort() put every capital before every lowercase
+     letter, so "CPP" landed above "Centrestage". */
+  [...new Set(shows.map(s => s.company).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })).forEach(co => {
     const o = document.createElement('option');
     o.value = co; o.textContent = co;
     companySel.appendChild(o);
