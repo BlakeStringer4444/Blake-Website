@@ -5363,10 +5363,9 @@ button.td-link { background: none; cursor: pointer; }
        what fixed the earlier Google "soft 404" issue on this URL). Not shown to
        visitors, per request. -->
   <p class="td-intro td-sr-only">Theatredex is a searchable directory of Victorian community theatre productions for 2027, covering dozens of companies across Melbourne and regional Victoria. Browse by company, location, month or show type, check for schedule clashes between productions, and view everything on a calendar or map.</p>
-  <div class="td-year-row">
+  <div class="td-year-row" hidden>
     <div class="td-year-toggle" role="group" aria-label="Switch season">
-      <button type="button" id="td-year-2026" class="td-year-btn active" aria-pressed="true">2026</button>
-      <button type="button" id="td-year-2027" class="td-year-btn"        aria-pressed="false">2027</button>
+      <button type="button" id="td-year-2027" class="td-year-btn active" aria-pressed="true">2027</button>
     </div>
   </div>
 
@@ -5826,7 +5825,7 @@ button.td-link { background: none; cursor: pointer; }
 <div class="td-map-overlay" id="td-map-overlay">
   <div class="td-map-modal">
     <div class="td-map-topbar">
-      <span class="td-map-modal-title">Map View · 2026</span>
+      <span class="td-map-modal-title" id="td-map-modal-title">Map View · 2027</span>
       <input type="text" id="td-map-addr" class="td-map-addr-input"
         placeholder="Enter your suburb or address to see distances…"
         autocomplete="off" spellcheck="false">
@@ -5847,7 +5846,7 @@ button.td-link { background: none; cursor: pointer; }
   <div class="td-cal-modal">
     <div class="td-cal-topbar">
       <button class="td-cal-back" id="td-cal-back">← Back</button>
-      <span class="td-cal-modal-title" id="td-cal-modal-title">Calendar View · 2026</span>
+      <span class="td-cal-modal-title" id="td-cal-modal-title">Calendar View · 2027</span>
       <div class="td-cal-nav" id="td-cal-nav">
         <button class="td-cal-nav-btn" id="td-cal-prev">← PREV</button>
         <span class="td-cal-month-label" id="td-cal-month-label"></span>
@@ -5918,14 +5917,13 @@ button.td-link { background: none; cursor: pointer; }
 </div>
 
 <footer class="td-footer">
-  <span id="td-copyright">© Blake Stringer // Theatredex // 2026</span>
+  <span id="td-copyright">© Blake Stringer // Theatredex // 2027</span>
 </footer>
 <script>
-  /* Keep the visible year current automatically. The page/app is named just
-     "Theatredex" everywhere else (title, home-screen); only these big visible
-     bits carry the year. */
+  /* Keep the copyright year current automatically. The heading's year is the
+     season (set by updateYearUI and baked by the build), not the calendar
+     year — setting it here flashed "Theatredex 2026" after 2026 retired. */
   var tdYear = new Date().getFullYear();
-  document.getElementById('td-title').textContent = 'Theatredex ' + tdYear;
   document.getElementById('td-copyright').textContent =
     '© Blake Stringer // Theatredex // ' + tdYear;
 </script>
@@ -6135,8 +6133,8 @@ const MONTHS_LONG = ['January','February','March','April','May','June','July','A
    next season becomes the default everywhere, the nightly bake included. With
    a single season left the year switch hides altogether. To add a season,
    add it to ALL_YEARS; to retire one, give it a RETIRES date. */
-const ALL_YEARS = [2026, 2027];
-const RETIRES   = { 2026: '2026-12-21T00:00:00+11:00' };   /* last 2026 show: 20 Dec */
+const ALL_YEARS = [2027];   /* 2026 retired 21 Dec 2026 and is gone for good */
+const RETIRES   = {};       /* e.g. { 2027: '2027-12-XXT00:00:00+11:00' } — the morning after its last show */
 const YEARS     = ALL_YEARS.filter(y => !(RETIRES[y] && Date.now() >= Date.parse(RETIRES[y])));
 
 /* ── URL NORMALISER ── */
@@ -6327,7 +6325,8 @@ function applyYearFilter() {
 function reportStrayRows() {
   const stray = rawRows.filter(s => {
     const d = parseDate(s.date_start);
-    return !d || ALL_YEARS.indexOf(d.getFullYear()) === -1;   /* a retired season's rows aren't strays */
+    /* Rows from before the first season are past seasons (e.g. 2026), not strays. */
+    return !d || (d.getFullYear() >= ALL_YEARS[0] && ALL_YEARS.indexOf(d.getFullYear()) === -1);
   });
   if (stray.length) {
     console.warn('Theatredex: ' + stray.length + ' row(s) have a date outside ' +
@@ -6355,6 +6354,8 @@ function updateYearUI() {
   document.title = 'Theatredex ' + year + ' — Victorian Community Theatre Directory';
   const calTitle = document.getElementById('td-cal-modal-title');
   if (calTitle) calTitle.textContent = 'Calendar View · ' + year;
+  const mapTitle = document.getElementById('td-map-modal-title');
+  if (mapTitle) mapTitle.textContent = 'Map View · ' + year;
 }
 
 /* Rebuilds `allData` and everything derived from it — the company and month
