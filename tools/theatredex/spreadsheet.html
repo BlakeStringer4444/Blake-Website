@@ -177,7 +177,7 @@
 </style>
 </head>
 <body>
-  <div class="ss-banner"><h1>theatredex <span id="ss-year">2026</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><div class="ss-actions">
+  <div class="ss-banner"><h1>theatredex <span id="ss-year">2027</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><div class="ss-actions">
     <a class="ss-btn ss-back" id="ss-back" href="/tools/theatredex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
     <button class="ss-btn ss-print" type="button" onclick="window.print()" title="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Print</button>
   </div></div>
@@ -199,8 +199,8 @@ const MONTHS_LONG = ['January','February','March','April','May','June','July','A
 /* The season rule, identical to index.html's: a season retires the morning
    after its last show (Melbourne time) and is no longer offered, so an old
    ?year=2026 link lands on the current season instead. */
-const ALL_YEARS = [2026, 2027];
-const RETIRES   = { 2026: '2026-12-21T00:00:00+11:00' };   /* last 2026 show: 20 Dec */
+const ALL_YEARS = [2027];   /* 2026 retired 21 Dec 2026 and is gone for good */
+const RETIRES   = {};       /* e.g. { 2027: '2027-12-XXT00:00:00+11:00' } — the morning after its last show */
 const YEARS     = ALL_YEARS.filter(y => !(RETIRES[y] && Date.now() >= Date.parse(RETIRES[y])));
 
 const params = new URLSearchParams(location.search);

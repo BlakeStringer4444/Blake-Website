@@ -43,8 +43,8 @@ const CANONICAL = 'https://www.blakestringer.com/tools/theatredex';
    engines index (and what the page falls back to if the live data can't
    load) is the current season, never two competing ones. CI bakes every six
    hours, so it moves on by itself within six hours of a retirement. */
-const ALL_YEARS = [2026, 2027];
-const RETIRES   = { 2026: '2026-12-21T00:00:00+11:00' };   /* last 2026 show: 20 Dec */
+const ALL_YEARS = [2027];   /* 2026 retired 21 Dec 2026 and is gone for good */
+const RETIRES   = {};       /* e.g. { 2027: '2027-12-XXT00:00:00+11:00' } — the morning after its last show */
 const YEARS     = ALL_YEARS.filter(y => !(RETIRES[y] && Date.now() >= Date.parse(RETIRES[y])));
 /* Same choice as defaultYear() in the page: this year if it's still running,
    otherwise the nearest running season. */
