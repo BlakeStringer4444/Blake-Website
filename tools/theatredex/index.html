@@ -1533,6 +1533,9 @@ button.td-link { background: none; cursor: pointer; }
   width: 13px; height: 13px; border-radius: 50%;
   background: var(--purple); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
 }
+/* All mode: the same purple→pink blend as the All toggle, since a company's
+   pin can stand for plays and musicals at once. */
+[data-mode="all"] .td-map-pin-dot { background: linear-gradient(135deg, var(--purple) 0%, color-mix(in srgb, var(--purple) 45%, var(--musical)) 50%, var(--musical) 100%); }
 [data-theme="terminal"] .td-map-pin-dot { background: var(--lime); }
 .td-map-user-dot {
   width: 16px; height: 16px; border-radius: 50%;
