@@ -961,6 +961,12 @@ button.td-link { background: none; cursor: pointer; }
   -webkit-overflow-scrolling: touch;
 }
 .bi-overlay.active { display: flex; }
+/* Centred with margin:auto rather than align-items:center: a centred flex
+   child taller than the screen overflows off the TOP, where it can't be
+   scrolled to — which hid the title once the game-over panel appeared. */
+.bi-overlay { align-items: flex-start; }
+.bi-overlay > .bi-box { margin: auto; }
+@media (max-width: 639px) { .bi-overlay > .bi-box { margin: 0 auto auto; } }
 @media (max-width: 639px) {
   .bi-overlay { align-items: flex-start; padding: 16px 12px 32px; }
 }
@@ -1119,10 +1125,23 @@ button.td-link { background: none; cursor: pointer; }
 }
 .bi-lb-row:first-child { color: var(--lime); }
 .bi-hint {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
   font-family: 'DM Mono', monospace;
-  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
-  color: rgba(255,255,255,0.38); text-align: center;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.7); text-align: center;
 }
+/* Keycaps that light up while the ship is moving that way. */
+.bi-key {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 38px; font-size: 22px; line-height: 1;
+  color: var(--lime); border: 2px solid var(--lime); border-radius: 6px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--lime) 45%, transparent);
+  transition: background 0.08s, color 0.08s, transform 0.08s, box-shadow 0.08s;
+}
+.bi-key.on { background: var(--lime); color: #000; transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--lime) 45%, transparent); }
+.bi-hint-txt { margin-left: 4px; }
+/* On desktop the ship is the pointer, so hide the arrow over the canvas. */
+#bi-canvas.bi-mouse { cursor: none; }
 /* ── BLAKE INVADERS LEADERBOARD MODAL ── */
 .bi-lbm {
   position: fixed; inset: 0;
@@ -7303,8 +7322,8 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   overlay.id = 'bi-overlay';
   overlay.className = 'bi-overlay';
   overlay.innerHTML = `
-    <div class="bi-box">
-      <button class="bi-close" id="bi-close">✕<br><span style="font-size:8px;letter-spacing:1px;">ESC</span></button>
+    <div class="bi-box" role="dialog" aria-modal="true" aria-label="Blake Invaders">
+      <button class="bi-close" id="bi-close" aria-label="Close game (Esc)">✕<br><span style="font-size:8px;letter-spacing:1px;">ESC</span></button>
       <div class="bi-title">Blake Invaders</div>
       <div class="bi-hud">
         <div class="bi-stat"><div class="bi-stat-label">Wave</div><div class="bi-stat-val" id="bi-wave">1</div></div>
@@ -7312,7 +7331,11 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
         <div class="bi-stat"><div class="bi-stat-label">Lives</div><div class="bi-stat-val" id="bi-lives">♥♥♥♥</div></div>
       </div>
       <canvas id="bi-canvas"></canvas>
-      <div class="bi-hint" id="bi-hint" style="display:none">← &nbsp;&nbsp; →</div>
+      <div class="bi-hint" id="bi-hint" style="display:none">
+        <span class="bi-key" id="bi-kl" aria-hidden="true">←</span>
+        <span class="bi-key" id="bi-kr" aria-hidden="true">→</span>
+        <span class="bi-hint-txt">Arrow keys or A / D to move · or just move your mouse</span>
+      </div>
       <div id="bi-mob" class="bi-mob" style="display:none">
         <button id="bi-ml" class="bi-btn" aria-label="Move left">←</button>
         <button id="bi-mr" class="bi-btn" aria-label="Move right">→</button>
@@ -7367,7 +7390,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
         ? '<div class="bi-lb-row" style="color:#333;justify-content:center;font-size:10px;">No scores yet — be first!</div>'
         : rows.map((s, i) => {
             const hl = highlightName && s.name === highlightName;
-            return `<div class="bi-lb-row" style="${hl ? 'color:var(--lime)' : ''}"><span>#${i+1} · ${s.name}</span><span>${s.score}</span></div>`;
+            return `<div class="bi-lb-row" style="${hl ? 'color:var(--lime)' : ''}"><span>#${i+1} · ${escapeHtml(String(s.name || ''))}</span><span>${Number(s.score) || 0}</span></div>`;
           }).join('');
     } catch { lbRowsEl.innerHTML = ''; }
   }
@@ -7382,8 +7405,8 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
         const rc = i === 0 ? '#D4FF1A' : i < 3 ? '#FFFFFF' : '#555555';
         return `<div class="bi-lbm-row${hl ? ' bi-lbm-row--hl' : ''}">
           <span style="color:${rc};min-width:18px;">${i + 1}</span>
-          <span class="bi-lbm-row-name" style="color:${hl ? '#D4FF1A' : '#FFF'}">${s.name}</span>
-          <span style="color:${hl ? '#D4FF1A' : i < 3 ? '#CCC' : '#555'}">${s.score}</span>
+          <span class="bi-lbm-row-name" style="color:${hl ? '#D4FF1A' : '#FFF'}">${escapeHtml(String(s.name || ''))}</span>
+          <span style="color:${hl ? '#D4FF1A' : i < 3 ? '#CCC' : '#555'}">${Number(s.score) || 0}</span>
         </div>`;
       }).join('');
     }
@@ -7495,6 +7518,8 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   let score, lives, wave, gameOver, gameOverShown;
   let groupX, groupY, groupDir, stepTimer, stepInterval, shotCd;
   let keys = {}, rafId;
+  let mouseX = null;   /* desktop: canvas x the ship glides towards; null = keys only */
+  const keyL = document.getElementById('bi-kl'), keyR = document.getElementById('bi-kr');
 
   function initWave() {
     resize();
@@ -7526,8 +7551,20 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   function update() {
     if (gameOver) return;
 
-    if (keys['ArrowLeft']  || keys['a'] || keys['ml']) player.x = Math.max(SHIP_W / 2,     player.x - 5);
-    if (keys['ArrowRight'] || keys['d'] || keys['mr']) player.x = Math.min(W - SHIP_W / 2, player.x + 5);
+    const kl = keys['ArrowLeft']  || keys['a'] || keys['ml'];
+    const kr = keys['ArrowRight'] || keys['d'] || keys['mr'];
+    const x0 = player.x;
+    if (kl || kr) mouseX = null;   /* a key press takes back control from the mouse */
+    if (kl) player.x = Math.max(SHIP_W / 2,     player.x - 5);
+    if (kr) player.x = Math.min(W - SHIP_W / 2, player.x + 5);
+    if (mouseX !== null) {
+      /* Glide towards the pointer, capped so the mouse isn't faster than the keys by much. */
+      const target = Math.min(W - SHIP_W / 2, Math.max(SHIP_W / 2, mouseX));
+      const dx = target - player.x;
+      player.x += Math.sign(dx) * Math.min(Math.abs(dx), 7);
+    }
+    keyL.classList.toggle('on', player.x < x0 - 0.5);
+    keyR.classList.toggle('on', player.x > x0 + 0.5);
 
     if (shotCd > 0) shotCd--;
     if (shotCd === 0) {
@@ -7571,6 +7608,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
           inv.alive = false; hitSet.add(bi);
           score += (ROWS - inv.row + 1) * 10 * wave;
           scoreEl.textContent = score;
+          break;   /* one bullet, one invader */
         }
       }
     }
@@ -7656,8 +7694,17 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   }
 
   /* ── Game loop ── */
-  function loop() {
-    update();
+  /* Fixed 60 updates a second whatever the screen's refresh rate. Updating
+     once per frame ran the game at double speed on 120 Hz screens (recent
+     iPhones, many laptops/monitors). A long gap (tab hidden) is capped so the
+     game doesn't fast-forward when you come back. */
+  const STEP = 1000 / 60;
+  let lastT = 0, acc = 0;
+  function loop(t) {
+    if (t === undefined) t = performance.now();
+    if (!lastT) lastT = t;
+    acc += Math.min(t - lastT, 250); lastT = t;
+    while (acc >= STEP) { update(); acc -= STEP; }
     draw();
     if (gameOver && !gameOverShown) {
       gameOverShown = true;
@@ -7672,11 +7719,16 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   function openGame() {
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
-    const isMobile = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+    /* Touch buttons for phones/tablets; the keyboard/mouse hint for anything
+       with a mouse — including touchscreen laptops, which used to get the
+       phone buttons and no hint. */
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     mobEl.style.display  = isMobile ? 'flex' : 'none';
     hintEl.style.display = isMobile ? 'none' : '';
+    mouseX = null;
     cancelAnimationFrame(rafId);
     renderLeaderboard();
+    lastT = 0; acc = 0;
     requestAnimationFrame(() => { newGame(); loop(); });
   }
   function closeGame() {
@@ -7689,14 +7741,34 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
   /* ── Keyboard ── */
   window.addEventListener('keydown', e => {
     if (!overlay.classList.contains('active')) return;
+    const lbm = document.getElementById('bi-lbm');
+    /* Esc closes the high-score box first, then the game. */
+    if (e.key === 'Escape') { if (lbm) lbm.remove(); else closeGame(); return; }
+    /* Typing a name: don't steer the ship, swallow spaces, or restart the game
+       behind the high-score box when Enter submits. */
+    if (lbm || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
     keys[e.key] = true;
-    if (e.key === ' ') e.preventDefault();
-    if (e.key === 'Escape') { closeGame(); return; }
+    if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault();
     if (gameOver && (e.key === ' ' || e.key === 'Enter')) { gameOver = false; newGame(); }
   });
   window.addEventListener('keyup', e => { if (e.key) keys[e.key] = false; });
 
   document.getElementById('bi-close').addEventListener('click', closeGame);
+
+  /* Window resized or phone rotated mid-game: re-measure the canvas and scale
+     everything across, instead of drawing into a stale, stretched size. */
+  window.addEventListener('resize', () => {
+    if (!overlay.classList.contains('active') || !player) return;
+    const oldW = W;
+    resize();
+    if (!oldW || oldW === W) return;
+    const k = W / oldW;
+    INV_W = Math.floor((W - 30) / COLS);
+    groupX *= k; player.x *= k;
+    for (const b of bullets)  b.x *= k;
+    for (const b of eBullets) b.x *= k;
+    if (mouseX !== null) mouseX *= k;
+  });
 
   /* ── Restart ── */
   restartBtn.addEventListener('click', () => { gameOver = false; newGame(); });
@@ -7707,6 +7779,16 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
     el.addEventListener('touchstart',  e => { e.preventDefault(); keys[key] = true;  }, { passive: false });
     el.addEventListener('touchend',    e => { e.preventDefault(); keys[key] = false; }, { passive: false });
     el.addEventListener('touchcancel', ()  => { keys[key] = false; });
+  });
+
+  /* ── Mouse (desktop): the ship follows the pointer ── */
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    canvas.classList.add('bi-mouse');
+    mouseX = e.clientX - canvas.getBoundingClientRect().left;
+  });
+  canvas.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse') canvas.classList.remove('bi-mouse');
   });
 
   /* ── Canvas touch: drag = move, tap = fire / restart ── */
@@ -8233,7 +8315,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
       rows.forEach((row, idx) => {
         const li = document.createElement('li');
         li.className = 'bi-lbm-row';
-        li.innerHTML = `<span>${idx + 1}</span><span class="bi-lbm-row-name">${row.name || '?'}</span><span>${row.score || 0}</span>`;
+        li.innerHTML = `<span>${idx + 1}</span><span class="bi-lbm-row-name">${escapeHtml(String(row.name || '?'))}</span><span>${Number(row.score) || 0}</span>`;
         listEl.appendChild(li);
       });
     } catch (err) {
@@ -8741,7 +8823,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
       rows.forEach((row, idx) => {
         const li = document.createElement('li');
         li.className = 'bi-lbm-row';
-        li.innerHTML = `<span>${idx + 1}</span><span class="bi-lbm-row-name">${row.name || '?'}</span><span>${row.score || 0}</span>`;
+        li.innerHTML = `<span>${idx + 1}</span><span class="bi-lbm-row-name">${escapeHtml(String(row.name || '?'))}</span><span>${Number(row.score) || 0}</span>`;
         listEl.appendChild(li);
       });
     } catch (err) {
