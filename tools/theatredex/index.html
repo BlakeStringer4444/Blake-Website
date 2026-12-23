@@ -7635,25 +7635,9 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
     if (gameOver) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (score >= 10000) {
-        const goY = H / 2 - 46;
-        ctx.fillStyle = LIME;
-        ctx.font = 'bold 26px "DM Mono",monospace';
-        ctx.fillText('GAME OVER', W / 2, goY);
-        ctx.font = '9px "DM Mono",monospace';
-        ctx.fillStyle = 'rgba(212,255,26,0.6)';
-        const secretLines = [
-          '108% complete —',
-          'are you actually for real happy now?',
-          'Find the "More to Come" button',
-          'and click it 108 times.',
-        ];
-        secretLines.forEach((line, i) => ctx.fillText(line, W / 2, goY + 42 + i * 16));
-      } else {
-        ctx.fillStyle = LIME;
-        ctx.font = 'bold 26px "DM Mono",monospace';
-        ctx.fillText('GAME OVER', W / 2, H / 2);
-      }
+      ctx.fillStyle = LIME;
+      ctx.font = 'bold 26px "DM Mono",monospace';
+      ctx.fillText('GAME OVER', W / 2, H / 2);
       return;
     }
 
