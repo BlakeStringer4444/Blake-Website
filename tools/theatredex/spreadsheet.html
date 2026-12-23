@@ -123,7 +123,9 @@
   .ss-print { background: #caa72c; color: #000; border: 1px solid #caa72c; }
   .ss-print:hover { background: #e0bd3c; border-color: #e0bd3c; }
   .ss-actions { position: absolute; inset: 0 16px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-  .ss-actions .ss-btn { pointer-events: auto; }
+  .ss-actions .ss-btn { pointer-events: auto; justify-content: center; box-sizing: border-box; }
+  /* Blank cells read "(TBC)" in muted italics rather than sitting empty. */
+  .ss td .tbc { font-style: italic; color: #8a8a8a; }
   .print-only { display: none; }
   /* Below ~1000px the title needs the full width: buttons drop to a row beneath it. */
   @media (max-width: 999px) {
@@ -179,7 +181,7 @@
 <body>
   <div class="ss-banner"><h1>theatredex <span id="ss-year">2027</span> <span class="ss-mode" id="ss-mode"></span></h1><span class="ss-printed print-only" id="ss-printed"></span><div class="ss-actions">
     <a class="ss-btn ss-back" id="ss-back" href="/tools/theatredex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
-    <button class="ss-btn ss-print" type="button" onclick="window.print()" title="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Print</button>
+    <button class="ss-btn ss-print" id="ss-print" type="button" onclick="window.print()" title="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></svg>Print</button>
   </div></div>
   <div class="ss-scroll" id="ss-scroll">
     <div class="ss-state" id="ss-state">Loading…</div>
@@ -371,6 +373,26 @@ function linksCell(first, company, rowspan) {
   return links ? '<td class="link"' + rowspan + '><div class="icons">' + links + '</div></td>' : '<td class="link empty"' + rowspan + '>–</td>';
 }
 
+const orTbc = v => (v && String(v).trim()) ? esc(v) : '<em class="tbc">(TBC)</em>';
+
+/* Back matches the Company (A-Z) header cell and Print the Links one: same
+   width always, and on wide screens (where they sit either side of the title)
+   also lined up directly above those columns. Re-measured on resize. */
+function sizeButtons() {
+  const co = document.querySelector('.ss thead th.co-h'), ln = document.querySelector('.ss thead th.link-h');
+  const back = document.getElementById('ss-back'), print = document.getElementById('ss-print');
+  const bar = document.querySelector('.ss-actions');
+  if (!co || !ln) return;
+  back.style.width  = co.getBoundingClientRect().width + 'px';
+  print.style.width = ln.getBoundingClientRect().width + 'px';
+  if (window.matchMedia('(min-width: 1000px)').matches) {
+    const b = document.querySelector('.ss-banner').getBoundingClientRect();
+    bar.style.left  = (co.getBoundingClientRect().left - b.left) + 'px';
+    bar.style.right = (b.right - ln.getBoundingClientRect().right) + 'px';
+  } else { bar.style.left = bar.style.right = ''; }
+}
+window.addEventListener('resize', sizeButtons);
+
 function render(rows) {
   const scroll = document.getElementById('ss-scroll');
 
@@ -409,9 +431,9 @@ function render(rows) {
       }
       body += '<td class="num">' + (s.production_number ? esc(s.production_number) : '–') + '</td>';
       body += '<td>' + esc(s.title) + typeTag(s) + '</td>';
-      body += '<td>' + esc(s.director || '') + '</td>';
-      body += '<td>' + esc(s.playwright || '') + '</td>';
-      body += '<td class="dates">' + esc(fmtDates(s)) + '</td>';
+      body += '<td>' + orTbc(s.director) + '</td>';
+      body += '<td>' + orTbc(s.playwright) + '</td>';
+      body += '<td class="dates">' + orTbc(fmtDates(s)) + '</td>';
       if (i === 0) {
         body += linksCell(first, co, span);
       }
@@ -431,6 +453,7 @@ function render(rows) {
       '<th class="dates-h">Dates</th>' +
       '<th class="link-h">Links</th>' +
     '</tr></thead>' + body + '</table>';
+  sizeButtons();
 }
 
 async function init() {
