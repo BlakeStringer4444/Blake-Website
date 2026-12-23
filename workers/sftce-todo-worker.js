@@ -37,10 +37,23 @@
  *      matches TODO_API in tools/scenesfromtheclimateera/index.html, which
  *      expects https://sftce-todo.blakestringer.workers.dev
  *
+ *   5. For the script's running order (below): Settings → Variables and
+ *      Secrets → Add → type Secret, name ORDER_PASSCODE, value = the
+ *      passcode. Deploy.
+ *
  * Routes:
  *   GET     → the stored JSON array of items (or [] if nothing saved yet)
  *   PUT     → replaces the stored array with the JSON body
  *   OPTIONS → CORS preflight
+ *
+ *   GET /order → the script's saved running order, { order: [...scene ids],
+ *                savedAt } — or {} if none has been saved yet. Public: it's
+ *                what everyone sees when they open the script.
+ *   PUT /order → saves a new running order. Unlike the to-do list this one
+ *                IS locked: the request must carry the passcode in an
+ *                X-Passcode header, matched against the ORDER_PASSCODE secret,
+ *                so the order can't be overwritten from outside the page.
+ *                The previous order is kept under order-prev.
  */
 
 const ALLOWED_ORIGINS = [
@@ -50,13 +63,15 @@ const ALLOWED_ORIGINS = [
 const KEY      = 'todo';        // single-user app → one fixed record
 const PREV_KEY = 'todo-prev';   // the value replaced by the most recent PUT
 const MAX_BYTES = 200000;       // generous cap; a to-do list is a few KB
+const ORDER_KEY      = 'order';
+const ORDER_PREV_KEY = 'order-prev';
 
 function corsFor(request) {
   const origin = request.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Passcode',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -72,6 +87,11 @@ export default {
 
     if (!env.SFTCE_TODO_KV) {
       return json({ error: 'KV namespace not bound. Bind SFTCE_TODO_KV in Worker settings.' }, 500, CORS);
+    }
+
+    /* ── The script's running order ── */
+    if (new URL(request.url).pathname.replace(/\/+$/, '') === '/order') {
+      return handleOrder(request, env, CORS);
     }
 
     /* ── Read the list ── */
@@ -103,6 +123,50 @@ export default {
     return new Response('Method not allowed', { status: 405, headers: CORS });
   },
 };
+
+async function handleOrder(request, env, CORS) {
+  if (request.method === 'GET') {
+    const data = await env.SFTCE_TODO_KV.get(ORDER_KEY);
+    return new Response(data || '{}', {
+      headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  }
+  if (request.method === 'PUT' || request.method === 'POST') {
+    if (!env.ORDER_PASSCODE) return json({ error: 'ORDER_PASSCODE secret not set.' }, 500, CORS);
+    if (!(await sameText(request.headers.get('X-Passcode') || '', env.ORDER_PASSCODE))) {
+      return json({ error: 'Wrong passcode.' }, 403, CORS);
+    }
+    const body = await request.text();
+    if (body.length > 20000) return json({ error: 'Too large.' }, 413, CORS);
+    let parsed;
+    try { parsed = JSON.parse(body); } catch { return json({ error: 'Body is not valid JSON.' }, 400, CORS); }
+    const order = parsed && parsed.order;
+    if (!Array.isArray(order) || order.length > 100 ||
+        !order.every(id => typeof id === 'string' && /^[a-z0-9-]{1,60}$/.test(id))) {
+      return json({ error: 'Body must be { order: [scene ids] }.' }, 400, CORS);
+    }
+    const record = JSON.stringify({ order, savedAt: new Date().toISOString() });
+    const current = await env.SFTCE_TODO_KV.get(ORDER_KEY);
+    if (current) await env.SFTCE_TODO_KV.put(ORDER_PREV_KEY, current);
+    await env.SFTCE_TODO_KV.put(ORDER_KEY, record);
+    return json({ ok: true }, 200, CORS);
+  }
+  return new Response('Method not allowed', { status: 405, headers: CORS });
+}
+
+/* Compare via hashes so the check takes the same time however much of a
+   wrong passcode happens to match. */
+async function sameText(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  const x = new Uint8Array(ha), y = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
 
 function json(obj, status, CORS) {
   return new Response(JSON.stringify(obj), {

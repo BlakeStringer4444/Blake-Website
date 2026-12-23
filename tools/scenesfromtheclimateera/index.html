@@ -424,6 +424,122 @@
       border-bottom: 1px solid var(--border);
     }
 
+    /* ── SCRIPT: RUNNING ORDER ──
+       Tabs under the script's header; the Running order pane is the scene
+       builder (running-order.js). Chrome is ice, as everywhere else; green is
+       kept for "live", so a running time inside David's 80-minute limit is
+       green and one over it is red. */
+    .so-tabs {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 0 16px; flex-shrink: 0;
+    }
+    .so-tablist { display: flex; gap: 4px; }
+    .so-tab {
+      background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted);
+      font-family: var(--font); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 11px 10px 9px; cursor: pointer; margin-bottom: -1px;
+    }
+    .so-tab:hover { color: var(--fg); }
+    .so-tab.on { color: var(--ice); border-bottom-color: var(--ice); }
+    .so-version[hidden] { display: none; }
+    .so-version { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+    .so-ver {
+      background: none; border: none; color: var(--muted); font-family: var(--font); font-size: 9px;
+      letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 10px; cursor: pointer;
+    }
+    .so-ver + .so-ver { border-left: 1px solid var(--border); }
+    .so-ver.on { background: var(--ice); color: var(--onacc); }
+    .so-pane { padding: 0 16px 16px; }
+    .so-pane[hidden] { display: none; }
+    .pdf-toolbar.so-hide, #pdf-body[hidden] { display: none !important; }
+    .so-head {
+      display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; margin-bottom: 12px;
+      /* Pinned while the lists scroll, so the running time is always in view
+         as scenes are dragged in and out. The bg shadow covers cards
+         scrolling up behind it. */
+      position: sticky; top: 0; z-index: 3; box-shadow: 0 -16px 0 var(--bg), 0 6px 12px -8px rgba(0,0,0,0.25);
+    }
+    .so-pane > .so-head:first-child { margin-top: 16px; }
+    .so-time { font-size: 30px; line-height: 1; letter-spacing: 1px; color: var(--grn); white-space: nowrap; }
+    .so-time small { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 4px; }
+    .so-time.over { color: #d23c3c; }
+    .so-meter { position: relative; height: 8px; border-radius: 4px; background: var(--border); overflow: visible; }
+    .so-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--grn); transition: width 0.25s; }
+    .so-time.over + .so-meter-wrap .so-meter i { background: #d23c3c; }
+    .so-meter b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); opacity: 0.55; }
+    .so-meter-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .so-sub { font-size: 10px; letter-spacing: 0.5px; color: var(--muted); line-height: 1.5; }
+    .so-sub strong { color: var(--fg); font-weight: 500; }
+    .so-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .so-btn {
+      background: rgba(125,125,125,0.08); border: 1px solid var(--border); color: var(--fg); border-radius: 3px;
+      font-family: var(--font); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 9px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .so-btn:hover { background: rgba(125,125,125,0.16); }
+    .so-btn:disabled { opacity: 0.4; cursor: default; }
+    .so-btn.primary { background: var(--ice); border-color: var(--ice); color: var(--onacc); }
+    .so-btn.primary:hover { opacity: 0.85; }
+    .so-status { font-size: 10px; letter-spacing: 1px; color: var(--muted); margin-left: auto; }
+    .so-status.dirty { color: #c98a00; }
+    .so-status.err { color: #d23c3c; }
+    .so-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .so-col h3 {
+      font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); font-weight: 400;
+      margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px;
+    }
+    .so-list {
+      list-style: none; margin: 0; padding: 6px; min-height: 64px;
+      border: 1px dashed var(--border); border-radius: 4px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .so-empty { font-size: 10px; color: var(--muted); text-align: center; padding: 18px 8px; }
+    .so-card {
+      display: flex; align-items: center; gap: 8px; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 4px; padding: 8px 8px 8px 6px;
+    }
+    .so-card.bonus { border-left: 3px solid var(--ice); }
+    .so-grip {
+      flex: none; background: none; border: none; color: var(--muted); cursor: grab; padding: 4px 2px;
+      line-height: 0; touch-action: none;
+    }
+    .so-grip:hover, .so-grip:focus-visible { color: var(--ice); }
+    .so-num { flex: none; width: 20px; text-align: right; font-size: 10px; color: var(--muted); }
+    .so-main { flex: 1; min-width: 0; }
+    .so-title {
+      display: inline; background: none; border: none; padding: 0; text-align: left; cursor: pointer;
+      font-family: var(--font); font-size: 12px; color: var(--fg); line-height: 1.35;
+    }
+    .so-title:hover { color: var(--ice); text-decoration: underline; }
+    .so-meta { font-size: 9px; letter-spacing: 0.5px; color: var(--muted); margin-top: 3px; }
+    .so-tag {
+      display: inline-block; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--ice); border: 1px solid currentColor; border-radius: 2px; padding: 1px 4px; margin-left: 6px; vertical-align: 1px;
+    }
+    .so-move {
+      flex: none; width: 30px; height: 30px; border-radius: 3px; cursor: pointer;
+      background: none; border: 1px solid var(--border); color: var(--muted); font-size: 16px; line-height: 1;
+    }
+    .so-move:hover { border-color: var(--ice); color: var(--ice); }
+    .so-locked .so-grip, .so-locked .so-move { display: none; }
+    .so-locked .so-card { padding-left: 10px; }
+    .so-ghost { opacity: 0.35; }
+    .so-chosen { box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+    .so-note { font-size: 10px; color: var(--muted); line-height: 1.6; margin-top: 14px; }
+    .so-lockform { display: flex; gap: 8px; align-items: center; }
+    .so-lockform input {
+      width: 120px; background: var(--bg); border: 1px solid var(--border); color: var(--fg); border-radius: 3px;
+      font-family: var(--font); font-size: 14px; letter-spacing: 4px; padding: 7px 10px; text-align: center;
+    }
+    .so-lockform input:focus { outline: none; border-color: var(--ice); }
+    .so-lockform.bad input { border-color: #d23c3c; }
+    @media (max-width: 719px) {
+      .so-cols { grid-template-columns: 1fr; }
+      .so-head { grid-template-columns: 1fr; }
+      .so-status { margin-left: 0; width: 100%; }
+      .so-tabs { padding: 0 10px; }
+    }
+
     /* ── PDF MODAL CONTENT ── */
     .pdf-toolbar {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -625,6 +741,19 @@
         <span class="modal-header-title">The Script — Scenes From the Climate Era</span>
         <button class="modal-close" data-close="modal-script" aria-label="Close">×</button>
       </div>
+      <!-- Script / Running order tabs. The version switch on the right picks
+           which script the Script tab shows: the saved running order or the
+           original Belvoir order. See running-order.js. -->
+      <div class="so-tabs">
+        <div class="so-tablist" role="tablist" aria-label="Script views">
+          <button class="so-tab on" id="so-tab-read" role="tab" aria-selected="true" aria-controls="pdf-body">Script</button>
+          <button class="so-tab" id="so-tab-order" role="tab" aria-selected="false" aria-controls="so-pane">Running order</button>
+        </div>
+        <div class="so-version" id="so-version" role="group" aria-label="Which version of the script" hidden>
+          <button class="so-ver on" data-ver="order" aria-pressed="true">Our running order</button>
+          <button class="so-ver" data-ver="original" aria-pressed="false">Original</button>
+        </div>
+      </div>
       <div class="pdf-toolbar" id="pdf-nav" style="display:none;">
         <!-- href is filled from SCRIPT_PDF when the modal opens, so the path
              lives in one place. The toolbar is hidden until the PDF loads, so
@@ -654,6 +783,7 @@
       <div class="modal-body" id="pdf-body">
         <div id="pdf-canvas-wrap"></div>
       </div>
+      <div class="modal-body so-pane" id="so-pane" role="tabpanel" aria-labelledby="so-tab-order" hidden></div>
     </div>
   </div>
 
@@ -1268,6 +1398,9 @@ function showNotYet(bodyId, what, heading) {
   document.getElementById('open-script').addEventListener('click', function () {
     openModal('modal-script');
     if (!SCRIPT_PDF) return showNotYet('pdf-body', 'The script will appear here once it&rsquo;s uploaded.');
+    /* running-order.js decides which version to show (the saved running
+       order, or the original) and loads it into the viewer. */
+    if (window.sceneOrder) return window.sceneOrder.openScript();
     var dl = document.getElementById('pdf-download');
     dl.href = SCRIPT_PDF;
     loadPDF('pdf', SCRIPT_PDF);
@@ -1701,14 +1834,16 @@ function loadGlossary() {
    dialogue shrunk to the modal is unreadable — but a landscape slide is
    already wider than the modal at natural size, so a deck opening at 200%
    shows the blank top-left corner of slide one. */
+/* One viewer per prefix. loadPDF() builds it once and returns it; calling it
+   again hands back the same viewer. viewer.open(src) swaps in another
+   document — a path, or { data: Uint8Array } — reusing the toolbar and its
+   handlers (the script's running-order builder uses this). viewer.goTo(n)
+   scrolls to a page. */
 var pdfViewersLoaded = {};
 function loadPDF(prefix, path, opts) {
   opts = opts || {};
-  if (pdfViewersLoaded[prefix]) return;
-  pdfViewersLoaded[prefix] = true;
-
-  var PDF_PATH = path;
-  if (typeof pdfjsLib === 'undefined') return;
+  if (pdfViewersLoaded[prefix]) return pdfViewersLoaded[prefix];
+  if (typeof pdfjsLib === 'undefined') return null;
 
   pdfjsLib.GlobalWorkerOptions.workerSrc =
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1745,7 +1880,25 @@ function loadPDF(prefix, path, opts) {
 
   function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-  pdfjsLib.getDocument(PDF_PATH).promise.then(function (pdf) {
+  /* Every open() stamps a generation; a load still in flight from an earlier
+     open() checks it at each step and bows out, so it can't paint its pages
+     over the newer document's. */
+  var docGen = 0;
+  var firstOpen = true;
+  function openDoc(src, startPage) {
+  var gen = ++docGen;
+  function stale() { return gen !== docGen; }
+  renderToken++;                       /* stop any render pass of the old document */
+  pageObjs = {}; pageTexts = {}; pageDivs = {}; curPage = 1;
+  if (typeof clearHighlights === 'function' && pdfDoc) clearHighlights();
+  if (pdfDoc && pdfDoc.destroy) { try { pdfDoc.destroy(); } catch (e) {} }
+  pdfDoc = null;
+  if (!firstOpen) wrap.innerHTML = '<div class="sched-loading">Loading…</div>';
+  var keepZoom = !firstOpen;
+  firstOpen = false;
+
+  return pdfjsLib.getDocument(src).promise.then(function (pdf) {
+    if (stale()) { pdf.destroy(); return; }
     pdfDoc   = pdf;
     numPages = pdf.numPages;
     nav.style.display = 'flex';
@@ -1759,6 +1912,7 @@ function loadPDF(prefix, path, opts) {
     for (var n = 1; n <= numPages; n++) jobs.push(n);
     return jobs.reduce(function (chain, n) {
       return chain.then(function () {
+        if (stale()) return;
         return pdfDoc.getPage(n).then(function (page) {
           pageObjs[n] = page;
           return page.getTextContent().then(function (tc) { pageTexts[n] = tc; });
@@ -1766,7 +1920,10 @@ function loadPDF(prefix, path, opts) {
       });
     }, Promise.resolve());
   }).then(function () {
-    if (opts.fitWidth) {
+    if (stale()) return;
+    if (keepZoom) {
+      /* Same zoom as the reader had on the previous document. */
+    } else if (opts.fitWidth) {
       /* Exact fit, not the 25%-rounded figure the mobile branch uses below:
          rounding can go up, which leaves the page overflowing by a few
          percent and puts a sideways scrollbar on a deck that should just
@@ -1786,15 +1943,25 @@ function loadPDF(prefix, path, opts) {
        to width, it was never the real figure until the render finished). */
     updateZoomLabel();
     buildSkeleton();
-    return renderAll();
+    /* Pages are sized synchronously at the start of renderAll, so a jump can
+       land straight away; rendering then works outward from that page. */
+    if (startPage) curPage = Math.min(startPage, numPages);
+    var painting = renderAll();
+    if (startPage) scrollToPage(curPage);
+    else if (keepZoom) { pdfBody.scrollTop = 0; updateCurrentPage(); }
+    return painting;
   }).then(function () {
+    if (stale()) return;
     updateZoomLabel();
     /* Rendering 92 pages takes a moment; if the reader has already started
        scrolling by the time it finishes, don't yank them back to the top. */
-    if (pdfBody.scrollTop < 8) scrollToPage(1);
+    if (!keepZoom && !startPage && pdfBody.scrollTop < 8) scrollToPage(1);
+    updateCurrentPage();
   }).catch(function () {
+    if (stale()) return;
     wrap.innerHTML = '<div class="sched-loading">Could not load PDF.</div>';
   });
+  }
 
   function buildSkeleton() {
     wrap.innerHTML = '';
@@ -2134,6 +2301,16 @@ function loadPDF(prefix, path, opts) {
     if (pinch && e.touches.length < 2) endPinch();
   }, { passive: true });
   pdfBody.addEventListener('touchcancel', endPinch, { passive: true });
+
+  var viewer = {
+    open: openDoc,
+    goTo: function (n) { scrollToPage(n); },
+    pages: function () { return numPages; },
+    ready: null
+  };
+  viewer.ready = openDoc(path, opts.startPage);
+  pdfViewersLoaded[prefix] = viewer;
+  return viewer;
 }
 
 /* ── SCHEDULE PDF DOWNLOAD ──
@@ -2892,5 +3069,6 @@ function loadMusic() {
     });
 }
 </script>
+<script src="/tools/scenesfromtheclimateera/running-order.js"></script>
 </body>
 </html>
