@@ -9581,7 +9581,7 @@ jumpTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smo
           return '<div><span style="color:' + SLOTS[k].colour + '">■</span> ' +
             SLOTS[k].letter + ' · ' + esc(sh.title) + ' · ' + esc(sh.company) + '</div>';
         }).join('') +
-        '<div style="opacity:0.5;font-size:10px">Solid = performance · Dashed = rehearsal (est. ' +
+        '<div style="opacity:0.5;font-size:10px">Faded = rehearsal · Solid = performance (est. ' +
           (mode === 'all' ? '8 wk plays / 12 wk musicals' : (mode === 'musical' ? '12' : '8') + ' wk') + ')</div>' +
       '</div>' +
       '<div class="td-cal-clash-result">' + clashText + '</div>';
