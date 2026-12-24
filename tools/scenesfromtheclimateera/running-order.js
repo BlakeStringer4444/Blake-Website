@@ -70,8 +70,12 @@
   /* PDF pages (1-based) kept around the scenes in a built script. */
   var FRONT_PAGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];   /* cover … title page */
   var CONTENTS_PAGE = 11;                              /* replaced by a new one */
-  var NOTE_PAGE = 12;                                  /* "Hey!" — David's note */
+  /* PDF page 12 (printed p.10), David's note that this is the Belvoir order,
+     is left out of a re-ordered script: it no longer is. */
+  var LEAD = FRONT_PAGES.length + 1;                   /* pages before the first scene */
   var BACK_PAGES = [74, 75];                           /* back cover */
+  var BONUS_PAGE = 59;                                 /* "BONUS SCENES!" divider (printed p.57) */
+  var DIRECTOR_CREDIT = 'director Blake Stringer of Malvern Theatre Company';
   var PDF_OFFSET = 2;                                  /* printed + 2 = PDF page */
 
   var API = 'https://sftce-todo.blakestringer.workers.dev/order';
@@ -186,18 +190,31 @@
       var L = r[0], bytes = r[1];
       return L.PDFDocument.load(bytes).then(function (src) {
         return L.PDFDocument.create().then(function (out) {
-          return Promise.all([out.embedFont(L.StandardFonts.Courier), out.embedFont(L.StandardFonts.TimesRomanBold)]).then(function (f) {
-            var mono = f[0], serif = f[1];
+          return Promise.all([out.embedFont(L.StandardFonts.Courier), out.embedFont(L.StandardFonts.TimesRomanBold),
+                              out.embedFont(L.StandardFonts.CourierOblique)]).then(function (f) {
+            var mono = f[0], serif = f[1], monoIt = f[2];
             var grey = L.rgb(0.42, 0.42, 0.42);
 
             /* Which source page goes where, in order. 0 = the new contents page. */
             var plan = FRONT_PAGES.slice(), entries = [];
-            plan.push(0); plan.push(NOTE_PAGE);
+            plan.push(0);
             list.forEach(function (id) {
               var s = BYID[id];
               entries.push({ s: s, printed: plan.length + 1 - PDF_OFFSET });
               for (var p = s.from; p <= s.to; p++) plan.push(p + PDF_OFFSET);
             });
+            /* Every scene not chosen follows, in the script's own order, behind
+               the original "BONUS SCENES!" page with a note added to it. */
+            var unused = SCENES.filter(function (s) { return list.indexOf(s.id) === -1; });
+            var bonusPos = 0;
+            if (unused.length) {
+              plan.push(BONUS_PAGE + 0); bonusPos = plan.length;
+              entries.push({ heading: 'BONUS SCENES!', printed: bonusPos - PDF_OFFSET });
+              unused.forEach(function (s) {
+                entries.push({ s: s, printed: plan.length + 1 - PDF_OFFSET });
+                for (var p = s.from; p <= s.to; p++) plan.push(p + PDF_OFFSET);
+              });
+            }
             var lastScenePos = plan.length;
             BACK_PAGES.forEach(function (p) { plan.push(p); });
 
@@ -207,10 +224,11 @@
               plan.forEach(function (p, i) {
                 if (p === 0) { drawContents(out, L, mono, serif, grey, entries, i + 1 - PDF_OFFSET); return; }
                 var page = out.addPage(copied[ci++]);
+                if (i + 1 === bonusPos) drawBonusNote(page, monoIt, L);
                 /* Renumber scene pages to follow on from each other: cover the
                    old number with white and print the new one in its place. */
                 var pos = i + 1;
-                if (pos > FRONT_PAGES.length + 2 && pos <= lastScenePos) {
+                if (pos > LEAD && pos <= lastScenePos) {
                   var n = String(pos - PDF_OFFSET);
                   page.drawRectangle({ x: 268, y: 10, width: 60, height: 22, color: L.rgb(1, 1, 1) });
                   var w = mono.widthOfTextAtSize(n, 8);
@@ -231,6 +249,28 @@
     });
   }
 
+  function centred(page, text, font, size, y, color, W) {
+    page.drawText(text, { x: (W - font.widthOfTextAtSize(text, size)) / 2, y: y, size: size, font: font, color: color });
+  }
+  /* Break text into lines no wider than maxW at this size. */
+  function wrapText(text, font, size, maxW) {
+    var lines = [], line = '';
+    text.split(' ').forEach(function (w) {
+      var trial = line ? line + ' ' + w : w;
+      if (font.widthOfTextAtSize(trial, size) > maxW && line) { lines.push(line); line = w; }
+      else line = trial;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  /* The note added under the original "BONUS SCENES!" page's own line. */
+  function drawBonusNote(page, font, L) {
+    var W = 595.276, size = 9.5;
+    var lines = wrapText('Scenes not chosen for this production by ' + DIRECTOR_CREDIT + '.', font, size, 420);
+    lines.forEach(function (ln, k) { centred(page, ln, font, size, 345 - k * 14, L.rgb(0.25, 0.25, 0.25), W); });
+  }
+
   function drawContents(out, L, mono, serif, grey, entries, printedNo) {
     var page = out.addPage([595.276, 841.89]);
     var W = 595.276, ink = L.rgb(0.1, 0.1, 0.1);
@@ -241,34 +281,35 @@
       page.drawText(head[i], { x: x, y: 803, size: hs, font: mono, color: grey });
       x += mono.widthOfTextAtSize(head[i], hs) + 2.2;
     }
-    var t = 'Contents', ts = 24;
-    page.drawText(t, { x: (W - serif.widthOfTextAtSize(t, ts)) / 2, y: 740, size: ts, font: serif, color: ink });
-    var sub = 'This production\u2019s running order', ss = 8.5;
-    page.drawText(sub, { x: (W - mono.widthOfTextAtSize(sub, ss)) / 2, y: 718, size: ss, font: mono, color: grey });
+    centred(page, 'Contents', serif, 24, 740, ink, W);
+    var sub = wrapText('This production\u2019s running order, selected by ' + DIRECTOR_CREDIT + '.', mono, 8.5, 440);
+    sub.forEach(function (ln, k) { centred(page, ln, mono, 8.5, 718 - k * 12, grey, W); });
 
-    var perCol = Math.max(14, Math.ceil(entries.length / 2));
-    var twoCols = entries.length > 22;
-    var colX = twoCols ? [62, 316] : [150];
-    var rowH = twoCols ? Math.min(26, 600 / perCol) : Math.min(26, 600 / Math.max(entries.length, 1));
-    var anyBonus = false;
+    /* Two columns, filled top to bottom: the running order, then (if any)
+       the unchosen scenes under their own heading, as the original contents
+       page does with its bonus scenes. */
+    var top = 690 - (sub.length - 1) * 12, bottom = 50;
+    var perCol = Math.ceil(entries.length / 2);
+    var rowH = Math.min(26, (top - bottom) / Math.max(perCol, 1));
+    var colX = [62, 316], size = 9.5;
     entries.forEach(function (e, k) {
-      var col = twoCols ? Math.floor(k / perCol) : 0, row = twoCols ? k % perCol : k;
-      var y = 670 - row * rowH, cx = colX[col];
-      page.drawText(String(e.printed), { x: cx, y: y, size: 9.5, font: mono, color: ink });
-      var title = e.s.title + (e.s.bonus ? ' *' : '');
-      if (e.s.bonus) anyBonus = true;
-      var maxW = (twoCols ? 216 : 300);
-      var words = title.split(' '), line = '', ly = y;
-      words.forEach(function (w) {
-        var trial = line ? line + ' ' + w : w;
-        if (mono.widthOfTextAtSize(trial, 9.5) > maxW && line) {
-          page.drawText(line, { x: cx + 28, y: ly, size: 9.5, font: mono, color: ink });
-          line = w; ly -= 11;
-        } else line = trial;
+      var col = Math.floor(k / perCol), row = k % perCol;
+      var y = top - row * rowH, cx = colX[col];
+      if (e.heading) {
+        /* letter-spaced, like the original contents page's BONUS SCENES! */
+        var hx = cx + 28;
+        page.drawText(String(e.printed), { x: cx, y: y, size: size, font: mono, color: ink });
+        for (var c = 0; c < e.heading.length; c++) {
+          page.drawText(e.heading[c], { x: hx, y: y, size: size, font: mono, color: ink });
+          hx += mono.widthOfTextAtSize(e.heading[c], size) + 1.6;
+        }
+        return;
+      }
+      page.drawText(String(e.printed), { x: cx, y: y, size: size, font: mono, color: ink });
+      wrapText(e.s.title, mono, size, 216).forEach(function (ln, k2) {
+        page.drawText(ln, { x: cx + 28, y: y - k2 * 11, size: size, font: mono, color: ink });
       });
-      page.drawText(line, { x: cx + 28, y: ly, size: 9.5, font: mono, color: ink });
     });
-    if (anyBonus) page.drawText('* bonus scene', { x: colX[0], y: 52, size: 7.5, font: mono, color: grey });
     var n = String(printedNo), nw = mono.widthOfTextAtSize(n, 8);
     page.drawText(n, { x: 297.6 - nw / 2, y: 18.6, size: 8, font: mono, color: grey });
   }
@@ -414,7 +455,7 @@
         : 'This is the running order the Script tab shows. Tap a title to read that scene.') +
       ' The running time is estimated from word counts, scaled so the Belvoir order (every scene except the bonus ones, ' +
       BELVOIR_WORDS.toLocaleString() + ' words) comes to 80 minutes \u2014 this order is ' + totals(order).words.toLocaleString() + ' words.' +
-      ' The PDF keeps the cover, foreword and David\u2019s notes, with a new contents page and the scene pages renumbered.</p>';
+      ' The PDF keeps the cover, foreword and author\u2019s notes, with a new contents page and the scene pages renumbered; scenes not chosen follow at the back, behind the Bonus Scenes page.</p>';
     if (unlocked()) wireSortable();
     var pass = document.getElementById('so-pass');
     if (pass) setTimeout(function () { pass.focus(); }, 30);
@@ -580,7 +621,7 @@
     var s = BYID[id];
     setTab('read');
     if (hasRunningOrder() && !dirty() && saved.order.indexOf(id) !== -1) {
-      var pos = FRONT_PAGES.length + 2 + 1;
+      var pos = LEAD + 1;
       for (var k = 0; k < saved.order.length && saved.order[k] !== id; k++) pos += pages(BYID[saved.order[k]]);
       return showVersion('order', pos);
     }
