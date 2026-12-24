@@ -206,12 +206,12 @@
             /* Every scene not chosen follows, in the script's own order, behind
                the original "BONUS SCENES!" page with a note added to it. */
             var unused = SCENES.filter(function (s) { return list.indexOf(s.id) === -1; });
+            /* The contents page lists only the show itself; the unchosen
+               scenes are in the PDF but not on it. */
             var bonusPos = 0;
             if (unused.length) {
               plan.push(BONUS_PAGE + 0); bonusPos = plan.length;
-              entries.push({ heading: 'BONUS SCENES!', printed: bonusPos - PDF_OFFSET });
               unused.forEach(function (s) {
-                entries.push({ s: s, printed: plan.length + 1 - PDF_OFFSET });
                 for (var p = s.from; p <= s.to; p++) plan.push(p + PDF_OFFSET);
               });
             }
@@ -285,9 +285,7 @@
     var sub = wrapText('This production\u2019s running order, selected by ' + DIRECTOR_CREDIT + '.', mono, 8.5, 440);
     sub.forEach(function (ln, k) { centred(page, ln, mono, 8.5, 718 - k * 12, grey, W); });
 
-    /* Two columns, filled top to bottom: the running order, then (if any)
-       the unchosen scenes under their own heading, as the original contents
-       page does with its bonus scenes. */
+    /* The running order, filled top to bottom in two columns. */
     var top = 690 - (sub.length - 1) * 12, bottom = 50;
     var perCol = Math.ceil(entries.length / 2);
     var rowH = Math.min(26, (top - bottom) / Math.max(perCol, 1));
@@ -295,16 +293,6 @@
     entries.forEach(function (e, k) {
       var col = Math.floor(k / perCol), row = k % perCol;
       var y = top - row * rowH, cx = colX[col];
-      if (e.heading) {
-        /* letter-spaced, like the original contents page's BONUS SCENES! */
-        var hx = cx + 28;
-        page.drawText(String(e.printed), { x: cx, y: y, size: size, font: mono, color: ink });
-        for (var c = 0; c < e.heading.length; c++) {
-          page.drawText(e.heading[c], { x: hx, y: y, size: size, font: mono, color: ink });
-          hx += mono.widthOfTextAtSize(e.heading[c], size) + 1.6;
-        }
-        return;
-      }
       page.drawText(String(e.printed), { x: cx, y: y, size: size, font: mono, color: ink });
       wrapText(e.s.title, mono, size, 216).forEach(function (ln, k2) {
         page.drawText(ln, { x: cx + 28, y: y - k2 * 11, size: size, font: mono, color: ink });
