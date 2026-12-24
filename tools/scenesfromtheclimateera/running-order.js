@@ -388,8 +388,7 @@
         : '<button class="so-btn" type="button" data-act="unlock">\ud83d\udd12 Unlock to edit</button>');
     var edit = unlocked()
       ? '<button class="so-btn primary" type="button" data-act="save"' + (dirty() ? '' : ' disabled') + '>Save</button>' +
-        '<button class="so-btn" type="button" data-act="revert"' + (dirty() ? '' : ' disabled') + ' title="Undo changes since the last save">Undo changes</button>' +
-        '<button class="so-btn" type="button" data-act="belvoir"' + (same(order, BELVOIR) ? ' disabled' : '') + '>Reset to Belvoir</button>'
+        '<button class="so-btn" type="button" data-act="revert"' + (dirty() ? '' : ' disabled') + ' title="Undo changes since the last save">Undo changes</button>'
       : '';
     return '<div class="so-bar">' + lock + edit +
       '<button class="so-btn" type="button" data-act="view"' + (order.length ? '' : ' disabled') + '>Read this order</button>' +
@@ -484,7 +483,6 @@
     if (!unlocked()) return;
     if (act === 'in')  return changed(order.concat([id]));
     if (act === 'out') return changed(order.filter(function (x) { return x !== id; }));
-    if (act === 'belvoir') return changed(BELVOIR.slice());
     if (act === 'revert') { ls(LS_DRAFT, null); return changed(saved ? saved.order.slice() : BELVOIR.slice()); }
     if (act === 'save') return save(btn);
   }
