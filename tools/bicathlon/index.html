@@ -273,9 +273,11 @@ render();
 $('title').addEventListener('change',e=>{const t=e.target.value.trim()||NAME;e.target.value=t;if(t!==S.title)change(()=>S.title=t);else render()});
 document.addEventListener('click',e=>{
   if(e.target.id==='setup'||e.target.dataset?.setup!=null)$('dlg').showModal()
-  if(e.target.id==='done'||e.target===$('dlg'))$('dlg').close();
+  if(e.target.id==='done')$('dlg').close();
   const to=e.target.dataset?.to;if(to)$(to).scrollIntoView({behavior:'smooth'});
   if(e.target.id==='go'){const m=document.querySelector('.m.ready');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
+// Setup closes only with Done or Esc. Esc keeps whatever was being typed.
+$('dlg').addEventListener('cancel',()=>document.activeElement?.blur());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();else if(dirty&&!busy)sync()});
 addEventListener('online',sync);
 // One address for everything: no index.html, trailing slash or #code
