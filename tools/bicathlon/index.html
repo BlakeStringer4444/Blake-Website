@@ -221,7 +221,9 @@ function open(c){
   code=c;hist=[];S=blank();base=blank();v=0;dirty=false;
   const d=get('bicathlon-t-'+c);if(d&&valid(d.S)&&valid(d.base)){S=d.S;base=d.base;v=d.v;dirty=d.dirty}
   set('bicathlon-last',c);
-  if(location.hash!=='#'+c)history.replaceState(null,'','#'+c);
+  // Keep the address short: /tools/bicathlon#code, without index.html
+  const path=/^http/.test(location.protocol)?location.pathname.replace(/\/(index\.html)?$/,'')||'/':'';
+  history.replaceState(null,'',path+'#'+c);
   ready=true;lastNew=Date.now();say('Checking for online scores…');render();sync();
 }
 const okCode=c=>typeof c==='string'&&/^[a-z2-7]{12}$/.test(c);
