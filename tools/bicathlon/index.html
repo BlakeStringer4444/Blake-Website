@@ -61,9 +61,10 @@ button:disabled{cursor:default}
 .leg[aria-pressed=false]:not(:disabled):hover{background:#d3dae5}.leg[aria-pressed=true]{background:var(--ink);color:#fff}
 .dec:empty{display:none}.dec{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.dec span{grid-column:1/-1;font-size:14px;font-weight:600}
 .dec .leg{padding:4px;line-height:1.1}
+#W{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 30px}
 #A{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 16px;margin-top:14px}
 .turn{display:grid;gap:12px;align-content:start}.turn h3{margin:0}.turn p{margin:-8px 0 0;font-size:14px;color:#dbe6fa;line-height:1.35}
-.one .g{grid-template-columns:minmax(0,1fr) 44px}.one .out .pn{text-decoration:none}.one .h{white-space:nowrap}
+.one .g{grid-template-columns:minmax(0,1fr) 44px}.one .out .pn,.safe .pn{text-decoration:none}.one .h{white-space:nowrap}
 .sub{margin:6px 0 0;max-width:62ch}
 #T{width:100%;max-width:720px;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
 #T th{font-weight:600;font-size:14px;color:#c9d6ee;text-align:right;padding:6px 8px}#T th:nth-child(-n+2){text-align:left}
@@ -71,7 +72,7 @@ button:disabled{cursor:default}
 #T td>span{display:flex;gap:8px;align-items:center}#T td:last-child{font-size:20px}
 #T .cut td{border-top:3px dashed var(--ball)}#T .gone td{color:#a9b9d6}
 #vote:empty{display:none}#vote{background:#fff;color:var(--ink);border-radius:8px;padding:12px;margin-top:14px;max-width:720px}#vote .leg{padding:0 16px}
-@media(max-width:1099px){#A{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1099px){#W{grid-template-columns:repeat(2,minmax(0,1fr))}#W svg{display:none}#A{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #nav{display:none}
 @media(max-width:700px){
 #A,#W{grid-template-columns:minmax(0,1fr)}#A{gap:26px}.one .g{grid-template-columns:minmax(0,1fr) 60px}
@@ -95,7 +96,7 @@ section{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
 <section id="sA" style="background:var(--blue);padding-top:12px"><h2>Round 1</h2><p class="sub">Everyone plays two games of table tennis and two of pool, against four different people.</p><div id="A"></div></section>
 <section id="sT" style="background:#0d3573"><h2>Round 1 ladder</h2><p class="sub">The top four go through, ranked on points, then wins.</p>
 <table id="T"><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th></tr></thead><tbody id="tb"></tbody></table><div id="vote"></div></section>
-<section id="sK" style="background:var(--green)"><h2>Finals</h2><p class="sub">Every match is one game of table tennis and one of pool. The higher total wins.</p><div class="rounds" id="W"></div></section>
+<section id="sK" style="background:var(--green)"><h2>Finals</h2><p class="sub">Every match is one game of table tennis and one of pool, and the higher total wins. 1st and 2nd have to lose twice to go out in the semis.</p><div class="rounds" id="W"></div></section>
 <style>
 .place{list-style:none;margin:0;padding:0}.place li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff2e}
 .place span:first-child{flex:none;width:58px;color:#b9c2d0}.place .champ{font:700 30px/1.1 "Barlow Condensed",sans-serif}
@@ -121,8 +122,9 @@ body:has(dialog[open]){overflow:hidden}
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
 <li>The bottom two after round 1 are out. If fourth place is level on points and wins, the players agree who goes through.</li>
 <li>In the semi-finals 1st plays 4th and 2nd plays 3rd. From here every match is one game of table tennis and one of pool, and the higher total wins.</li>
-<li>If a finals match is level, the players agree who advances and you tap their name.</li>
-<li>The semi-final winners play the final. The other two are placed 3rd and 4th by their total points for the day.</li>
+<li>1st and 2nd get a second chance. If 4th beats 1st, or 3rd beats 2nd, those two play again, and whoever wins the rematch goes to the final.</li>
+<li>If a finals match is level, the players agree who wins and you tap their name.</li>
+<li>The semi-final winners play the final. It’s one match, with no second chance. The other two are placed 3rd and 4th by their total points for the day.</li>
 <li>Everyone who opens this page sees the same scores and can enter them.</li>
 </ul></div></section>
 <dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
@@ -134,10 +136,12 @@ const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
 // Round 1, two games a turn: odd matches are table tennis, even are pool. Numbers are draw positions.
 // Every player gets two of each sport, four different opponents, and never sits out two turns running.
 const M={1:[0,2],2:[1,3],3:[1,4],4:[2,5],5:[3,5],6:[0,4],7:[0,3],8:[1,2],9:[1,5],10:[3,4],11:[2,4],12:[0,5],
-// Finals: R = place in round 1, W = winner of that match
-13:['R1','R4'],14:['R2','R3'],15:['W13','W14']};
-const N=15,G=12,sport=n=>n>G?'tb':n%2?'t':'b';
-const R={W:[['Semi-finals',[13,14]],['Final',[15]]]};
+// Finals: R = place in round 1, S = who came through that semi.
+// 1st and 2nd must lose twice, so 15 and 16 are rematches, played only if 4th or 3rd wins the first one
+13:['R1','R4'],14:['R2','R3'],15:['R1','R4'],16:['R2','R3'],17:['S1','S2']};
+const N=17,G=12,sport=n=>n>G?'tb':n%2?'t':'b';
+const R={W:[['Semi-finals',[13,14]],['Second chance, if needed',[15,16]],['Final',[17]]]};
+const LINKS=[[13,15],[14,16],[15,17],[16,17]];
 const API='https://bicathlon.blakestringer.workers.dev';
 const NAME='Table tennis and pool bi-cathlon';
 const blank=()=>({title:NAME,names:['','','','','',''],res:{},x:[0,0,0,0,0,0]});
@@ -165,8 +169,10 @@ function solve(){
   const o={};
   for(let n=1;n<=N;n++){
     if(n===G+1)ladder(o);
-    const p=M[n].map(s=>typeof s==='number'?s:s[0]==='R'?o.rank?.[s[1]-1]??null:o[s.slice(1)][s[0]]);
+    if(n===N)o.semi=[13,14].map(k=>o[k].W!=null&&o[k].W===o[k].p[0]?o[k]:o[k+2]);
+    const p=M[n].map(s=>typeof s==='number'?s:s[0]==='R'?o.rank?.[s[1]-1]??null:o.semi[s[1]-1].W);
     const m=o[n]={p,r:{},W:null,L:null,open:p[0]!=null&&p[1]!=null};
+    if((n===15||n===16)&&!(o[n-2].W!=null&&o[n-2].W===o[n-2].p[1])){m.open=false;m.p=[null,null]}
     const r=S.res[n];
     if(m.open&&r&&r.p&&r.p[0]===p[0]&&r.p[1]===p[1])m.r=r;
     const t=pair(m.r.t),b=pair(m.r.b),full=x=>x[0]!=null&&x[1]!=null;
@@ -183,7 +189,7 @@ function solve(){
 }
 const ball=i=>`<span class="b" style="--c:${C[i]}"><i>${i+1}</i></span>`;
 const who=i=>S.names[i]||'Player '+(i+1),nm=i=>esc(who(i)); // an empty name shows as Player 1–6
-const wait=(n,s)=>s[0]==='R'?['1st','2nd','3rd','4th'][s[1]-1]+' in round 1':'Winner of match '+s.slice(1);
+const wait=(n,s,o)=>n===15||n===16?(o[n-2].W!=null?'Not needed':`Only if ${n===15?'4th':'3rd'} wins match ${n-2}`):s[0]==='R'?['1st','2nd','3rd','4th'][s[1]-1]+' in round 1':'Winner of semi '+s[1];
 const LAB={t:'table tennis',b:'pool'},MAX={t:16,b:8};
 const card=n=>`<div class="m ${n>G?'':'one'}" id="c${n}"><div class="g"><span class="h">Match ${n}${n>G?'':n%2?', table tennis':', pool'}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].filter(([k])=>sport(n).includes(k)).map(([k,l])=>
   `<span class="h">${n>G?l:''}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="${k==='t'?2:1}" enterkeyhint="next" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
@@ -206,23 +212,23 @@ function render(){
     $('c'+n).className='m'+(n>G?'':' one')+(now.includes(n)?' ready':'');
     [0,1].forEach(i=>{
       const p=m.p[i],e=$(`p${n}${i}`);if(p!=null)tot[p]+=m.pts[i];
-      e.className='p'+(p==null?' tbd':done&&m.L===p?' out':'');
-      put(e,p==null?wait(n,String(M[n][i])):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
+      e.className='p'+(p==null?' tbd':done&&m.L===p?' out'+((n===13||n===14)&&i===0?' safe':''):'');
+      put(e,p==null?wait(n,String(M[n][i]),o):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
       for(const k of sport(n)){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);{const w=String(m[k][i]??'');if(x!==document.activeElement||x.value===x._shown)x.value=w;x._shown=w}
         x.setAttribute('aria-label',`${p==null?'Player '+(i+1):who(p)}, ${LAB[k]} score, match ${n}`)}
     });
     $('e'+n).textContent=m.msg;
     keep(n,$('d'+n),()=>
-      put($('d'+n),m.level?`<span>Level on points. Players decide who advances:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:''));
+      put($('d'+n),m.level?`<span>Level on points. Players decide who wins:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:''));
   }
   for(let t=1;t<=6;t++){const on=[...M[t*2-1],...M[t*2]];$('rest'+t).textContent='Resting: '+[0,1,2,3,4,5].filter(i=>!on.includes(i)).map(who).join(', ')}
   put($('tb'),o.table.map((q,i)=>`<tr class="${i===4?'cut ':''}${o.rank&&i>3?'gone':''}"><td>${i+1}</td><td><span>${ball(q.i)}${nm(q.i)}</span></td><td>${q.pld}</td><td>${q.won}</td><td>${q.pts}</td></tr>`).join(''));
   keep('v',$('vote'),()=>put($('vote'),o.tie?`<b>Level on points and wins. Players decide who goes through${o.tie.spots>1?`: pick ${o.tie.spots}`:''}.</b><div class="row" style="margin-top:10px">${o.tie.who.map(i=>`<button class="leg" data-n="v" data-w="${i}" aria-pressed="${!!S.x[i]}">${nm(i)}</button>`).join('')}</div>`:''));
-  const end=o[15];
+  const end=o[17];
   const one=(l,i,c='')=>`<li><span>${l}</span>${i==null?'<span style="color:#b9c2d0">To be decided</span>':ball(i)+`<span class="${c}">${nm(i)}</span><span style="margin-left:auto">${tot[i]} pts</span>`}</li>`;
   // 5th and 6th come from the ladder, 3rd and 4th from total points
   const last=o.rank?[o.table[4],o.table[5]]:[],lv=last[0]&&last[0].pts===last[1].pts&&last[0].won===last[1].won;
-  const semi=o[13].L!=null&&o[14].L!=null?[o[13].L,o[14].L].sort((a,b)=>tot[b]-tot[a]):[],ls=semi.length&&tot[semi[0]]===tot[semi[1]];
+  const semi=o.semi.every(q=>q.L!=null)?o.semi.map(q=>q.L).sort((a,b)=>tot[b]-tot[a]):[],ls=semi.length&&tot[semi[0]]===tot[semi[1]];
   $('place').innerHTML=one('1st',end.W,'champ')+one('2nd',end.L)+one(ls?'3rd=':'3rd',semi[0])+one(ls?'3rd=':'4th',semi[1])+one(lv?'5th=':'5th',last[0]?.i)+one(lv?'5th=':'6th',last[1]?.i);
   $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:now.length?'Up next: '+now.map(n=>`<b>${n>G?'match '+n:n%2?'table tennis':'pool'}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ')+'. <button id="go">Go to match</button>':'Round 1 is level for the last place in the final four. <button id="go">Choose who goes through</button>';
   const any=Object.keys(S.res).length>0;
@@ -235,12 +241,11 @@ function render(){
 function lines(){
   for(const k in R){
     const box=$(k),svg=box.querySelector('svg');if(!svg)continue;
-    const z=box.getBoundingClientRect(),ns=R[k].flatMap(r=>r[1]);let d='';
-    for(const n of ns)M[n].forEach(s=>{
-      if(s[0]!=='W'||!ns.includes(+s.slice(1)))return;
-      const a=$('c'+s.slice(1)).getBoundingClientRect(),b=$('c'+n).getBoundingClientRect();
+    const z=box.getBoundingClientRect();let d='';
+    for(const[f,t]of LINKS){
+      const a=$('c'+f).getBoundingClientRect(),b=$('c'+t).getBoundingClientRect();
       const x=a.right-z.left,y=a.top+a.height/2-z.top,X=b.left-z.left,Y=b.top+b.height/2-z.top,q=(x+X)/2;
-      d+=`M${x} ${y}H${q}V${Y}H${X}`});
+      d+=`M${x} ${y}H${q}V${Y}H${X}`}
     svg.innerHTML=`<path d="${d}" fill="none" stroke="#fff" stroke-width="2"/>`;
   }
 }
@@ -305,7 +310,7 @@ document.addEventListener('change',e=>{
     if([...r.t,...r.b].every(q=>q==null))delete S.res[n];else S.res[n]=r});
 });
 const following=x=>{const{n,k,i}=x.dataset;return i==='0'?$(`m${n}${k}1`):k==='t'?$(`m${n}b0`):null};
-// Tab goes match by match, 1 to 15, not in the order they sit on the page
+// Tab goes match by match, 1 to 17, not in the order they sit on the page
 document.addEventListener('keydown',e=>{
   const x=e.target;if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!x.matches('.sc,.leg'))return;
   const inPage=[...document.querySelectorAll('.sc,.leg')],n=x.dataset.n,id=x.id,w=x.dataset.w;
