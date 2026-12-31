@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#134a9c">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d3573">
 <title>Table tennis and pool bi-cathlon</title>
 <meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Share the link to score it together.">
 <link rel="canonical" href="https://www.blakestringer.com/tools/bicathlon">
@@ -64,16 +64,18 @@ button:disabled{cursor:default}
 #nav{display:none}
 @media(max-width:700px){
 .rounds{grid-template-columns:minmax(0,1fr);gap:20px}.rounds svg{display:none}
-section{padding-block:20px}.top{padding-top:calc(16px + env(safe-area-inset-top))}
-.top h1{font-size:32px;flex:1 1 100%}.top .row{width:100%}.top .tool{flex:1}#next{font-size:17px}
+section{padding-block:20px}.top{padding-top:16px}
+.top>div{flex-wrap:nowrap}.top h1{font-size:32px;flex:1}#next{font-size:17px}
 .g{grid-template-columns:minmax(0,1fr) 60px 60px;gap:6px}.m{padding:10px 12px 12px}
 .sc{width:60px;height:54px;font-size:22px}.p{font-size:18px;min-height:54px}.p.tbd{font-size:16px}.h{font-size:14px}
 .dec{gap:8px}.dec .leg{min-height:52px;font-size:17px}
-body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-#nav{display:flex;position:fixed;z-index:5;inset:auto 0 0;background:#0c1017;border-top:1px solid #ffffff2e;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
-#nav button{flex:1;min-height:52px;background:none;color:#fff;font-weight:600;font-size:15px;padding:0 4px}
-body:has(input:focus) #nav{display:none}}
+section{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
+#nav{display:flex;gap:6px;position:sticky;z-index:5;top:0;background:#0d3573;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
+#nav button{flex:1 1 auto;min-height:46px;background:#ffffff1f;color:#fff;font-weight:600;font-size:15px;padding:0 6px}
+/* Setup lives in the bar on phones, so the header keeps just Undo */
+#setup{display:none}}
 </style>
+<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup class="go">Setup</button></nav>
 <section class="top"><div><h1 id="h">Table tennis and pool bi-cathlon</h1>
 <div class="row"><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
@@ -112,7 +114,6 @@ body:has(dialog[open]){overflow:hidden}
 <dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
 <h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Names save as you go.</p><div id="names"></div>
 <div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="noname">Clear names</button><button class="alt" id="reset">Clear results</button></div></div></dialog>
-<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup>Setup</button></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
