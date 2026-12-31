@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#134a9c">
 <title>Table tennis and pool bi-cathlon</title>
-<meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Scores save on your own device.">
+<meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Share the link to score it together.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light;--blue:#134a9c;--green:#0b6348;--dark:#151a22;--ball:#ff8a1f;--ink:#141a24;--soft:#5a6474}
@@ -9,9 +9,9 @@
 body{margin:0;background:var(--dark);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(34px,5vw,50px)}h2{font-size:30px}h3{font-size:19px;font-weight:600;margin-bottom:10px}
-section{padding:26px max(16px,calc((100vw - 1200px)/2))}
+section{padding:26px max(16px,calc((100vw - 1200px)/2),env(safe-area-inset-left),env(safe-area-inset-right));scroll-margin-top:8px}
 button,input{font:inherit}
-button{min-height:44px;border:0;border-radius:6px;cursor:pointer}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px;border:0;border-radius:6px;cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .tool{background:#ffffff22;color:#fff;padding:0 16px;font-weight:600}.tool:disabled{opacity:.45}
@@ -19,7 +19,8 @@ button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.top{background:var(--blue);padding-bottom:8px}
+.top{background:var(--blue);padding-bottom:8px;padding-top:calc(26px + env(safe-area-inset-top))}h1{overflow-wrap:anywhere}.tool{white-space:nowrap}#go{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:4px}#go:focus-visible{outline:3px solid var(--ball);outline-offset:3px}
+.m{scroll-margin:90px}
 .top>div{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}
 #next{margin:14px 0 0;font-size:18px;font-weight:500}#next b{font-weight:600}
 #note{margin:4px 0 0;font-size:14px;min-height:21px;color:#dbe6fa}
@@ -41,43 +42,64 @@ button:disabled{cursor:default}
 .leg[aria-pressed=false]:not(:disabled):hover{background:#d3dae5}.leg[aria-pressed=true]{background:var(--ink);color:#fff}
 .dec:empty{display:none}.dec{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.dec span{grid-column:1/-1;font-size:14px;font-weight:600}
 .dec .leg{padding:4px;line-height:1.1}
-@media(max-width:620px){.rounds{grid-template-columns:1fr;gap:20px}.rounds svg{display:none}}
+#nav{display:none}
+@media(max-width:700px){
+.rounds{grid-template-columns:minmax(0,1fr);gap:20px}.rounds svg{display:none}
+section{padding-block:20px}.top{padding-top:calc(16px + env(safe-area-inset-top))}
+.top h1{font-size:32px;flex:1 1 100%}.top .row{width:100%}.top .tool{flex:1}#next{font-size:17px}
+.g{grid-template-columns:minmax(0,1fr) 60px 60px;gap:6px}.m{padding:10px 12px 12px}
+.sc{width:60px;height:54px;font-size:22px}.p{font-size:18px;min-height:54px}.p.tbd{font-size:16px}.h{font-size:14px}
+.dec{gap:8px}.dec .leg{min-height:52px;font-size:17px}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+#nav{display:flex;position:fixed;z-index:5;inset:auto 0 0;background:#0c1017;border-top:1px solid #ffffff2e;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+#nav button{flex:1;min-height:52px;background:none;color:#fff;font-weight:600;font-size:15px;padding:0 4px}
+body:has(input:focus) #nav{display:none}}
 </style>
-<section class="top"><div><h1>Table tennis and pool bi-cathlon</h1>
-<div class="row"><button class="tool" id="undo">Undo</button><button class="tool" id="redraw">Redraw</button><button class="tool" id="reset">Clear results</button></div></div>
+<section class="top"><div><h1 id="h">Table tennis and pool bi-cathlon</h1>
+<div class="row"><button class="tool" id="share">Share bracket</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
-<section style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
-<section style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
-<section><h2>Grand final</h2><div class="rounds" id="F"></div></section>
+<section id="sW" style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
+<section id="sL" style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
+<section id="sF"><h2>Grand final</h2><div class="rounds" id="F"></div></section>
 <style>
 .place{list-style:none;margin:0;padding:0}.place li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff2e}
 .place span:first-child{flex:none;width:58px;color:#b9c2d0}.place .champ{font:700 30px/1.1 "Barlow Condensed",sans-serif}
 .info{background:#fff;color:var(--ink)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}
 .info ul{margin:8px 0 0;padding-left:20px}.info li{margin-bottom:6px;max-width:62ch}
 #names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#names label{display:flex;gap:8px;align-items:center}
-#names input{width:100%;height:44px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
+#list{list-style:none;padding:0!important}#list li{max-width:none}#list a{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:6px;background:#eef1f5;color:var(--ink);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+#list a[aria-current]{background:var(--ink);color:#fff}#list small{flex:none;font-size:14px;font-weight:400;line-height:24px}
+.alt{background:#e6eaf0;color:var(--ink);font-weight:600;padding:0 16px}.alt:disabled{opacity:.5}
+.txt{margin-top:10px}#names input,.txt{width:100%;height:48px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
 </style>
-<section class="info"><div class="cols"><div><h2>How it works</h2><ul>
+<section class="info" id="sS"><div class="cols"><div><h2>Players</h2><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
+<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div>
+<h2 style="margin-top:28px"><label for="title">Tournament name</label></h2><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
+<h2 style="margin-top:28px">Your tournaments</h2><p style="margin:8px 0 0">Brackets opened on this device. Use Share bracket to open one on another device.</p><ul id="list"></ul><button class="alt" id="new">Start a new tournament</button></div>
+<div><h2>How it works</h2><ul>
 <li>Each match is one game of table tennis and one game of 8-ball. Type each player’s score into their boxes.</li>
 <li>Table tennis is first to 16, and every point is worth 0.5. Winning 16–0 earns 8 points.</li>
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
 <li>The higher total across both games advances, so if you win one game each, the margins decide it.</li>
 <li>If the totals are level, the players agree who advances and you tap their name.</li>
+<li>Anyone with the bracket’s link can follow it and enter scores.</li>
 <li>One loss drops you to the losers bracket. A second loss knocks you out.</li>
 <li>The two players knocked out in losers round 1 are ranked 5th and 6th by their total points from every match they played.</li>
 <li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
-<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div>
-<div><h2>Players</h2><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div></div></div></section>
+<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></div></section>
+<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-to="sS">Setup</button></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
 // Slots: number = draw position, W/L + match = winner/loser of that match
 const M={1:[3,4],2:[2,5],3:[0,'W1'],4:[1,'W2'],5:['L1','L4'],6:['L2','L3'],7:['W3','W4'],8:['W5','W6'],9:['L7','W8'],10:['W7','W9'],11:['W7','W9']};
 const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['Round 1',[5,6]],['Round 2',[8]],['Losers final',[9]]],F:[['Final',[10]],['Second final, if needed',[11]]]};
-const K='bicathlon-v1';
-let S={names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}},hist=[],ready=false,arm=0;
+const API='https://bicathlon.blakestringer.workers.dev';
+const K='bicathlon-v1',NAME='Table tennis and pool bi-cathlon';
+const blank=()=>({title:NAME,names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}});
+let S=blank(),base=blank(),code='',v=0,dirty=false,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
 const copy=o=>JSON.parse(JSON.stringify(o));
-const valid=d=>d&&Array.isArray(d.names)&&d.names.length===6&&d.res&&typeof d.res==='object';
+const valid=d=>d&&typeof d.title==='string'&&Array.isArray(d.names)&&d.names.length===6&&d.res&&typeof d.res==='object';
 
 const pair=x=>Array.isArray(x)?[x[0]??null,x[1]??null]:[null,null];
 function solve(){
@@ -104,7 +126,7 @@ const nm=i=>esc(S.names[i]);
 const wait=(n,s)=>n===11?'Only if match 10 forces it':(s[0]==='W'?'Winner of match ':'Loser of match ')+s.slice(1);
 const LAB={t:'table tennis',b:'pool'},MAX={t:16,b:8};
 const card=n=>`<div class="m" id="c${n}"><div class="g"><span class="h">Match ${n}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].map(([k,l])=>
-  `<span class="h">${l}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="2" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
+  `<span class="h">${l}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="${k==='t'?2:1}" enterkeyhint="next" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
 // Cards are built once and updated in place, so a live update never disturbs a box being typed in
 for(const k in R)$(k).innerHTML='<svg aria-hidden="true"></svg>'+R[k].map(([t,a])=>`<div class="round"><h3>${t}</h3><div class="stackm">${a.map(card).join('')}</div></div>`).join('')+(k==='F'?'<div class="round"><h3>Placings and total points</h3><ol class="place" id="place"></ol></div>':'');
 const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
@@ -130,9 +152,12 @@ function render(){
   const low=both?one(lv?'5th=':'5th',x)+one(lv?'5th=':'6th',y):x!=null?one('5th/6th',x)+one('5th/6th',null):one('5th',null)+one('6th',null);
   $('place').innerHTML=one('1st',end.W,'champ')+one('2nd',end.L)+one('3rd',o[9].L)+one('4th',o[8].L)+low;
   const up=Object.keys(o).filter(n=>o[n].open&&o[n].W==null);
-  $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:'Up next: '+up.slice(0,2).map(n=>`<b>match ${n}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ');
+  $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:'Up next: '+up.slice(0,2).map(n=>`<b>match ${n}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ')+'. <button id="go">Go to match</button>';
   const any=Object.keys(S.res).length>0;
   $('undo').disabled=!ready||!hist.length;$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
+  $('h').textContent=document.title=S.title;if($('title')!==document.activeElement)$('title').value=S.title;$('title').disabled=!ready;
+  const l=get('bicathlon-list')||[];
+  put($('list'),l.filter(x=>okCode(x.code)).map(x=>`<li><a href="#${x.code}" ${x.code===code?'aria-current="true"':''}>${esc(x.code===code?S.title:x.title)}<small>${new Date(x.at).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</small></a></li>`).join('')||'<li>None saved yet.</li>');
   $('redraw').title=any?'Clear results first':'';
   document.querySelectorAll('#names input').forEach((e,i)=>{if(e!==document.activeElement)e.value=S.names[i];e.disabled=!ready});
   lines();
@@ -149,9 +174,57 @@ function lines(){
     svg.innerHTML=`<path d="${d}" fill="none" stroke="#fff" stroke-width="2"/>`;
   }
 }
-const say=t=>$('note').textContent=t;
-const local=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}};
-function save(){say(local()?'Saved on this device.':'Not saved: this browser is blocking storage.')}
+const say=t=>{if($('note').textContent!==t)$('note').textContent=t};
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const set=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
+function local(){
+  const ok=set('bicathlon-t-'+code,{S,base,v,dirty});
+  if(v||dirty){const l=(get('bicathlon-list')||[]).filter(x=>x.code!==code);l.unshift({code,title:S.title,at:Date.now()});set('bicathlon-list',l)}
+  return ok;
+}
+// Combine this device's edits with someone else's, field by field
+function merge(b,m,t){
+  if(eq(m,b))return t;if(eq(t,b)||eq(m,t))return m;
+  const o=x=>x&&typeof x==='object';
+  if(!o(m)||!o(t))return m;
+  const out=Array.isArray(m)?[]:{};
+  for(const k of new Set([...Object.keys(t),...Object.keys(m)])){const x=merge(o(b)?b[k]:undefined,m[k],t[k]);if(x!==undefined)out[k]=x}
+  return out;
+}
+const call=(o={},q='')=>fetch(`${API}/t/${code}${q}`,{cache:'no-store',signal:AbortSignal.timeout?.(10000),...o});
+async function sync(){
+  if(busy)return;busy=true;clearTimeout(poll);const c=code;
+  const take=j=>{const n=merge(base,S,j.data);base=copy(j.data);v=j.v;lastNew=Date.now();dirty=!eq(n,base);if(!eq(n,S)){S=copy(n);hist=[]}local();render()};
+  try{
+    for(let i=0;i<6;i++){
+      const sent=copy(S),put=dirty,res=await call(put?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({v,data:sent})}:{},put?'':'?v='+v);
+      if(c!==code)break;
+      if(res.status===404&&!put){say('Saves online when you make a change.');break}
+      if(res.status===404){v=0;base=blank();continue}
+      if(!res.ok&&res.status!==409)throw 0;
+      const j=await res.json();if(c!==code)break;
+      if(put&&res.ok){v=j.v;base=sent;dirty=!eq(S,sent);local()}
+      else if(!j.same)take(j);
+      if(!dirty){say('Saved online. Anyone with the link sees this.');break}
+    }
+  }catch{if(c===code)say(dirty?'Saved on this device. Will go online when it can.':'Offline. Showing the copy on this device.')}
+  busy=false;clearTimeout(poll);
+  // Check often during play, less often once nothing has changed for ten minutes
+  poll=setTimeout(()=>{if(!document.hidden)sync()},c!==code?0:Date.now()-lastNew>6e5?30000:5000);
+}
+function save(){dirty=true;lastNew=Date.now();say(local()?'Saving…':'Saving online only: this browser is blocking storage.');clearTimeout(timer);timer=setTimeout(sync,600)}
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>'abcdefghijklmnopqrstuvwxyz234567'[n%32]).join('');
+function open(c){
+  clearTimeout(timer);
+  if(code){local();if(dirty)call({method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({v,data:S})}).catch(()=>{})}
+  code=c;hist=[];S=blank();base=blank();v=0;dirty=false;
+  const d=get('bicathlon-t-'+c);if(d&&valid(d.S)&&valid(d.base)){S=d.S;base=d.base;v=d.v;dirty=d.dirty}
+  set('bicathlon-last',c);
+  if(location.hash!=='#'+c)history.replaceState(null,'','#'+c);
+  ready=true;lastNew=Date.now();say('Checking for online scores…');render();sync();
+}
+const okCode=c=>typeof c==='string'&&/^[a-z2-7]{12}$/.test(c);
 function change(fn){hist.push(copy(S));fn();render();save()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.leg');if(!b)return;
@@ -166,7 +239,13 @@ document.addEventListener('change',e=>{
   change(()=>{const r={p:[...m.p],t:[...m.t],b:[...m.b]};r[k][i]=now;
     if([...r.t,...r.b].every(q=>q==null))delete S.res[n];else S.res[n]=r});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sc'))e.target.blur()});
+const following=x=>{const{n,k,i}=x.dataset;return i==='0'?$(`m${n}${k}1`):k==='t'?$(`m${n}b0`):null};
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.matches('.sc')){const q=following(e.target);q?q.focus():e.target.blur()}else if(e.target.matches('input'))e.target.blur()});
+// On phones, hop to the next box once a score can't have another digit
+document.addEventListener('input',e=>{const x=e.target;if(x.id==='title'){$('h').textContent=x.value.trim()||NAME;return}
+  if(!x.matches('.sc')||!matchMedia('(pointer:coarse)').matches||!/^\d+$/.test(x.value)||+x.value>MAX[x.dataset.k])return;
+  if(x.dataset.k==='t'&&x.value==='1')return;
+  const q=following(x);if(!q)x.blur();else if(q.value==='')q.focus()});
 document.addEventListener('focusin',e=>{if(e.target.matches('.sc'))e.target.select()});
 document.addEventListener('focusout',e=>{const x=e.target;if(x.matches('.sc'))setTimeout(()=>{if(x!==document.activeElement)x.value=solve()[x.dataset.n][x.dataset.k][x.dataset.i]??''})});
 $('undo').onclick=()=>{if(hist.length){S=hist.pop();render();save()}};
@@ -174,10 +253,24 @@ $('redraw').onclick=()=>change(()=>{const a=S.names;for(let i=5;i>0;i--){const j
 $('reset').onclick=e=>{const b=e.currentTarget;clearTimeout(arm);
   if(b.dataset.a){delete b.dataset.a;b.textContent='Clear results';change(()=>S.res={})}
   else{b.dataset.a=1;b.textContent='Tap again to clear';arm=setTimeout(()=>{delete b.dataset.a;b.textContent='Clear results'},4000)}};
-$('names').innerHTML=C.map((_,i)=>`<label for="n${i}">${ball(i)}<input id="n${i}" maxlength="18" autocomplete="off" aria-label="Player ${i+1} name"></label>`).join('');
+$('names').innerHTML=C.map((_,i)=>`<label for="n${i}">${ball(i)}<input id="n${i}" maxlength="18" autocomplete="off" enterkeyhint="done" aria-label="Player ${i+1} name"></label>`).join('');
 $('names').addEventListener('change',e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();if(v&&v!==S.names[i])change(()=>S.names[i]=v);else e.target.value=S.names[i]});
 const ro=new ResizeObserver(lines);ro.observe($('W'));ro.observe($('L'));document.fonts?.ready.then(lines);
 render();
-try{const d=JSON.parse(localStorage.getItem(K));if(valid(d))S=d}catch{}
-ready=true;say('Scores save on this device, in this browser.');render();
+$('title').addEventListener('change',e=>{const t=e.target.value.trim()||NAME;e.target.value=t;if(t!==S.title)change(()=>S.title=t);else render()});
+$('share').onclick=async e=>{const b=e.currentTarget,url=location.href;
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:S.title,url});return}
+    await navigator.clipboard.writeText(url);b.textContent='Link copied'}
+  catch(x){if(x.name==='AbortError')return;b.textContent='Copy the address bar'}
+  setTimeout(()=>b.textContent='Share bracket',2500)};
+$('new').onclick=()=>{const names=S.names;clearTimeout(timer);open(newCode());S.names=names;save();render();scrollTo(0,0)};
+document.addEventListener('click',e=>{
+  const to=e.target.dataset?.to;if(to)$(to).scrollIntoView({behavior:'smooth'});
+  if(e.target.id==='go'){const m=document.querySelector('.m.ready');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
+addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(okCode(c)&&c!==code){open(c);scrollTo(0,0)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();else if(dirty&&!busy)sync()});
+addEventListener('online',sync);
+const h=location.hash.slice(1),last=get('bicathlon-last'),old=get(K);
+if(okCode(h))open(h);else if(okCode(last))open(last);
+else{open(newCode());if(old&&Array.isArray(old.names)&&old.res){S={title:NAME,names:old.names,res:old.res};save();render()}}
 }</script></body></html>
