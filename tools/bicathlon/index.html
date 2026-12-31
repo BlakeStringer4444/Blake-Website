@@ -94,7 +94,7 @@ section{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
 <div class="row"><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
 <section id="sA" style="background:var(--blue);padding-top:12px"><h2>Round 1</h2><p class="sub">Everyone plays two games of table tennis and two of pool, against four different people.</p><div id="A"></div></section>
-<section id="sT" style="background:#0d3573"><h2>Round 1 ladder</h2><p class="sub">The top four go through, ranked on points, then wins.</p>
+<section id="sT" style="background:#0d3573"><h2>Round 1 ladder</h2><p class="sub">The top four go through, ranked on wins, then points.</p>
 <table id="T"><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th></tr></thead><tbody id="tb"></tbody></table><div id="vote"></div></section>
 <section id="sK" style="background:var(--green)"><h2>Finals</h2><p class="sub">Every match is one game of table tennis and one of pool, and the higher total wins. 1st and 2nd have to lose twice to go out in the semis.</p><div class="rounds" id="W"></div></section>
 <style>
@@ -120,7 +120,7 @@ body:has(dialog[open]){overflow:hidden}
 <li>Both tables run at once. Each turn has one table tennis game and one pool game, and nobody sits out two turns in a row.</li>
 <li>Table tennis is first to 16, and every point is worth 0.5. Winning 16–0 earns 8 points.</li>
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
-<li>The bottom two after round 1 are out. If fourth place is level on points and wins, the players agree who goes through.</li>
+<li>Round 1 is ranked on wins, then points, and the bottom two are out. If fourth place is level on both, the players agree who goes through.</li>
 <li>In the semi-finals 1st plays 4th and 2nd plays 3rd. From here every match is one game of table tennis and one of pool, and the higher total wins.</li>
 <li>1st and 2nd get a second chance. If 4th beats 1st, or 3rd beats 2nd, those two play again, and whoever wins the rematch goes to the final.</li>
 <li>If a finals match is level, the players agree who wins and you tap their name.</li>
@@ -153,7 +153,7 @@ function ladder(o){
   const t=[0,1,2,3,4,5].map(i=>({i,pld:0,won:0,pts:0}));
   for(let n=1;n<=G;n++)o[n].p.forEach((p,k)=>{t[p].pts+=o[n].pts[k];if(o[n].W!=null){t[p].pld++;if(o[n].W===p)t[p].won++}});
   const same=(a,b)=>a.pts===b.pts&&a.won===b.won;
-  t.sort((a,b)=>b.pts-a.pts||b.won-a.won||a.i-b.i);
+  t.sort((a,b)=>b.won-a.won||b.pts-a.pts||a.i-b.i);
   o.table=t;o.tie=null;
   if(t.some(q=>q.pld<4))return;
   if(same(t[3],t[4])){
@@ -223,7 +223,7 @@ function render(){
   }
   for(let t=1;t<=6;t++){const on=[...M[t*2-1],...M[t*2]];$('rest'+t).textContent='Resting: '+[0,1,2,3,4,5].filter(i=>!on.includes(i)).map(who).join(', ')}
   put($('tb'),o.table.map((q,i)=>`<tr class="${i===4?'cut ':''}${o.rank&&i>3?'gone':''}"><td>${i+1}</td><td><span>${ball(q.i)}${nm(q.i)}</span></td><td>${q.pld}</td><td>${q.won}</td><td>${q.pts}</td></tr>`).join(''));
-  keep('v',$('vote'),()=>put($('vote'),o.tie?`<b>Level on points and wins. Players decide who goes through${o.tie.spots>1?`: pick ${o.tie.spots}`:''}.</b><div class="row" style="margin-top:10px">${o.tie.who.map(i=>`<button class="leg" data-n="v" data-w="${i}" aria-pressed="${!!S.x[i]}">${nm(i)}</button>`).join('')}</div>`:''));
+  keep('v',$('vote'),()=>put($('vote'),o.tie?`<b>Level on wins and points. Players decide who goes through${o.tie.spots>1?`: pick ${o.tie.spots}`:''}.</b><div class="row" style="margin-top:10px">${o.tie.who.map(i=>`<button class="leg" data-n="v" data-w="${i}" aria-pressed="${!!S.x[i]}">${nm(i)}</button>`).join('')}</div>`:''));
   const end=o[17];
   const one=(l,i,c='')=>`<li><span>${l}</span>${i==null?'<span style="color:#b9c2d0">To be decided</span>':ball(i)+`<span class="${c}">${nm(i)}</span><span style="margin-left:auto">${tot[i]} pts</span>`}</li>`;
   // 5th and 6th come from the ladder, 3rd and 4th from total points
