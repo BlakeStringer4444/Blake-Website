@@ -23,7 +23,8 @@
  *   GET /bracket  → { field: [value, timestamp], … }, {} if nothing is saved
  *   PUT /bracket  → merges the fields sent and returns the merged result
  *
- * Fields: title, n0–n5 (names), and for match M: M.p (who is playing),
+ * Fields: title, n0–n5 (names), x0–x5 (picked when fourth place in round 1 is
+ * tied), and for match M, 1 to 19: M.p (who is playing),
  * M.t0 M.t1 (table tennis), M.b0 M.b1 (pool), M.d (who the players chose).
  */
 
@@ -94,7 +95,8 @@ function validField([key, field]) {
   if (!Number.isInteger(at) || at < 0 || at > Date.now() + 864e5) return false;
   if (key === 'title') return typeof x === 'string' && x.length <= 60;
   if (/^n[0-5]$/.test(key)) return typeof x === 'string' && x.length <= 18;
-  const kind = (key.match(/^(?:[1-9]|1[01])\.(p|t|b|d)(?:(?<=[tb])[01])?$/) || [])[1];
+  if (/^x[0-5]$/.test(key)) return x === null || x === 1;
+  const kind = (key.match(/^(?:[1-9]|1[0-9])\.(p|t|b|d)(?:(?<=[tb])[01])?$/) || [])[1];
   if (!kind) return false;
   if (x === null) return true;
   if (kind === 'p') return typeof x === 'string' && /^[0-5],[0-5]$/.test(x);

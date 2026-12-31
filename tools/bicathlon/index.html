@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d3573">
 <title>Table tennis and pool bi-cathlon</title>
-<meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Share the link to score it together.">
+<meta name="description" content="Six players, two games of table tennis and two of pool each, then a double elimination final four. Share the link to score it together.">
 <link rel="canonical" href="https://www.blakestringer.com/tools/bicathlon">
 <meta name="robots" content="noindex">
 <meta property="og:url" content="https://www.blakestringer.com/tools/bicathlon">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Table tennis and pool bi-cathlon">
-<meta property="og:description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool.">
+<meta property="og:description" content="Six players, two games of table tennis and two of pool each, then a double elimination final four.">
 <meta property="og:site_name" content="Blake Stringer">
 <meta property="og:locale" content="en_AU">
 <meta property="og:image" content="https://www.blakestringer.com/Images/bicathlon-og.jpg">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Man in round glasses holding a finger to his chin, beside a red curtain">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Table tennis and pool bi-cathlon">
-<meta name="twitter:description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool.">
+<meta name="twitter:description" content="Six players, two games of table tennis and two of pool each, then a double elimination final four.">
 <meta name="twitter:image" content="https://www.blakestringer.com/Images/bicathlon-og.jpg">
 <link rel="icon" type="image/png" sizes="40x40" href="/Images/bicathlon-favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/Images/bicathlon-touch-icon.png">
@@ -61,12 +61,27 @@ button:disabled{cursor:default}
 .leg[aria-pressed=false]:not(:disabled):hover{background:#d3dae5}.leg[aria-pressed=true]{background:var(--ink);color:#fff}
 .dec:empty{display:none}.dec{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.dec span{grid-column:1/-1;font-size:14px;font-weight:600}
 .dec .leg{padding:4px;line-height:1.1}
+#W,#L{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+#A{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 16px;margin-top:14px}
+.turn{display:grid;gap:12px;align-content:start}.turn h3{margin:0}.turn p{margin:-8px 0 0;font-size:14px;color:#dbe6fa;line-height:1.35}
+.one .g{grid-template-columns:minmax(0,1fr) 44px}.one .out .pn{text-decoration:none}.one .h{white-space:nowrap}
+.sub{margin:6px 0 0;max-width:62ch}
+#T{width:100%;max-width:720px;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+#T th{font-weight:600;font-size:14px;color:#c9d6ee;text-align:right;padding:6px 8px}#T th:nth-child(-n+2){text-align:left}
+#T td{padding:8px;border-top:1px solid #ffffff2e;text-align:right;font-weight:600}#T td:nth-child(-n+2){text-align:left}
+#T td>span{display:flex;gap:8px;align-items:center}#T td:last-child{font-size:20px}
+#T .cut td{border-top:3px dashed var(--ball)}#T .gone td{color:#a9b9d6}
+#vote:empty{display:none}#vote{background:#fff;color:var(--ink);border-radius:8px;padding:12px;margin-top:14px;max-width:720px}#vote .leg{padding:0 16px}
+@media(max-width:1099px){#A{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 #nav{display:none}
 @media(max-width:700px){
+#A,#W,#L{grid-template-columns:minmax(0,1fr)}#A{gap:26px}.one .g{grid-template-columns:minmax(0,1fr) 60px}
+#T th{padding:6px 4px}#T td{padding:9px 4px}
 .rounds{grid-template-columns:minmax(0,1fr);gap:20px}.rounds svg{display:none}
 section{padding-block:20px}.top{padding-top:16px}
 .top>div{flex-wrap:nowrap}.top h1{font-size:32px;flex:1}#next{font-size:17px}
-.g{grid-template-columns:minmax(0,1fr) 60px 60px;gap:6px}.m{padding:10px 12px 12px}
+.g{gap:6px}.m:not(.one) .g{grid-template-columns:minmax(0,1fr) 60px 60px}.m{padding:10px 12px 12px}
 .sc{width:60px;height:54px;font-size:22px}.p{font-size:18px;min-height:54px}.p.tbd{font-size:16px}.h{font-size:14px}
 .dec{gap:8px}.dec .leg{min-height:52px;font-size:17px}
 section{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
@@ -75,12 +90,14 @@ section{scroll-margin-top:calc(60px + env(safe-area-inset-top))}
 /* Setup lives in the bar on phones, so the header keeps just Undo */
 #setup{display:none}}
 </style>
-<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup class="go">Setup</button></nav>
+<nav id="nav" aria-label="Sections"><button data-to="sA">Round 1</button><button data-to="sT">Ladder</button><button data-to="sK">Finals</button><button data-setup class="go">Setup</button></nav>
 <section class="top"><div><h1 id="h">Table tennis and pool bi-cathlon</h1>
 <div class="row"><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
-<section id="sW" style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
-<section id="sL" style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
+<section id="sA" style="background:var(--blue);padding-top:12px"><h2>Round 1</h2><p class="sub">Everyone plays two games of table tennis and two of pool, against four different people.</p><div id="A"></div></section>
+<section id="sT" style="background:#0d3573"><h2>Round 1 ladder</h2><p class="sub">The top four go through, ranked on points, then wins.</p>
+<table id="T"><thead><tr><th>#</th><th>Player</th><th>Played</th><th>Won</th><th>Points</th></tr></thead><tbody id="tb"></tbody></table><div id="vote"></div></section>
+<section id="sK" style="background:var(--green)"><div class="two"><div><h2>Winners bracket</h2><div class="rounds" id="W"></div></div><div><h2>Losers bracket</h2><div class="rounds" id="L"></div></div></div></section>
 <section id="sF"><h2>Grand final</h2><div class="rounds" id="F"></div></section>
 <style>
 .place{list-style:none;margin:0;padding:0}.place li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff2e}
@@ -101,38 +118,60 @@ body:has(dialog[open]){overflow:hidden}
 .txt{margin-top:10px}#names input,.txt{width:100%;height:48px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
 </style>
 <section class="info"><div class="how"><h2>How it works</h2><ul>
-<li>Each match is one game of table tennis and one game of 8-ball. Type each player’s score into their boxes.</li>
+<li>Round 1 is 12 games, six of table tennis and six of pool. Everyone plays two of each against four different people.</li>
+<li>Both tables run at once. Each turn has one table tennis game and one pool game, and nobody sits out two turns in a row.</li>
 <li>Table tennis is first to 16, and every point is worth 0.5. Winning 16–0 earns 8 points.</li>
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
-<li>The higher total across both games advances, so if you win one game each, the margins decide it.</li>
-<li>If the totals are level, the players agree who advances and you tap their name.</li>
-<li>Everyone who opens this page sees the same bracket and can enter scores.</li>
-<li>One loss drops you to the losers bracket. A second loss knocks you out.</li>
-<li>The two players knocked out in losers round 1 are ranked 5th and 6th by their total points from every match they played.</li>
-<li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
-<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></section>
+<li>The bottom two after round 1 are out. If fourth place is level on points and wins, the players agree who goes through.</li>
+<li>In the semi-finals 1st plays 4th and 2nd plays 3rd. From here every match is one game of table tennis and one of pool, and the higher total wins.</li>
+<li>If a finals match is level, the players agree who advances and you tap their name.</li>
+<li>Among the final four, one loss drops you to the losers bracket and a second knocks you out.</li>
+<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 19 is only played if they win match 18.</li>
+<li>Everyone who opens this page sees the same scores and can enter them.</li>
+</ul></div></section>
 <dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
-<h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Names save as you go.</p><div id="names"></div>
+<h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers decide who plays who in round 1. Names save as you go.</p><div id="names"></div>
 <div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="noname">Clear names</button><button class="alt" id="reset">Clear results</button></div></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
-// Slots: number = draw position, W/L + match = winner/loser of that match
-const M={1:[3,4],2:[2,5],3:[0,'W1'],4:[1,'W2'],5:['L1','L4'],6:['L2','L3'],7:['W3','W4'],8:['W5','W6'],9:['L7','W8'],10:['W7','W9'],11:['W7','W9']};
-const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['Round 1',[5,6]],['Round 2',[8]],['Losers final',[9]]],F:[['Final',[10]],['Second final, if needed',[11]]]};
+// Round 1, two games a turn: odd matches are table tennis, even are pool. Numbers are draw positions.
+// Every player gets two of each sport, four different opponents, and never sits out two turns running.
+const M={1:[0,2],2:[1,3],3:[1,4],4:[2,5],5:[3,5],6:[0,4],7:[0,3],8:[1,2],9:[1,5],10:[3,4],11:[2,4],12:[0,5],
+// Final four: R = place in round 1, W/L = winner/loser of that match
+13:['R1','R4'],14:['R2','R3'],15:['L13','L14'],16:['W13','W14'],17:['L16','W15'],18:['W16','W17'],19:['W16','W17']};
+const N=19,G=12,sport=n=>n>G?'tb':n%2?'t':'b';
+const R={W:[['Semi-finals',[13,14]],['Winners final',[16]]],L:[['Losers round 1',[15]],['Losers final',[17]]],F:[['Final',[18]],['Second final, if needed',[19]]]};
 const API='https://bicathlon.blakestringer.workers.dev';
 const NAME='Table tennis and pool bi-cathlon';
-const blank=()=>({title:NAME,names:['','','','','',''],res:{}});
+const blank=()=>({title:NAME,names:['','','','','',''],res:{},x:[0,0,0,0,0,0]});
 let S=blank(),F={},dirty=false,pushed=0,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
 const copy=o=>JSON.parse(JSON.stringify(o));
 
+// Ranks round 1. o.rank stays empty until all 12 games are in and any tie for fourth is settled.
+function ladder(o){
+  const t=[0,1,2,3,4,5].map(i=>({i,pld:0,won:0,pts:0}));
+  for(let n=1;n<=G;n++)o[n].p.forEach((p,k)=>{t[p].pts+=o[n].pts[k];if(o[n].W!=null){t[p].pld++;if(o[n].W===p)t[p].won++}});
+  const same=(a,b)=>a.pts===b.pts&&a.won===b.won;
+  t.sort((a,b)=>b.pts-a.pts||b.won-a.won||a.i-b.i);
+  o.table=t;o.tie=null;
+  if(t.some(q=>q.pld<4))return;
+  if(same(t[3],t[4])){
+    const tied=t.filter(q=>same(q,t[3])),from=t.indexOf(tied[0]),spots=4-from,picked=tied.filter(q=>S.x[q.i]);
+    o.tie={who:tied.map(q=>q.i),spots};
+    if(picked.length!==spots)return;
+    t.splice(from,tied.length,...picked,...tied.filter(q=>!S.x[q.i]));
+  }
+  o.rank=t.map(q=>q.i);
+}
 const pair=x=>Array.isArray(x)?[x[0]??null,x[1]??null]:[null,null];
 function solve(){
   const o={};
-  for(let n=1;n<12;n++){
-    const p=M[n].map(s=>typeof s==='number'?s:(o[s.slice(1)]||{})[s[0]]??null);
+  for(let n=1;n<=N;n++){
+    if(n===G+1)ladder(o);
+    const p=M[n].map(s=>typeof s==='number'?s:s[0]==='R'?o.rank?.[s[1]-1]??null:o[s.slice(1)][s[0]]);
     const m=o[n]={p,r:{},W:null,L:null,open:p[0]!=null&&p[1]!=null};
-    if(n===11&&!(o[10].W!=null&&o[10].W===p[1])){m.open=false;m.p=[null,null]}
+    if(n===N&&!(o[N-1].W!=null&&o[N-1].W===p[1])){m.open=false;m.p=[null,null]}
     const r=S.res[n];
     if(m.open&&r&&r.p&&r.p[0]===p[0]&&r.p[1]===p[1])m.r=r;
     const t=pair(m.r.t),b=pair(m.r.b),full=x=>x[0]!=null&&x[1]!=null;
@@ -140,46 +179,55 @@ function solve(){
     m.any=[...t,...b].some(x=>x!=null);
     const T=full(t)&&(t[0]===16)!==(t[1]===16),B=full(b)&&(b[0]===8)!==(b[1]===8);
     m.msg=full(t)&&!T?(t[0]===16?'Only one player can reach 16 in table tennis.':'Table tennis: one player needs to reach 16.'):full(b)&&!B?(b[0]===8?'Only one player can sink all 8 balls.':'Pool: one player needs to reach 8.'):'';
-    m.level=T&&B&&m.pts[0]===m.pts[1];
-    const w=!T||!B?null:m.level?(p.includes(m.r.d)?m.r.d:null):m.pts[0]>m.pts[1]?p[0]:p[1];
+    const over=(T||!sport(n).includes('t'))&&(B||!sport(n).includes('b'));
+    m.level=over&&m.pts[0]===m.pts[1];
+    const w=!over?null:m.level?(p.includes(m.r.d)?m.r.d:null):m.pts[0]>m.pts[1]?p[0]:p[1];
     if(w!=null){m.W=w;m.L=p[0]===w?p[1]:p[0]}
   }
   return o;
 }
 const ball=i=>`<span class="b" style="--c:${C[i]}"><i>${i+1}</i></span>`;
 const who=i=>S.names[i]||'Player '+(i+1),nm=i=>esc(who(i)); // an empty name shows as Player 1–6
-const wait=(n,s)=>n===11?'Only if match 10 forces it':(s[0]==='W'?'Winner of match ':'Loser of match ')+s.slice(1);
+const wait=(n,s)=>n===N?'Only if match 18 forces it':s[0]==='R'?['1st','2nd','3rd','4th'][s[1]-1]+' in round 1':(s[0]==='W'?'Winner of match ':'Loser of match ')+s.slice(1);
 const LAB={t:'table tennis',b:'pool'},MAX={t:16,b:8};
-const card=n=>`<div class="m" id="c${n}"><div class="g"><span class="h">Match ${n}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].map(([k,l])=>
-  `<span class="h">${l}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="${k==='t'?2:1}" enterkeyhint="next" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
+const card=n=>`<div class="m ${n>G?'':'one'}" id="c${n}"><div class="g"><span class="h">Match ${n}${n>G?'':n%2?', table tennis':', pool'}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].filter(([k])=>sport(n).includes(k)).map(([k,l])=>
+  `<span class="h">${n>G?l:''}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="${k==='t'?2:1}" enterkeyhint="next" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
 // Cards are built once and updated in place, so a live update never disturbs a box being typed in
 for(const k in R)$(k).innerHTML='<svg aria-hidden="true"></svg>'+R[k].map(([t,a])=>`<div class="round"><h3>${t}</h3><div class="stackm">${a.map(card).join('')}</div></div>`).join('')+(k==='F'?'<div class="round"><h3>Placings and total points</h3><ol class="place" id="place"></ol></div>':'');
+$('A').innerHTML=[1,2,3,4,5,6].map(t=>`<div class="turn"><h3>Turn ${t}</h3><p id="rest${t}"></p>${card(t*2-1)+card(t*2)}</div>`).join('');
 const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
+// Redraws a group of name buttons without losing which one has focus
+function keep(n,box,draw){
+  const was=document.activeElement,w=was?.matches('.leg')&&was.dataset.n===String(n)?was.dataset.w:null;draw();
+  if(w!=null&&!was.isConnected)box.querySelector(`[data-w="${w}"]`)?.focus({preventScroll:true});
+}
 function render(){
   const o=solve(),tot=[0,0,0,0,0,0];
-  for(let n=1;n<12;n++){
+  const up=[];for(let n=1;n<=N;n++)if(o[n].open&&o[n].W==null&&(n<=G||o.rank))up.push(n);
+  // The next match, plus one for the other table that shares no players with it
+  const mate=up.slice(1).find(n=>!o[n].p.some(p=>o[up[0]].p.includes(p))&&(n>G||sport(n)!==sport(up[0]))),now=[up[0],mate].filter(Boolean);
+  for(let n=1;n<=N;n++){
     const m=o[n],done=m.W!=null;
-    $('c'+n).className='m'+(m.open&&!done?' ready':'');
+    $('c'+n).className='m'+(n>G?'':' one')+(now.includes(n)?' ready':'');
     [0,1].forEach(i=>{
       const p=m.p[i],e=$(`p${n}${i}`);if(p!=null)tot[p]+=m.pts[i];
       e.className='p'+(p==null?' tbd':done&&m.L===p?' out':'');
       put(e,p==null?wait(n,String(M[n][i])):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
-      for(const k of['t','b']){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);{const w=String(m[k][i]??'');if(x!==document.activeElement||x.value===x._shown)x.value=w;x._shown=w}
+      for(const k of sport(n)){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);{const w=String(m[k][i]??'');if(x!==document.activeElement||x.value===x._shown)x.value=w;x._shown=w}
         x.setAttribute('aria-label',`${p==null?'Player '+(i+1):who(p)}, ${LAB[k]} score, match ${n}`)}
     });
     $('e'+n).textContent=m.msg;
-    const was=document.activeElement,held=was?.matches('.leg')&&+was.dataset.n===n?was.dataset.w:null;
-    put($('d'+n),m.level?`<span>Level on points. Players decide who advances:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:'');
-    if(held!=null&&!was.isConnected)$('d'+n).querySelector(`[data-w="${held}"]`)?.focus({preventScroll:true});
+    keep(n,$('d'+n),()=>
+      put($('d'+n),m.level?`<span>Level on points. Players decide who advances:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:''));
   }
-  const reset=o[10].W!=null&&o[10].W===o[10].p[1],end=reset?o[11]:o[10];
+  for(let t=1;t<=6;t++){const on=[...M[t*2-1],...M[t*2]];$('rest'+t).textContent='Resting: '+[0,1,2,3,4,5].filter(i=>!on.includes(i)).map(who).join(', ')}
+  put($('tb'),o.table.map((q,i)=>`<tr class="${i===4?'cut ':''}${o.rank&&i>3?'gone':''}"><td>${i+1}</td><td><span>${ball(q.i)}${nm(q.i)}</span></td><td>${q.pld}</td><td>${q.won}</td><td>${q.pts}</td></tr>`).join(''));
+  keep('v',$('vote'),()=>put($('vote'),o.tie?`<b>Level on points and wins. Players decide who goes through${o.tie.spots>1?`: pick ${o.tie.spots}`:''}.</b><div class="row" style="margin-top:10px">${o.tie.who.map(i=>`<button class="leg" data-n="v" data-w="${i}" aria-pressed="${!!S.x[i]}">${nm(i)}</button>`).join('')}</div>`:''));
+  const reset=o[18].W!=null&&o[18].W===o[18].p[1],end=reset?o[19]:o[18];
   const one=(l,i,c='')=>`<li><span>${l}</span>${i==null?'<span style="color:#b9c2d0">To be decided</span>':ball(i)+`<span class="${c}">${nm(i)}</span><span style="margin-left:auto">${tot[i]} pts</span>`}</li>`;
-  // Both players out in losers round 1 are split by total points
-  const[x,y]=[o[5].L,o[6].L].sort((a,b)=>a==null?1:b==null?-1:tot[b]-tot[a]),both=x!=null&&y!=null,lv=both&&tot[x]===tot[y];
-  const low=both?one(lv?'5th=':'5th',x)+one(lv?'5th=':'6th',y):x!=null?one('5th/6th',x)+one('5th/6th',null):one('5th',null)+one('6th',null);
-  $('place').innerHTML=one('1st',end.W,'champ')+one('2nd',end.L)+one('3rd',o[9].L)+one('4th',o[8].L)+low;
-  const up=Object.keys(o).filter(n=>o[n].open&&o[n].W==null);
-  $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:'Up next: '+up.slice(0,2).map(n=>`<b>match ${n}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ')+'. <button id="go">Go to match</button>';
+  const last=o.rank?[o.table[4],o.table[5]]:[],lv=last[0]&&last[0].pts===last[1].pts&&last[0].won===last[1].won;
+  $('place').innerHTML=one('1st',end.W,'champ')+one('2nd',end.L)+one('3rd',o[17].L)+one('4th',o[15].L)+one(lv?'5th=':'5th',last[0]?.i)+one(lv?'5th=':'6th',last[1]?.i);
+  $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:now.length?'Up next: '+now.map(n=>`<b>${n>G?'match '+n:n%2?'table tennis':'pool'}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ')+'. <button id="go">Go to match</button>':'Round 1 is level for the last place in the final four. <button id="go">Choose who goes through</button>';
   const any=Object.keys(S.res).length>0;
   $('undo').disabled=!ready||!hist.length;$('noname').disabled=!ready||S.names.every(n=>!n);$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
   $('h').textContent=document.title=S.title;if($('title')!==document.activeElement)$('title').value=S.title;$('title').disabled=!ready;
@@ -206,15 +254,15 @@ const local=()=>set('bicathlon',{F,dirty});
 /* S is the bracket. F is the same thing as separate fields, each [value, time changed].
    Whichever change to a field is latest wins, so phones scoring together always end up the same. */
 function flat(s){
-  const o={title:s.title};s.names.forEach((n,i)=>o['n'+i]=n);
-  for(let n=1;n<12;n++){const r=s.res[n],t=pair(r?.t),b=pair(r?.b);
+  const o={title:s.title};s.names.forEach((n,i)=>{o['n'+i]=n;o['x'+i]=s.x[i]?1:null});
+  for(let n=1;n<=N;n++){const r=s.res[n],t=pair(r?.t),b=pair(r?.b);
     o[n+'.p']=r?r.p.join():null;o[n+'.t0']=t[0];o[n+'.t1']=t[1];o[n+'.b0']=b[0];o[n+'.b1']=b[1];o[n+'.d']=r?.d??null}
   return o;
 }
 function unflat(f){
   const s=blank(),g=(k,x=null)=>f[k]?.[0]??x;
-  s.title=g('title',s.title);s.names=s.names.map((n,i)=>g('n'+i,n));
-  for(let n=1;n<12;n++){const p=g(n+'.p');if(!p)continue;
+  s.title=g('title',s.title);s.names=s.names.map((n,i)=>g('n'+i,n));s.x=s.x.map((_,i)=>g('x'+i)?1:0);
+  for(let n=1;n<=N;n++){const p=g(n+'.p');if(!p)continue;
     const q=s.res[n]={p:p.split(',').map(Number),t:[g(n+'.t0'),g(n+'.t1')],b:[g(n+'.b0'),g(n+'.b1')]},d=g(n+'.d');if(d!=null)q.d=d}
   return s;
 }
@@ -246,7 +294,9 @@ function save(){stamp();dirty=true;lastNew=Date.now();say(local()?'Saving…':'S
 function change(fn){hist.push(copy(S));fn();render();save()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.leg');if(!b)return;
-  const n=b.dataset.n,w=+b.dataset.w,m=solve()[n];
+  const n=b.dataset.n,w=+b.dataset.w,o=solve(),m=o[n];
+  if(n==='v'){change(()=>{const on=o.tie.who.filter(i=>S.x[i]);
+    if(S.x[w])S.x[w]=0;else{if(on.length>=o.tie.spots)S.x[on[0]]=0;S.x[w]=1}});return}
   change(()=>{const r={...m.r};if(r.d===w)delete r.d;else r.d=w;S.res[n]=r});
 });
 document.addEventListener('change',e=>{
@@ -254,16 +304,16 @@ document.addEventListener('change',e=>{
   const{n,k,i}=x.dataset,m=solve()[n],v=x.value.trim();if(!m.open)return;
   if(v!==''&&!(/^\d+$/.test(v)&&+v<=MAX[k])){x.value=m[k][i]??'';$('e'+n).textContent=`Use a whole number from 0 to ${MAX[k]} for ${LAB[k]}.`;return}
   const now=v===''?null:+v;if(now===m[k][i])return;
-  change(()=>{const r={p:[...m.p],t:[...m.t],b:[...m.b]};r[k][i]=now;
+  change(()=>{const r={p:[...m.p],t:[...m.t],b:[...m.b]};r[k][i]=now;if(n<=G)S.x=blank().x; // a changed round 1 score means deciding ties again
     if([...r.t,...r.b].every(q=>q==null))delete S.res[n];else S.res[n]=r});
 });
 const following=x=>{const{n,k,i}=x.dataset;return i==='0'?$(`m${n}${k}1`):k==='t'?$(`m${n}b0`):null};
-// Tab goes match by match (1, 2, 3…), not in the order the brackets sit on the page
+// Tab goes match by match, 1 to 19, not in the order the brackets sit on the page
 document.addEventListener('keydown',e=>{
   const x=e.target;if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!x.matches('.sc,.leg'))return;
   const inPage=[...document.querySelectorAll('.sc,.leg')],n=x.dataset.n,id=x.id,w=x.dataset.w;
   if(id)x.blur(); // saves the score first, which may open up the next match
-  const order=[];for(let m=1;m<12;m++)order.push(...document.querySelectorAll(`#c${m} .sc:enabled,#c${m} .leg:enabled`));
+  const order=[];for(let m=1;m<=N;m++){order.push(...document.querySelectorAll(`#c${m} .sc:enabled,#c${m} .leg:enabled`));if(m===G)order.push(...document.querySelectorAll('#vote .leg'))}
   const at=order.findIndex(q=>id?q.id===id:q.dataset.n===n&&q.dataset.w===w),to=order[at+(e.shiftKey?-1:1)];
   if(to){e.preventDefault();to.focus();return}
   // Past either end: step off the bracket as normal
@@ -282,7 +332,7 @@ document.addEventListener('focusout',e=>{const x=e.target;if(x.matches('.sc'))se
 $('undo').onclick=()=>{if(hist.length){S=hist.pop();render();save()}};
 $('redraw').onclick=()=>change(()=>{const a=S.names;for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}});
 $('reset').onclick=e=>{const b=e.currentTarget;clearTimeout(arm);
-  if(b.dataset.a){delete b.dataset.a;b.textContent='Clear results';change(()=>S.res={})}
+  if(b.dataset.a){delete b.dataset.a;b.textContent='Clear results';change(()=>{S.res={};S.x=blank().x})}
   else{b.dataset.a=1;b.textContent='Tap again to clear';arm=setTimeout(()=>{delete b.dataset.a;b.textContent='Clear results'},4000)}};
 let armName=0;
 $('noname').onclick=e=>{const b=e.currentTarget;clearTimeout(armName);
@@ -298,7 +348,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='setup'||e.target.dataset?.setup!=null)$('dlg').showModal()
   if(e.target.id==='done')$('dlg').close();
   const to=e.target.dataset?.to;if(to)$(to).scrollIntoView({behavior:'smooth'});
-  if(e.target.id==='go'){const m=document.querySelector('.m.ready');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
+  if(e.target.id==='go'){const m=document.querySelector('.m.ready')||$('vote');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
 // Setup closes only with Done or Esc. Esc keeps whatever was being typed.
 $('dlg').addEventListener('cancel',()=>document.activeElement?.blur());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();else if(dirty&&!busy)sync()});
