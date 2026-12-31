@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table tennis and pool bi-cathlon</title>
+<meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Scores save on your own device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--blue:#134a9c;--green:#0b6348;--dark:#151a22;--ball:#ff8a1f;--ink:#141a24;--soft:#5a6474}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--dark);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:30px}h3{font-size:19px;font-weight:600;margin-bottom:10px}
+section{padding:26px max(16px,calc((100vw - 1200px)/2))}
+button,input{font:inherit}
+button{min-height:44px;border:0;border-radius:6px;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.tool{background:#ffffff22;color:#fff;padding:0 16px;font-weight:600}.tool:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--blue);padding-bottom:8px}
+.top>div{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}
+#next{margin:14px 0 0;font-size:18px;font-weight:500}#next b{font-weight:600}
+#note{margin:4px 0 0;font-size:14px;min-height:21px;color:#dbe6fa}
+.rounds{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:14px}
+.rounds svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.round{display:flex;flex-direction:column}.stackm{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:16px}
+.m{background:#fff;color:var(--ink);border-radius:8px;padding:8px 10px 10px;position:relative}
+.m.ready{box-shadow:0 0 0 4px var(--ball)}
+.g{display:grid;grid-auto-flow:column;grid-template:repeat(3,auto)/minmax(0,1fr) 44px 44px;gap:4px;align-items:center}
+.h{font-size:13px;color:var(--soft);font-weight:600;text-align:center}.h:first-child{text-align:left}
+.p{display:flex;gap:8px;align-items:center;font-weight:600;line-height:1.15;min-height:44px}
+.p.tbd{font-weight:400;color:var(--soft);font-size:15px}.p.out{color:var(--soft)}.p.out .pn{text-decoration:line-through}
+.b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c)}
+.b i{width:16px;height:16px;border-radius:50%;background:#fff;color:#111;font:700 13px/16px "Barlow Condensed",sans-serif;text-align:center}
+.sc{width:44px;height:44px;border:1px solid #8b95a5;border-radius:6px;background:#fff;color:var(--ink);font-weight:600;font-size:18px;text-align:center;padding:0}
+.sc:disabled{background:#f2f4f7;border-color:#e0e4ea}.p small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:2px}
+.msg{margin:8px 0 0;font-size:14px;line-height:1.3;font-weight:500;color:#a32020}.msg:empty{display:none}
+.leg{background:#e6eaf0;color:var(--ink);font-weight:700}.pn{display:inline-block}
+.leg[aria-pressed=false]:not(:disabled):hover{background:#d3dae5}.leg[aria-pressed=true]{background:var(--ink);color:#fff}
+.dec:empty{display:none}.dec{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.dec span{grid-column:1/-1;font-size:14px;font-weight:600}
+.dec .leg{padding:4px;line-height:1.1}
+@media(max-width:620px){.rounds{grid-template-columns:1fr;gap:20px}.rounds svg{display:none}}
+</style>
+<section class="top"><div><h1>Table tennis and pool bi-cathlon</h1>
+<div class="row"><button class="tool" id="undo">Undo</button><button class="tool" id="redraw">Redraw</button><button class="tool" id="reset">Clear results</button></div></div>
+<p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
+<section style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
+<section style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
+<section><h2>Grand final</h2><div class="rounds" id="F"></div></section>
+<style>
+.place{list-style:none;margin:0;padding:0}.place li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff2e}
+.place span:first-child{flex:none;width:58px;color:#b9c2d0}.place .champ{font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.info{background:#fff;color:var(--ink)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}
+.info ul{margin:8px 0 0;padding-left:20px}.info li{margin-bottom:6px;max-width:62ch}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#names label{display:flex;gap:8px;align-items:center}
+#names input{width:100%;height:44px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
+</style>
+<section class="info"><div class="cols"><div><h2>How it works</h2><ul>
+<li>Each match is one game of table tennis and one game of 8-ball. Type each player’s score into their boxes.</li>
+<li>Table tennis is first to 16, and every point is worth 0.5. Winning 16–0 earns 8 points.</li>
+<li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
+<li>The higher total across both games advances, so if you win one game each, the margins decide it.</li>
+<li>If the totals are level, the players agree who advances and you tap their name.</li>
+<li>One loss drops you to the losers bracket. A second loss knocks you out.</li>
+<li>The two players knocked out in losers round 1 are ranked 5th and 6th by their total points from every match they played.</li>
+<li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
+<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div>
+<div><h2>Players</h2><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div></div></div></section>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
+// Slots: number = draw position, W/L + match = winner/loser of that match
+const M={1:[3,4],2:[2,5],3:[0,'W1'],4:[1,'W2'],5:['L1','L4'],6:['L2','L3'],7:['W3','W4'],8:['W5','W6'],9:['L7','W8'],10:['W7','W9'],11:['W7','W9']};
+const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['Round 1',[5,6]],['Round 2',[8]],['Losers final',[9]]],F:[['Final',[10]],['Second final, if needed',[11]]]};
+const K='bicathlon-v1';
+let S={names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}},hist=[],ready=false,arm=0;
+const copy=o=>JSON.parse(JSON.stringify(o));
+const valid=d=>d&&Array.isArray(d.names)&&d.names.length===6&&d.res&&typeof d.res==='object';
+
+const pair=x=>Array.isArray(x)?[x[0]??null,x[1]??null]:[null,null];
+function solve(){
+  const o={};
+  for(let n=1;n<12;n++){
+    const p=M[n].map(s=>typeof s==='number'?s:(o[s.slice(1)]||{})[s[0]]??null);
+    const m=o[n]={p,r:{},W:null,L:null,open:p[0]!=null&&p[1]!=null};
+    if(n===11&&!(o[10].W!=null&&o[10].W===p[1])){m.open=false;m.p=[null,null]}
+    const r=S.res[n];
+    if(m.open&&r&&r.p&&r.p[0]===p[0]&&r.p[1]===p[1])m.r=r;
+    const t=pair(m.r.t),b=pair(m.r.b),full=x=>x[0]!=null&&x[1]!=null;
+    m.t=t;m.b=b;m.pts=[0,1].map(i=>(t[i]||0)/2+(b[i]||0));
+    m.any=[...t,...b].some(x=>x!=null);
+    const T=full(t)&&(t[0]===16)!==(t[1]===16),B=full(b)&&(b[0]===8)!==(b[1]===8);
+    m.msg=full(t)&&!T?(t[0]===16?'Only one player can reach 16 in table tennis.':'Table tennis: one player needs to reach 16.'):full(b)&&!B?(b[0]===8?'Only one player can sink all 8 balls.':'Pool: one player needs to reach 8.'):'';
+    m.level=T&&B&&m.pts[0]===m.pts[1];
+    const w=!T||!B?null:m.level?(p.includes(m.r.d)?m.r.d:null):m.pts[0]>m.pts[1]?p[0]:p[1];
+    if(w!=null){m.W=w;m.L=p[0]===w?p[1]:p[0]}
+  }
+  return o;
+}
+const ball=i=>`<span class="b" style="--c:${C[i]}"><i>${i+1}</i></span>`;
+const nm=i=>esc(S.names[i]);
+const wait=(n,s)=>n===11?'Only if match 10 forces it':(s[0]==='W'?'Winner of match ':'Loser of match ')+s.slice(1);
+const LAB={t:'table tennis',b:'pool'},MAX={t:16,b:8};
+const card=n=>`<div class="m" id="c${n}"><div class="g"><span class="h">Match ${n}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].map(([k,l])=>
+  `<span class="h">${l}</span>`+[0,1].map(i=>`<input class="sc" id="m${n}${k}${i}" data-n="${n}" data-k="${k}" data-i="${i}" inputmode="numeric" maxlength="2" autocomplete="off">`).join('')).join('')}</div><p class="msg" id="e${n}"></p><div class="dec" id="d${n}"></div></div>`;
+// Cards are built once and updated in place, so a live update never disturbs a box being typed in
+for(const k in R)$(k).innerHTML='<svg aria-hidden="true"></svg>'+R[k].map(([t,a])=>`<div class="round"><h3>${t}</h3><div class="stackm">${a.map(card).join('')}</div></div>`).join('')+(k==='F'?'<div class="round"><h3>Placings and total points</h3><ol class="place" id="place"></ol></div>':'');
+const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
+function render(){
+  const o=solve(),tot=[0,0,0,0,0,0];
+  for(let n=1;n<12;n++){
+    const m=o[n],done=m.W!=null;
+    $('c'+n).className='m'+(m.open&&!done?' ready':'');
+    [0,1].forEach(i=>{
+      const p=m.p[i],e=$(`p${n}${i}`);if(p!=null)tot[p]+=m.pts[i];
+      e.className='p'+(p==null?' tbd':done&&m.L===p?' out':'');
+      put(e,p==null?wait(n,String(M[n][i])):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
+      for(const k of['t','b']){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);if(x!==document.activeElement)x.value=m[k][i]??'';
+        x.setAttribute('aria-label',`${p==null?'Player '+(i+1):S.names[p]}, ${LAB[k]} score, match ${n}`)}
+    });
+    $('e'+n).textContent=m.msg;
+    put($('d'+n),m.level?`<span>Level on points. Players decide who advances:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:'');
+  }
+  const reset=o[10].W!=null&&o[10].W===o[10].p[1],end=reset?o[11]:o[10];
+  const one=(l,i,c='')=>`<li><span>${l}</span>${i==null?'<span style="color:#b9c2d0">To be decided</span>':ball(i)+`<span class="${c}">${nm(i)}</span><span style="margin-left:auto">${tot[i]} pts</span>`}</li>`;
+  // Both players out in losers round 1 are split by total points
+  const[x,y]=[o[5].L,o[6].L].sort((a,b)=>a==null?1:b==null?-1:tot[b]-tot[a]),both=x!=null&&y!=null,lv=both&&tot[x]===tot[y];
+  const low=both?one(lv?'5th=':'5th',x)+one(lv?'5th=':'6th',y):x!=null?one('5th/6th',x)+one('5th/6th',null):one('5th',null)+one('6th',null);
+  $('place').innerHTML=one('1st',end.W,'champ')+one('2nd',end.L)+one('3rd',o[9].L)+one('4th',o[8].L)+low;
+  const up=Object.keys(o).filter(n=>o[n].open&&o[n].W==null);
+  $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:'Up next: '+up.slice(0,2).map(n=>`<b>match ${n}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ');
+  const any=Object.keys(S.res).length>0;
+  $('undo').disabled=!ready||!hist.length;$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
+  $('redraw').title=any?'Clear results first':'';
+  document.querySelectorAll('#names input').forEach((e,i)=>{if(e!==document.activeElement)e.value=S.names[i];e.disabled=!ready});
+  lines();
+}
+function lines(){
+  for(const k in R){
+    const box=$(k),svg=box.querySelector('svg');if(!svg)continue;
+    const z=box.getBoundingClientRect(),ns=R[k].flatMap(r=>r[1]);let d='';
+    if(k!=='F')for(const n of ns)M[n].forEach(s=>{
+      if(s[0]!=='W'||!ns.includes(+s.slice(1)))return;
+      const a=$('c'+s.slice(1)).getBoundingClientRect(),b=$('c'+n).getBoundingClientRect();
+      const x=a.right-z.left,y=a.top+a.height/2-z.top,X=b.left-z.left,Y=b.top+b.height/2-z.top,q=(x+X)/2;
+      d+=`M${x} ${y}H${q}V${Y}H${X}`});
+    svg.innerHTML=`<path d="${d}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  }
+}
+const say=t=>$('note').textContent=t;
+const local=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}};
+function save(){say(local()?'Saved on this device.':'Not saved: this browser is blocking storage.')}
+function change(fn){hist.push(copy(S));fn();render();save()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.leg');if(!b)return;
+  const n=b.dataset.n,w=+b.dataset.w,m=solve()[n];
+  change(()=>{const r={...m.r};if(r.d===w)delete r.d;else r.d=w;S.res[n]=r});
+});
+document.addEventListener('change',e=>{
+  const x=e.target;if(!x.matches('.sc'))return;
+  const{n,k,i}=x.dataset,m=solve()[n],v=x.value.trim();if(!m.open)return;
+  if(v!==''&&!(/^\d+$/.test(v)&&+v<=MAX[k])){x.value=m[k][i]??'';$('e'+n).textContent=`Use a whole number from 0 to ${MAX[k]} for ${LAB[k]}.`;return}
+  const now=v===''?null:+v;if(now===m[k][i])return;
+  change(()=>{const r={p:[...m.p],t:[...m.t],b:[...m.b]};r[k][i]=now;
+    if([...r.t,...r.b].every(q=>q==null))delete S.res[n];else S.res[n]=r});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sc'))e.target.blur()});
+document.addEventListener('focusin',e=>{if(e.target.matches('.sc'))e.target.select()});
+document.addEventListener('focusout',e=>{const x=e.target;if(x.matches('.sc'))setTimeout(()=>{if(x!==document.activeElement)x.value=solve()[x.dataset.n][x.dataset.k][x.dataset.i]??''})});
+$('undo').onclick=()=>{if(hist.length){S=hist.pop();render();save()}};
+$('redraw').onclick=()=>change(()=>{const a=S.names;for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}});
+$('reset').onclick=e=>{const b=e.currentTarget;clearTimeout(arm);
+  if(b.dataset.a){delete b.dataset.a;b.textContent='Clear results';change(()=>S.res={})}
+  else{b.dataset.a=1;b.textContent='Tap again to clear';arm=setTimeout(()=>{delete b.dataset.a;b.textContent='Clear results'},4000)}};
+$('names').innerHTML=C.map((_,i)=>`<label for="n${i}">${ball(i)}<input id="n${i}" maxlength="18" autocomplete="off" aria-label="Player ${i+1} name"></label>`).join('');
+$('names').addEventListener('change',e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();if(v&&v!==S.names[i])change(()=>S.names[i]=v);else e.target.value=S.names[i]});
+const ro=new ResizeObserver(lines);ro.observe($('W'));ro.observe($('L'));document.fonts?.ready.then(lines);
+render();
+try{const d=JSON.parse(localStorage.getItem(K));if(valid(d))S=d}catch{}
+ready=true;say('Scores save on this device, in this browser.');render();
+}</script></body></html>
