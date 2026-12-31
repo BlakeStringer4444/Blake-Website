@@ -165,7 +165,9 @@ function render(){
         x.setAttribute('aria-label',`${p==null?'Player '+(i+1):S.names[p]}, ${LAB[k]} score, match ${n}`)}
     });
     $('e'+n).textContent=m.msg;
+    const was=document.activeElement,held=was?.matches('.leg')&&+was.dataset.n===n?was.dataset.w:null;
     put($('d'+n),m.level?`<span>Level on points. Players decide who advances:</span>${m.p.map(p=>`<button class="leg" data-n="${n}" data-w="${p}" aria-pressed="${m.r.d===p}">${nm(p)}</button>`).join('')}`:'');
+    if(held!=null&&!was.isConnected)$('d'+n).querySelector(`[data-w="${held}"]`)?.focus({preventScroll:true});
   }
   const reset=o[10].W!=null&&o[10].W===o[10].p[1],end=reset?o[11]:o[10];
   const one=(l,i,c='')=>`<li><span>${l}</span>${i==null?'<span style="color:#b9c2d0">To be decided</span>':ball(i)+`<span class="${c}">${nm(i)}</span><span style="margin-left:auto">${tot[i]} pts</span>`}</li>`;
@@ -253,6 +255,19 @@ document.addEventListener('change',e=>{
     if([...r.t,...r.b].every(q=>q==null))delete S.res[n];else S.res[n]=r});
 });
 const following=x=>{const{n,k,i}=x.dataset;return i==='0'?$(`m${n}${k}1`):k==='t'?$(`m${n}b0`):null};
+// Tab goes match by match (1, 2, 3…), not in the order the brackets sit on the page
+document.addEventListener('keydown',e=>{
+  const x=e.target;if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||!x.matches('.sc,.leg'))return;
+  const inPage=[...document.querySelectorAll('.sc,.leg')],n=x.dataset.n,id=x.id,w=x.dataset.w;
+  if(id)x.blur(); // saves the score first, which may open up the next match
+  const order=[];for(let m=1;m<12;m++)order.push(...document.querySelectorAll(`#c${m} .sc:enabled,#c${m} .leg:enabled`));
+  const at=order.findIndex(q=>id?q.id===id:q.dataset.n===n&&q.dataset.w===w),to=order[at+(e.shiftKey?-1:1)];
+  if(to){e.preventDefault();to.focus();return}
+  // Past either end: step off the bracket as normal
+  const live=inPage.filter(q=>q.isConnected&&!q.disabled);(e.shiftKey?live[0]:live.at(-1))?.focus();
+});
+// Phone keyboards' own next/previous arrows follow tabindex instead
+if(matchMedia('(pointer:coarse)').matches)document.querySelectorAll('.sc').forEach(x=>x.tabIndex=x.dataset.n*4+(x.dataset.k==='b'?2:0)+ +x.dataset.i);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.matches('.sc')){const q=following(e.target);q?q.focus():e.target.blur()}else if(e.target.matches('input'))e.target.blur()});
 // On phones, hop to the next box once a score can't have another digit
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='title'){$('h').textContent=x.value.trim()||NAME;return}
