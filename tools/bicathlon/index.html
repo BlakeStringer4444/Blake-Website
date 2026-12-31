@@ -56,7 +56,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 body:has(input:focus) #nav{display:none}}
 </style>
 <section class="top"><div><h1 id="h">Table tennis and pool bi-cathlon</h1>
-<div class="row"><button class="tool" id="share">Share bracket</button><button class="tool" id="undo">Undo</button></div></div>
+<div class="row"><button class="tool" id="share">Share</button><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
 <section id="sW" style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
 <section id="sL" style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
@@ -69,14 +69,17 @@ body:has(input:focus) #nav{display:none}}
 #names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#names label{display:flex;gap:8px;align-items:center}
 #list{list-style:none;padding:0!important}#list li{max-width:none}#list a{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:6px;background:#eef1f5;color:var(--ink);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
 #list a[aria-current]{background:var(--ink);color:#fff}#list small{flex:none;font-size:14px;font-weight:400;line-height:24px}
+#setup,.go{background:var(--ball)!important;color:#141a24!important}
+.how ul{columns:2 340px;column-gap:48px}.how li{break-inside:avoid}
+dialog{border:0;padding:0;border-radius:12px;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000000a6}dialog h3{font-size:23px;margin-bottom:0}#dh{outline:0}
+.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid #d5dbe4}.in{padding:18px 20px 24px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:700px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.bar{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}.in{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}}
 .alt{background:#e6eaf0;color:var(--ink);font-weight:600;padding:0 16px}.alt:disabled{opacity:.5}
 .txt{margin-top:10px}#names input,.txt{width:100%;height:48px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
 </style>
-<section class="info" id="sS"><div class="cols"><div><h2>Players</h2><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
-<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div>
-<h2 style="margin-top:28px"><label for="title">Tournament name</label></h2><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
-<h2 style="margin-top:28px">Your tournaments</h2><p style="margin:8px 0 0">Brackets opened on this device. Use Share bracket to open one on another device.</p><ul id="list"></ul><button class="alt" id="new">Start a new tournament</button></div>
-<div><h2>How it works</h2><ul>
+<section class="info"><div class="how"><h2>How it works</h2><ul>
 <li>Each match is one game of table tennis and one game of 8-ball. Type each player’s score into their boxes.</li>
 <li>Table tennis is first to 16, and every point is worth 0.5. Winning 16–0 earns 8 points.</li>
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
@@ -86,8 +89,12 @@ body:has(input:focus) #nav{display:none}}
 <li>One loss drops you to the losers bracket. A second loss knocks you out.</li>
 <li>The two players knocked out in losers round 1 are ranked 5th and 6th by their total points from every match they played.</li>
 <li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
-<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></div></section>
-<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-to="sS">Setup</button></nav>
+<li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></section>
+<dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3>Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
+<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div>
+<h3 style="margin-top:26px"><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
+<h3 style="margin-top:26px">Your tournaments</h3><p style="margin:8px 0 0">Brackets opened on this device. Use Share to open one on another device.</p><ul id="list"></ul><button class="alt" id="new">Start a new tournament</button></div></dialog>
+<nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup>Setup</button></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
@@ -97,7 +104,7 @@ const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['
 const API='https://bicathlon.blakestringer.workers.dev';
 const K='bicathlon-v1',NAME='Table tennis and pool bi-cathlon';
 const blank=()=>({title:NAME,names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}});
-let S=blank(),base=blank(),code='',v=0,dirty=false,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
+let S=blank(),F={},code='',dirty=false,pushed=0,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
 const copy=o=>JSON.parse(JSON.stringify(o));
 const valid=d=>d&&typeof d.title==='string'&&Array.isArray(d.names)&&d.names.length===6&&d.res&&typeof d.res==='object';
 
@@ -175,56 +182,70 @@ function lines(){
   }
 }
 const say=t=>{if($('note').textContent!==t)$('note').textContent=t};
-const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const set=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
 function local(){
-  const ok=set('bicathlon-t-'+code,{S,base,v,dirty});
-  if(v||dirty){const l=(get('bicathlon-list')||[]).filter(x=>x.code!==code);l.unshift({code,title:S.title,at:Date.now()});set('bicathlon-list',l)}
+  const ok=set('bicathlon-t-'+code,{F,dirty});
+  if(Object.keys(F).length){const l=(get('bicathlon-list')||[]).filter(x=>x.code!==code);l.unshift({code,title:S.title,at:Date.now()});set('bicathlon-list',l)}
   return ok;
 }
-// Combine this device's edits with someone else's, field by field
-function merge(b,m,t){
-  if(eq(m,b))return t;if(eq(t,b)||eq(m,t))return m;
-  const o=x=>x&&typeof x==='object';
-  if(!o(m)||!o(t))return m;
-  const out=Array.isArray(m)?[]:{};
-  for(const k of new Set([...Object.keys(t),...Object.keys(m)])){const x=merge(o(b)?b[k]:undefined,m[k],t[k]);if(x!==undefined)out[k]=x}
-  return out;
+/* S is the bracket. F is the same thing as separate fields, each [value, time changed].
+   Whichever change to a field is latest wins, so phones scoring together always end up the same. */
+function flat(s){
+  const o={title:s.title};s.names.forEach((n,i)=>o['n'+i]=n);
+  for(let n=1;n<12;n++){const r=s.res[n],t=pair(r?.t),b=pair(r?.b);
+    o[n+'.p']=r?r.p.join():null;o[n+'.t0']=t[0];o[n+'.t1']=t[1];o[n+'.b0']=b[0];o[n+'.b1']=b[1];o[n+'.d']=r?.d??null}
+  return o;
 }
-const call=(o={},q='')=>fetch(`${API}/t/${code}${q}`,{cache:'no-store',signal:AbortSignal.timeout?.(10000),...o});
+function unflat(f){
+  const s=blank(),g=(k,x=null)=>f[k]?.[0]??x;
+  s.title=g('title',s.title);s.names=s.names.map((n,i)=>g('n'+i,n));
+  for(let n=1;n<12;n++){const p=g(n+'.p');if(!p)continue;
+    const q=s.res[n]={p:p.split(',').map(Number),t:[g(n+'.t0'),g(n+'.t1')],b:[g(n+'.b0'),g(n+'.b1')]},d=g(n+'.d');if(d!=null)q.d=d}
+  return s;
+}
+function stamp(){
+  const a=flat(unflat(F)),b=flat(S);
+  for(const k in b)if(a[k]!==b[k])F[k]=[b[k],Math.max(Date.now(),(F[k]?.[1]||0)+1)];
+}
+const newer=(a,b)=>!b||a[1]>b[1]||(a[1]===b[1]&&JSON.stringify(a[0])>JSON.stringify(b[0]));
+const put1=()=>({method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(F)});
+const call=(o={})=>fetch(`${API}/t/${code}`,{cache:'no-store',signal:AbortSignal.timeout?.(10000),...o});
 async function sync(){
   if(busy)return;busy=true;clearTimeout(poll);const c=code;
-  const take=j=>{const n=merge(base,S,j.data);base=copy(j.data);v=j.v;lastNew=Date.now();dirty=!eq(n,base);if(!eq(n,S)){S=copy(n);hist=[]}local();render()};
   try{
-    for(let i=0;i<6;i++){
-      const sent=copy(S),put=dirty,res=await call(put?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({v,data:sent})}:{},put?'':'?v='+v);
-      if(c!==code)break;
-      if(res.status===404&&!put){say('Saves online when you make a change.');break}
-      if(res.status===404){v=0;base=blank();continue}
-      if(!res.ok&&res.status!==409)throw 0;
-      const j=await res.json();if(c!==code)break;
-      if(put&&res.ok){v=j.v;base=sent;dirty=!eq(S,sent);local()}
-      else if(!j.same)take(j);
-      if(!dirty){say('Saved online. Anyone with the link sees this.');break}
+    const send=dirty;dirty=false;if(send)pushed=Date.now();
+    let res;try{res=await call(send?put1():{});if(!res.ok)throw 0}catch(e){if(send&&c===code)dirty=true;throw e}
+    const far=await res.json();
+    if(c===code){
+      let got=false,missing=false;
+      for(const k in far)if(newer(far[k],F[k])){F[k]=far[k];got=true}
+      for(const k in F)if(newer(F[k],far[k]))missing=true;
+      if(got){S=unflat(F);hist=[];lastNew=Date.now();render()}
+      // Storage can lag by up to a minute, so wait before deciding a save was lost
+      if(missing&&!dirty&&Date.now()-pushed>75000)dirty=true;
+      local();
+      say(!Object.keys(F).length?'Saves online when you make a change.':dirty?'Saving…':'Saved online. Anyone with the link sees this.');
     }
-  }catch{if(c===code)say(dirty?'Saved on this device. Will go online when it can.':'Offline. Showing the copy on this device.')}
+  }catch{if(c===code){local();say(dirty?'Saved on this device. Will go online when it can.':'Offline. Showing the copy on this device.')}}
   busy=false;clearTimeout(poll);
   // Check often during play, less often once nothing has changed for ten minutes
   poll=setTimeout(()=>{if(!document.hidden)sync()},c!==code?0:Date.now()-lastNew>6e5?30000:5000);
 }
-function save(){dirty=true;lastNew=Date.now();say(local()?'Saving…':'Saving online only: this browser is blocking storage.');clearTimeout(timer);timer=setTimeout(sync,600)}
+function save(){stamp();dirty=true;lastNew=Date.now();say(local()?'Saving…':'Saving online only: this browser is blocking storage.');clearTimeout(timer);timer=setTimeout(sync,1500)}
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>'abcdefghijklmnopqrstuvwxyz234567'[n%32]).join('');
 function open(c){
   clearTimeout(timer);
-  if(code){local();if(dirty)call({method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({v,data:S})}).catch(()=>{})}
-  code=c;hist=[];S=blank();base=blank();v=0;dirty=false;
-  const d=get('bicathlon-t-'+c);if(d&&valid(d.S)&&valid(d.base)){S=d.S;base=d.base;v=d.v;dirty=d.dirty}
+  if(code){local();if(dirty)call({...put1(),keepalive:true}).catch(()=>{})}
+  code=c;hist=[];S=blank();F={};dirty=false;pushed=0;
+  const d=get('bicathlon-t-'+c);
+  if(d?.F){F=d.F;dirty=!!d.dirty;S=unflat(F)}
+  else if(d&&valid(d.S)){S=d.S;stamp();dirty=true} // saved by the first online version
   set('bicathlon-last',c);
   // Keep the address short: /tools/bicathlon#code, without index.html
   const path=/^http/.test(location.protocol)?location.pathname.replace(/\/(index\.html)?$/,'')||'/':'';
   history.replaceState(null,'',path+'#'+c);
-  ready=true;lastNew=Date.now();say('Checking for online scores…');render();sync();
+  $('dlg').close();ready=true;lastNew=Date.now();say('Checking for online scores…');render();sync();
 }
 const okCode=c=>typeof c==='string'&&/^[a-z2-7]{12}$/.test(c);
 function change(fn){hist.push(copy(S));fn();render();save()}
@@ -264,9 +285,11 @@ $('share').onclick=async e=>{const b=e.currentTarget,url=location.href;
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:S.title,url});return}
     await navigator.clipboard.writeText(url);b.textContent='Link copied'}
   catch(x){if(x.name==='AbortError')return;b.textContent='Copy the address bar'}
-  setTimeout(()=>b.textContent='Share bracket',2500)};
+  setTimeout(()=>b.textContent='Share',2500)};
 $('new').onclick=()=>{const names=S.names;clearTimeout(timer);open(newCode());S.names=names;save();render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
+  if(e.target.id==='setup'||e.target.dataset?.setup!=null){render();$('dlg').showModal()}
+  if(e.target.id==='done'||e.target===$('dlg'))$('dlg').close();
   const to=e.target.dataset?.to;if(to)$(to).scrollIntoView({behavior:'smooth'});
   if(e.target.id==='go'){const m=document.querySelector('.m.ready');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
 addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(okCode(c)&&c!==code){open(c);scrollTo(0,0)}});
