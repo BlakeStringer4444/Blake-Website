@@ -2,7 +2,9 @@
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#134a9c">
 <title>Table tennis and pool bi-cathlon</title>
 <meta name="description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool. Share the link to score it together.">
-<!-- No og:url or canonical: some apps would swap a shared bracket's link for them and lose its #code -->
+<link rel="canonical" href="https://www.blakestringer.com/tools/bicathlon">
+<meta name="robots" content="noindex">
+<meta property="og:url" content="https://www.blakestringer.com/tools/bicathlon">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Table tennis and pool bi-cathlon">
 <meta property="og:description" content="Double elimination bracket for six players, combining table tennis and 8-ball pool.">
@@ -73,7 +75,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 body:has(input:focus) #nav{display:none}}
 </style>
 <section class="top"><div><h1 id="h">Table tennis and pool bi-cathlon</h1>
-<div class="row"><button class="tool" id="share">Share</button><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
+<div class="row"><button class="tool" id="setup">Setup</button><button class="tool" id="undo">Undo</button></div></div>
 <p id="next" aria-live="polite"></p><p id="note" role="status"></p></section>
 <section id="sW" style="background:var(--blue);padding-top:12px"><h2>Winners bracket</h2><div class="rounds" id="W"></div></section>
 <section id="sL" style="background:var(--green)"><h2>Losers bracket</h2><div class="rounds" id="L"></div></section>
@@ -84,8 +86,6 @@ body:has(input:focus) #nav{display:none}}
 .info{background:#fff;color:var(--ink)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}
 .info ul{margin:8px 0 0;padding-left:20px}.info li{margin-bottom:6px;max-width:62ch}
 #names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#names label{display:flex;gap:8px;align-items:center}
-#list{list-style:none;padding:0!important}#list li{max-width:none}#list a{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:6px;background:#eef1f5;color:var(--ink);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
-#list a[aria-current]{background:var(--ink);color:#fff}#list small{flex:none;font-size:14px;font-weight:400;line-height:24px}
 #setup,.go{background:var(--ball)!important;color:#141a24!important}
 .how ul{columns:2 340px;column-gap:48px}.how li{break-inside:avoid}
 dialog{border:0;padding:0;border-radius:12px;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}
@@ -102,15 +102,14 @@ body:has(dialog[open]){overflow:hidden}
 <li>Pool is first to sink 8 balls, and every ball is worth 1. Winning 8–0 earns 8 points.</li>
 <li>The higher total across both games advances, so if you win one game each, the margins decide it.</li>
 <li>If the totals are level, the players agree who advances and you tap their name.</li>
-<li>Anyone with the bracket’s link can follow it and enter scores.</li>
+<li>Everyone who opens this page sees the same bracket and can enter scores.</li>
 <li>One loss drops you to the losers bracket. A second loss knocks you out.</li>
 <li>The two players knocked out in losers round 1 are ranked 5th and 6th by their total points from every match they played.</li>
 <li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
 <li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></section>
-<dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3>Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
-<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div>
-<h3 style="margin-top:26px"><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
-<h3 style="margin-top:26px">Your tournaments</h3><p style="margin:8px 0 0">Brackets opened on this device. Use Share to open one on another device.</p><ul id="list"></ul><button class="alt" id="new">Start a new tournament</button></div></dialog>
+<dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
+<h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
+<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div></div></dialog>
 <nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup>Setup</button></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -119,11 +118,10 @@ const C=['#f2bd1d','#2467d6','#d92b2b','#6d3aa8','#e8721c','#13804f'];
 const M={1:[3,4],2:[2,5],3:[0,'W1'],4:[1,'W2'],5:['L1','L4'],6:['L2','L3'],7:['W3','W4'],8:['W5','W6'],9:['L7','W8'],10:['W7','W9'],11:['W7','W9']};
 const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['Round 1',[5,6]],['Round 2',[8]],['Losers final',[9]]],F:[['Final',[10]],['Second final, if needed',[11]]]};
 const API='https://bicathlon.blakestringer.workers.dev';
-const K='bicathlon-v1',NAME='Table tennis and pool bi-cathlon';
+const NAME='Table tennis and pool bi-cathlon';
 const blank=()=>({title:NAME,names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}});
-let S=blank(),F={},code='',dirty=false,pushed=0,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
+let S=blank(),F={},dirty=false,pushed=0,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
 const copy=o=>JSON.parse(JSON.stringify(o));
-const valid=d=>d&&typeof d.title==='string'&&Array.isArray(d.names)&&d.names.length===6&&d.res&&typeof d.res==='object';
 
 const pair=x=>Array.isArray(x)?[x[0]??null,x[1]??null]:[null,null];
 function solve(){
@@ -163,7 +161,7 @@ function render(){
       const p=m.p[i],e=$(`p${n}${i}`);if(p!=null)tot[p]+=m.pts[i];
       e.className='p'+(p==null?' tbd':done&&m.L===p?' out':'');
       put(e,p==null?wait(n,String(M[n][i])):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
-      for(const k of['t','b']){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);if(x!==document.activeElement)x.value=m[k][i]??'';
+      for(const k of['t','b']){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);{const w=String(m[k][i]??'');if(x!==document.activeElement||x.value===x._shown)x.value=w;x._shown=w}
         x.setAttribute('aria-label',`${p==null?'Player '+(i+1):S.names[p]}, ${LAB[k]} score, match ${n}`)}
     });
     $('e'+n).textContent=m.msg;
@@ -180,8 +178,6 @@ function render(){
   const any=Object.keys(S.res).length>0;
   $('undo').disabled=!ready||!hist.length;$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
   $('h').textContent=document.title=S.title;if($('title')!==document.activeElement)$('title').value=S.title;$('title').disabled=!ready;
-  const l=get('bicathlon-list')||[];
-  put($('list'),l.filter(x=>okCode(x.code)).map(x=>`<li><a href="#${x.code}" ${x.code===code?'aria-current="true"':''}>${esc(x.code===code?S.title:x.title)}<small>${new Date(x.at).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</small></a></li>`).join('')||'<li>None saved yet.</li>');
   $('redraw').title=any?'Clear results first':'';
   document.querySelectorAll('#names input').forEach((e,i)=>{if(e!==document.activeElement)e.value=S.names[i];e.disabled=!ready});
   lines();
@@ -201,11 +197,7 @@ function lines(){
 const say=t=>{if($('note').textContent!==t)$('note').textContent=t};
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const set=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
-function local(){
-  const ok=set('bicathlon-t-'+code,{F,dirty});
-  if(Object.keys(F).length){const l=(get('bicathlon-list')||[]).filter(x=>x.code!==code);l.unshift({code,title:S.title,at:Date.now()});set('bicathlon-list',l)}
-  return ok;
-}
+const local=()=>set('bicathlon',{F,dirty});
 /* S is the bracket. F is the same thing as separate fields, each [value, time changed].
    Whichever change to a field is latest wins, so phones scoring together always end up the same. */
 function flat(s){
@@ -226,45 +218,26 @@ function stamp(){
   for(const k in b)if(a[k]!==b[k])F[k]=[b[k],Math.max(Date.now(),(F[k]?.[1]||0)+1)];
 }
 const newer=(a,b)=>!b||a[1]>b[1]||(a[1]===b[1]&&JSON.stringify(a[0])>JSON.stringify(b[0]));
-const put1=()=>({method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(F)});
-const call=(o={})=>fetch(`${API}/t/${code}`,{cache:'no-store',signal:AbortSignal.timeout?.(10000),...o});
+const call=o=>fetch(API+'/bracket',{cache:'no-store',signal:AbortSignal.timeout?.(10000),...o});
 async function sync(){
-  if(busy)return;busy=true;clearTimeout(poll);const c=code;
+  if(busy)return;busy=true;clearTimeout(poll);
+  const send=dirty;dirty=false;if(send)pushed=Date.now();
   try{
-    const send=dirty;dirty=false;if(send)pushed=Date.now();
-    let res;try{res=await call(send?put1():{});if(!res.ok)throw 0}catch(e){if(send&&c===code)dirty=true;throw e}
-    const far=await res.json();
-    if(c===code){
-      let got=false,missing=false;
-      for(const k in far)if(newer(far[k],F[k])){F[k]=far[k];got=true}
-      for(const k in F)if(newer(F[k],far[k]))missing=true;
-      if(got){S=unflat(F);hist=[];lastNew=Date.now();render()}
-      // Storage can lag by up to a minute, so wait before deciding a save was lost
-      if(missing&&!dirty&&Date.now()-pushed>75000)dirty=true;
-      local();
-      say(!Object.keys(F).length?'Saves online when you make a change.':dirty?'Saving…':'Saved online. Anyone with the link sees this.');
-    }
-  }catch{if(c===code){local();say(dirty?'Saved on this device. Will go online when it can.':'Offline. Showing the copy on this device.')}}
-  busy=false;clearTimeout(poll);
+    const res=await call(send?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(F)}:{});
+    if(!res.ok)throw 0;
+    const far=await res.json();let got=false,missing=false;
+    for(const k in far)if(newer(far[k],F[k])){F[k]=far[k];got=true}
+    for(const k in F)if(newer(F[k],far[k]))missing=true;
+    if(got){S=unflat(F);hist=[];lastNew=Date.now();render()}
+    // Storage can lag by up to a minute, so wait before deciding a save was lost
+    if(missing&&!dirty&&Date.now()-pushed>75000)dirty=true;
+    say(!Object.keys(F).length?'Saves online when you make a change.':dirty?'Saving…':'Saved online. Everyone on this page sees this.');
+  }catch{if(send)dirty=true;say(dirty?'Saved on this device. Will go online when it can.':'Offline. Showing the copy on this device.')}
+  local();busy=false;clearTimeout(poll);
   // Check often during play, less often once nothing has changed for ten minutes
-  poll=setTimeout(()=>{if(!document.hidden)sync()},c!==code?0:Date.now()-lastNew>6e5?30000:5000);
+  poll=setTimeout(()=>{if(!document.hidden)sync()},Date.now()-lastNew>6e5?30000:5000);
 }
 function save(){stamp();dirty=true;lastNew=Date.now();say(local()?'Saving…':'Saving online only: this browser is blocking storage.');clearTimeout(timer);timer=setTimeout(sync,1500)}
-const newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>'abcdefghijklmnopqrstuvwxyz234567'[n%32]).join('');
-function open(c){
-  clearTimeout(timer);
-  if(code){local();if(dirty)call({...put1(),keepalive:true}).catch(()=>{})}
-  code=c;hist=[];S=blank();F={};dirty=false;pushed=0;
-  const d=get('bicathlon-t-'+c);
-  if(d?.F){F=d.F;dirty=!!d.dirty;S=unflat(F)}
-  else if(d&&valid(d.S)){S=d.S;stamp();dirty=true} // saved by the first online version
-  set('bicathlon-last',c);
-  // Keep the address short: /tools/bicathlon#code, without index.html
-  const path=/^http/.test(location.protocol)?location.pathname.replace(/\/(index\.html)?$/,'')||'/':'';
-  history.replaceState(null,'',path+'#'+c);
-  $('dlg').close();ready=true;lastNew=Date.now();say('Checking for online scores…');render();sync();
-}
-const okCode=c=>typeof c==='string'&&/^[a-z2-7]{12}$/.test(c);
 function change(fn){hist.push(copy(S));fn();render();save()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.leg');if(!b)return;
@@ -298,21 +271,16 @@ $('names').addEventListener('change',e=>{const i=+e.target.id.slice(1),v=e.targe
 const ro=new ResizeObserver(lines);ro.observe($('W'));ro.observe($('L'));document.fonts?.ready.then(lines);
 render();
 $('title').addEventListener('change',e=>{const t=e.target.value.trim()||NAME;e.target.value=t;if(t!==S.title)change(()=>S.title=t);else render()});
-$('share').onclick=async e=>{const b=e.currentTarget,url=location.href;
-  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:S.title,url});return}
-    await navigator.clipboard.writeText(url);b.textContent='Link copied'}
-  catch(x){if(x.name==='AbortError')return;b.textContent='Copy the address bar'}
-  setTimeout(()=>b.textContent='Share',2500)};
-$('new').onclick=()=>{const names=S.names;clearTimeout(timer);open(newCode());S.names=names;save();render();scrollTo(0,0)};
 document.addEventListener('click',e=>{
-  if(e.target.id==='setup'||e.target.dataset?.setup!=null){render();$('dlg').showModal()}
+  if(e.target.id==='setup'||e.target.dataset?.setup!=null)$('dlg').showModal()
   if(e.target.id==='done'||e.target===$('dlg'))$('dlg').close();
   const to=e.target.dataset?.to;if(to)$(to).scrollIntoView({behavior:'smooth'});
   if(e.target.id==='go'){const m=document.querySelector('.m.ready');m?.scrollIntoView({behavior:'smooth',block:'center'})}});
-addEventListener('hashchange',()=>{const c=location.hash.slice(1);if(okCode(c)&&c!==code){open(c);scrollTo(0,0)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();else if(dirty&&!busy)sync()});
 addEventListener('online',sync);
-const h=location.hash.slice(1),last=get('bicathlon-last'),old=get(K);
-if(okCode(h))open(h);else if(okCode(last))open(last);
-else{open(newCode());if(old&&Array.isArray(old.names)&&old.res){S={title:NAME,names:old.names,res:old.res};save();render()}}
+// One address for everything: no index.html, trailing slash or #code
+if(/^http/.test(location.protocol))history.replaceState(null,'',location.pathname.replace(/\/(index\.html)?$/,'')||'/');
+try{for(const k of Object.keys(localStorage))if(/^bicathlon-/.test(k))localStorage.removeItem(k)}catch{} // left by earlier versions
+const kept=get('bicathlon');if(kept?.F){F=kept.F;dirty=!!kept.dirty;S=unflat(F)}
+ready=true;say('Checking for online scores…');render();sync();
 }</script></body></html>

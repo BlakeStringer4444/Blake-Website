@@ -1,12 +1,11 @@
 /**
  * Bi-cathlon bracket — Cloudflare Worker (tournament store)
  *
- * Backs /tools/bicathlon so a bracket follows its link across devices and
- * several phones can score the same tournament.
+ * Backs /tools/bicathlon: one bracket, shared by everyone who opens the page.
  *
- * Each tournament has a random 12-character code, carried in the page link.
- * Anyone with that link can read AND edit that tournament. There is no route
- * that lists tournaments. Contents are first names and scores.
+ * There is intentionally NO key on this endpoint, the same choice the to-do
+ * Workers make. The page is public, so anyone who finds it can read or change
+ * the scores. Contents are first names and scores.
  *
  * KV can return an old copy for up to a minute and has no locking, so two
  * phones saving together could wipe each other's scores. To avoid that, every
@@ -20,9 +19,9 @@
  *   The page expects https://bicathlon.blakestringer.workers.dev
  *
  * Routes:
- *   GET /        → { ok:true } when KV is connected
- *   GET /t/CODE  → { field: [value, timestamp], … }, {} if nothing is saved
- *   PUT /t/CODE  → merges the fields sent and returns the merged result
+ *   GET /         → { ok:true } when KV is connected
+ *   GET /bracket  → { field: [value, timestamp], … }, {} if nothing is saved
+ *   PUT /bracket  → merges the fields sent and returns the merged result
  *
  * Fields: title, n0–n5 (names), and for match M: M.p (who is playing),
  * M.t0 M.t1 (table tennis), M.b0 M.b1 (pool), M.d (who the players chose).
@@ -32,6 +31,7 @@ const ALLOWED_ORIGINS = [
   'https://www.blakestringer.com',
   'https://blakestringer.com',
 ];
+const KEY = 'bracket';
 const MAX_BYTES = 10000;
 
 export default {
@@ -54,11 +54,10 @@ export default {
 
     const path = new URL(request.url).pathname;
     if (path === '/') return json({ ok: true });
-    const code = (path.match(/^\/t\/([a-z2-7]{12})$/) || [])[1];
-    if (!code) return json({ error: 'Not found.' }, 404);
+    if (path !== '/bracket') return json({ error: 'Not found.' }, 404);
 
     try {
-      const load = async () => (await env.BICATHLON_KV.get(code, { type: 'json', cacheTtl: 30 })) || {};
+      const load = async () => (await env.BICATHLON_KV.get(KEY, { type: 'json', cacheTtl: 30 })) || {};
       if (request.method === 'GET') return json(await load());
       if (request.method !== 'PUT') return json({ error: 'Method not allowed.' }, 405);
       if (!allowed) return json({ error: 'Not allowed.' }, 403);
@@ -67,14 +66,14 @@ export default {
       if (body.length > MAX_BYTES) return json({ error: 'Too large.' }, 413);
       let sent;
       try { sent = JSON.parse(body); } catch { return json({ error: 'Body is not valid JSON.' }, 400); }
-      if (!sent || typeof sent !== 'object' || !Object.entries(sent).every(validField)) return json({ error: 'Not a valid tournament.' }, 400);
+      if (!sent || typeof sent !== 'object' || !Object.entries(sent).every(validField)) return json({ error: 'Not a valid bracket.' }, 400);
 
       const saved = await load();
       let changed = false;
       for (const [key, field] of Object.entries(sent)) {
         if (newer(field, saved[key])) { saved[key] = field; changed = true; }
       }
-      if (changed) await env.BICATHLON_KV.put(code, JSON.stringify(saved));
+      if (changed) await env.BICATHLON_KV.put(KEY, JSON.stringify(saved));
       return json(saved);
     } catch (e) {
       console.error(e);
