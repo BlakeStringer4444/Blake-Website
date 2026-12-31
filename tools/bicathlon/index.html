@@ -94,6 +94,7 @@ dialog::backdrop{background:#000000a6}dialog h3{font-size:23px;margin-bottom:0}#
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:700px){dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.bar{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}.in{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}}
 .alt{background:#e6eaf0;color:var(--ink);font-weight:600;padding:0 16px}.alt:disabled{opacity:.5}
+#names input:placeholder-shown{border:2px solid #c25a00;background:#fff6ec}#names input::placeholder{color:#7a4a1c;opacity:1;font-size:15px}
 .txt{margin-top:10px}#names input,.txt{width:100%;height:48px;border:1px solid #8b95a5;border-radius:6px;padding:0 10px;background:#fff;color:var(--ink)}
 </style>
 <section class="info"><div class="how"><h2>How it works</h2><ul>
@@ -108,8 +109,8 @@ body:has(dialog[open]){overflow:hidden}
 <li>Matches 1 and 2 can run together: one pair starts on table tennis, the other on pool, then swap. The same works for 3 and 4, 5 and 6, and 7 and 8.</li>
 <li>The losers bracket champion has to beat the unbeaten finalist twice, so match 11 is only played if they win match 10.</li></ul></div></section>
 <dialog id="dlg" class="info" aria-labelledby="dh"><div class="bar"><h2 id="dh" tabindex="-1" autofocus>Setup</h2><button class="alt go" id="done">Done</button></div><div class="in"><h3><label for="title">Tournament name</label></h3><input id="title" class="txt" maxlength="60" autocomplete="off" enterkeyhint="done">
-<h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Type over a name to change it.</p><div id="names"></div>
-<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="reset">Clear results</button></div></div></dialog>
+<h3 style="margin-top:26px">Players</h3><p style="margin:8px 0 0">Ball numbers are draw positions. Balls 1 and 2 have a first-round bye. Names save as you go.</p><div id="names"></div>
+<div class="row" style="margin-top:12px"><button class="alt" id="redraw">Redraw order</button><button class="alt" id="noname">Clear names</button><button class="alt" id="reset">Clear results</button></div></div></dialog>
 <nav id="nav" aria-label="Sections"><button data-to="sW">Winners</button><button data-to="sL">Losers</button><button data-to="sF">Final</button><button data-setup>Setup</button></nav>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -119,7 +120,7 @@ const M={1:[3,4],2:[2,5],3:[0,'W1'],4:[1,'W2'],5:['L1','L4'],6:['L2','L3'],7:['W
 const R={W:[['Round 1',[1,2]],['Semi-finals',[3,4]],['Winners final',[7]]],L:[['Round 1',[5,6]],['Round 2',[8]],['Losers final',[9]]],F:[['Final',[10]],['Second final, if needed',[11]]]};
 const API='https://bicathlon.blakestringer.workers.dev';
 const NAME='Table tennis and pool bi-cathlon';
-const blank=()=>({title:NAME,names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6'],res:{}});
+const blank=()=>({title:NAME,names:['','','','','',''],res:{}});
 let S=blank(),F={},dirty=false,pushed=0,hist=[],ready=false,arm=0,timer=0,poll=0,busy=false,lastNew=Date.now();
 const copy=o=>JSON.parse(JSON.stringify(o));
 
@@ -144,7 +145,7 @@ function solve(){
   return o;
 }
 const ball=i=>`<span class="b" style="--c:${C[i]}"><i>${i+1}</i></span>`;
-const nm=i=>esc(S.names[i]);
+const who=i=>S.names[i]||'Player '+(i+1),nm=i=>esc(who(i)); // an empty name shows as Player 1–6
 const wait=(n,s)=>n===11?'Only if match 10 forces it':(s[0]==='W'?'Winner of match ':'Loser of match ')+s.slice(1);
 const LAB={t:'table tennis',b:'pool'},MAX={t:16,b:8};
 const card=n=>`<div class="m" id="c${n}"><div class="g"><span class="h">Match ${n}</span><span class="p" id="p${n}0"></span><span class="p" id="p${n}1"></span>${[['t','TT'],['b','Pool']].map(([k,l])=>
@@ -162,7 +163,7 @@ function render(){
       e.className='p'+(p==null?' tbd':done&&m.L===p?' out':'');
       put(e,p==null?wait(n,String(M[n][i])):ball(p)+`<span><span class="pn">${nm(p)}</span>${m.any?`<small>${m.pts[i]} pts</small>`:''}</span>`);
       for(const k of['t','b']){const x=$(`m${n}${k}${i}`);x.disabled=!(m.open&&ready);{const w=String(m[k][i]??'');if(x!==document.activeElement||x.value===x._shown)x.value=w;x._shown=w}
-        x.setAttribute('aria-label',`${p==null?'Player '+(i+1):S.names[p]}, ${LAB[k]} score, match ${n}`)}
+        x.setAttribute('aria-label',`${p==null?'Player '+(i+1):who(p)}, ${LAB[k]} score, match ${n}`)}
     });
     $('e'+n).textContent=m.msg;
     const was=document.activeElement,held=was?.matches('.leg')&&+was.dataset.n===n?was.dataset.w:null;
@@ -178,7 +179,7 @@ function render(){
   const up=Object.keys(o).filter(n=>o[n].open&&o[n].W==null);
   $('next').innerHTML=end.W!=null?`<b>${nm(end.W)} wins the bi-cathlon!</b>`:'Up next: '+up.slice(0,2).map(n=>`<b>match ${n}</b>, ${nm(o[n].p[0])} v ${nm(o[n].p[1])}`).join(' and ')+'. <button id="go">Go to match</button>';
   const any=Object.keys(S.res).length>0;
-  $('undo').disabled=!ready||!hist.length;$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
+  $('undo').disabled=!ready||!hist.length;$('noname').disabled=!ready||S.names.every(n=>!n);$('redraw').disabled=!ready||any;$('reset').disabled=!ready||!any;
   $('h').textContent=document.title=S.title;if($('title')!==document.activeElement)$('title').value=S.title;$('title').disabled=!ready;
   $('redraw').title=any?'Clear results first':'';
   document.querySelectorAll('#names input').forEach((e,i)=>{if(e!==document.activeElement)e.value=S.names[i];e.disabled=!ready});
@@ -281,8 +282,13 @@ $('redraw').onclick=()=>change(()=>{const a=S.names;for(let i=5;i>0;i--){const j
 $('reset').onclick=e=>{const b=e.currentTarget;clearTimeout(arm);
   if(b.dataset.a){delete b.dataset.a;b.textContent='Clear results';change(()=>S.res={})}
   else{b.dataset.a=1;b.textContent='Tap again to clear';arm=setTimeout(()=>{delete b.dataset.a;b.textContent='Clear results'},4000)}};
-$('names').innerHTML=C.map((_,i)=>`<label for="n${i}">${ball(i)}<input id="n${i}" maxlength="18" autocomplete="off" enterkeyhint="done" aria-label="Player ${i+1} name"></label>`).join('');
-$('names').addEventListener('change',e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();if(v&&v!==S.names[i])change(()=>S.names[i]=v);else e.target.value=S.names[i]});
+let armName=0;
+$('noname').onclick=e=>{const b=e.currentTarget;clearTimeout(armName);
+  const off=()=>{delete b.dataset.a;b.textContent='Clear names'};
+  if(!b.dataset.a){b.dataset.a=1;b.textContent='Tap again to clear';armName=setTimeout(off,4000);return}
+  off();change(()=>S.names=blank().names);$('n0').focus()};
+$('names').innerHTML=C.map((_,i)=>`<label for="n${i}">${ball(i)}<input id="n${i}" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="Type a name" aria-label="Player ${i+1} name"></label>`).join('');
+$('names').addEventListener('change',e=>{const i=+e.target.id.slice(1),v=e.target.value.trim();e.target.value=v;if(v!==S.names[i])change(()=>S.names[i]=v)});
 const ro=new ResizeObserver(lines);ro.observe($('W'));ro.observe($('L'));document.fonts?.ready.then(lines);
 render();
 $('title').addEventListener('change',e=>{const t=e.target.value.trim()||NAME;e.target.value=t;if(t!==S.title)change(()=>S.title=t);else render()});
