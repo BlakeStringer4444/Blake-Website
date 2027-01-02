@@ -81,6 +81,7 @@
   --input-border:rgba(255,45,149,0.45);
   --lime:       #43e8ff;   /* chrome accent → cyan  */
   --purple:     #ff2d95;   /* data accent  → hot pink */
+  --musical:    #b967ff;   /* musicals → neon violet, so they read apart from plays' pink */
 }
 [data-theme="synthwave"] body {
   background:
@@ -107,13 +108,13 @@
 [data-theme="synthwave"] .td-badge-play,
 [data-theme="synthwave"] .td-badge-musical,
 [data-theme="synthwave"] .td-badge-variety,
-[data-theme="synthwave"] .td-badge-pantomime { background: rgba(255,45,149,0.16); color: #ff8fd8; }
+[data-theme="synthwave"] .td-badge-pantomime { background: color-mix(in srgb, var(--purple) 18%, transparent); color: color-mix(in srgb, var(--purple) 55%, #fff); }
 [data-theme="synthwave"] :focus-visible { outline-color: #43e8ff; }
 /* Card text the light theme colours near-black for a white card: on
    Synthwave's dark purple cards it needs the theme's own light ink. */
 [data-theme="synthwave"] .td-company { color: var(--fg); }
 [data-theme="synthwave"] .td-badge-lyrebird { color: rgba(236,229,255,0.85); background: rgba(255,255,255,0.1); }
-[data-theme="synthwave"] .td-badge-nowshowing { color: #ff6b9d; background: rgba(255,107,157,0.14); }
+[data-theme="synthwave"] .td-badge-nowshowing { color: #ffd23f; background: rgba(255,210,63,0.13); }
 [data-theme="synthwave"] .td-star-btn { color: rgba(236,229,255,0.3); }
 [data-theme="synthwave"] .td-progress-bar { background: rgba(255,255,255,0.1); }
 [data-theme="synthwave"] { --panto: #43e8ff; }   /* neon cyan, not the light theme's deep teal */
@@ -552,8 +553,8 @@ body {
   font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
   text-transform: uppercase; color: var(--muted);
 }
-/* Colour key beside the result count. Hidden in Terminal and Synthwave,
-   which deliberately use one colour for every type. */
+/* Colour key beside the result count. Hidden in Terminal, which
+   deliberately uses one colour for every type. */
 .td-key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0;
   font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .td-key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -571,7 +572,13 @@ body {
 [data-mode="musical"] .td-key .k-play,
 [data-mode="musical"] .td-key .k-panto,
 [data-mode="musical"] .td-key .k-vdl { display: none; }
-[data-theme="terminal"] .td-key, [data-theme="synthwave"] .td-key { display: none; }
+[data-theme="synthwave"] .td-key .k-play i     { background: #ff2d95; }
+[data-theme="synthwave"] .td-key .k-musical i  { background: #b967ff; }
+[data-theme="synthwave"] .td-key .k-panto i    { background: #43e8ff; }
+[data-theme="synthwave"] .td-key .k-vdl i      { background: #ff8000; }
+[data-theme="synthwave"] .td-key .k-lyrebird i { background: #ece5ff; }
+[data-theme="synthwave"] .td-key .k-now i      { background: #ffd23f; }
+[data-theme="terminal"] .td-key { display: none; }
 
 /* ── CARD ── */
 .td-card {
