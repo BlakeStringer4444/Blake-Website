@@ -109,6 +109,14 @@
 [data-theme="synthwave"] .td-badge-variety,
 [data-theme="synthwave"] .td-badge-pantomime { background: rgba(255,45,149,0.16); color: #ff8fd8; }
 [data-theme="synthwave"] :focus-visible { outline-color: #43e8ff; }
+/* Card text the light theme colours near-black for a white card: on
+   Synthwave's dark purple cards it needs the theme's own light ink. */
+[data-theme="synthwave"] .td-company { color: var(--fg); }
+[data-theme="synthwave"] .td-badge-lyrebird { color: rgba(236,229,255,0.85); background: rgba(255,255,255,0.1); }
+[data-theme="synthwave"] .td-badge-nowshowing { color: #ff6b9d; background: rgba(255,107,157,0.14); }
+[data-theme="synthwave"] .td-star-btn { color: rgba(236,229,255,0.3); }
+[data-theme="synthwave"] .td-progress-bar { background: rgba(255,255,255,0.1); }
+[data-theme="synthwave"] { --panto: #43e8ff; }   /* neon cyan, not the light theme's deep teal */
 /* Faint CRT scanlines across the whole page, with an irregular flicker —
    the neon-sign/old-monitor motion in the background, echoing the scanline
    texture used by Monochrome Mode on the main site. Purely decorative
