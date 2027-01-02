@@ -58,19 +58,23 @@
   --input-bg:   #1a1a1a;
   --input-border:rgba(255,255,255,0.14);
 }
+/* ── TERMINAL ── black, monospace, lime chrome, with classic terminal colours
+   for the show types so the key means something: plays green, musicals
+   magenta, pantomimes cyan. */
 [data-theme="terminal"] {
   --bg:         #0a0a0a;
   --fg:         #ffffff;
   --card-bg:    #111111;
-  --card-border:rgba(255,255,255,0.07);
-  --muted:      rgba(255,255,255,0.35);
+  --card-border:rgba(255,255,255,0.1);
+  --muted:      rgba(255,255,255,0.5);
   --input-bg:   #111111;
-  --input-border:rgba(255,255,255,0.12);
+  --input-border:rgba(255,255,255,0.16);
+  --purple:     #5fff87;   /* plays   → phosphor green */
+  --musical:    #ff5fd7;   /* musicals → magenta */
+  --panto:      #5fd7ff;   /* pantomimes → cyan */
 }
-/* ── SECRET SYNTHWAVE MODE ── easter egg: 20 dark-mode clicks within 30s.
-   Neon pink/cyan on a slowly-shifting purple gradient. Once unlocked it joins
-   the theme cycle (Light → Dark → Synthwave → Light…) permanently, via
-   localStorage — no need to unlock it again on future visits. */
+/* ── SYNTHWAVE ── neon pink/cyan on a slowly-shifting purple gradient. One of
+   the four themes the theme button cycles through. */
 [data-theme="synthwave"] {
   --bg:         #150a33;
   --fg:         #ece5ff;
@@ -139,20 +143,6 @@
   [data-theme="synthwave"] body::after { animation: none; }
 }
 
-/* ── THEME-UNLOCK TOAST ── shown once, when Synthwave is first unlocked. */
-.td-theme-toast {
-  position: fixed; top: 20px; left: 50%;
-  transform: translateX(-50%) translateY(-8px);
-  background: #150a33; color: #ff8fd8;
-  border: 1px solid rgba(255,45,149,0.5); border-radius: 8px;
-  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-  padding: 10px 20px; white-space: nowrap;
-  z-index: 99998;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
-  box-shadow: 0 8px 30px rgba(255,45,149,0.3);
-}
-.td-theme-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 /* ── MUSICAL MODE ── every show/data accent flows from --purple (text,
    buttons, map dots, bar charts, clash bars), so repointing that one
    variable recolours the whole active-mode view to neon magenta in a single stroke.
@@ -553,8 +543,7 @@ body {
   font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
   text-transform: uppercase; color: var(--muted);
 }
-/* Colour key beside the result count. Hidden in Terminal, which
-   deliberately uses one colour for every type. */
+/* Colour key beside the result count, with its dots recoloured per theme. */
 .td-key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0;
   font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .td-key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -578,7 +567,12 @@ body {
 [data-theme="synthwave"] .td-key .k-vdl i      { background: #ff8000; }
 [data-theme="synthwave"] .td-key .k-lyrebird i { background: #ece5ff; }
 [data-theme="synthwave"] .td-key .k-now i      { background: #ffd23f; }
-[data-theme="terminal"] .td-key { display: none; }
+[data-theme="terminal"] .td-key .k-play i     { background: #5fff87; }
+[data-theme="terminal"] .td-key .k-musical i  { background: #ff5fd7; }
+[data-theme="terminal"] .td-key .k-panto i    { background: #5fd7ff; }
+[data-theme="terminal"] .td-key .k-vdl i      { background: #ff8700; }
+[data-theme="terminal"] .td-key .k-lyrebird i { background: #e4e4e4; }
+[data-theme="terminal"] .td-key .k-now i      { background: #ff5f5f; }
 
 /* ── CARD ── */
 .td-card {
@@ -610,7 +604,7 @@ body {
   animation: td-now-pulse 1.4s ease-in-out infinite;
 }
 [data-theme="dark"]     .td-badge-nowshowing { background: rgba(255,80,80,0.1);  color: #ff6b6b; }
-[data-theme="terminal"] .td-badge-nowshowing { background: rgba(212,255,26,0.08); color: var(--lime); }
+[data-theme="terminal"] .td-badge-nowshowing { background: rgba(255,95,95,0.14); color: #ff5f5f; }
 .td-badge {
   font-family: 'DM Mono', monospace;
   font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase;
@@ -627,9 +621,9 @@ body {
 [data-theme="terminal"] .td-badge-play,
 [data-theme="terminal"] .td-badge-musical,
 [data-theme="terminal"] .td-badge-variety,
-[data-theme="terminal"] .td-badge-pantomime { color: #fff; background: rgba(255,255,255,0.08); }
-[data-theme="terminal"] .td-badge-vdl       { color: #ff8000; background: rgba(255,128,0,0.14); }
-[data-theme="terminal"] .td-badge-lyrebird  { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.09); }
+[data-theme="terminal"] .td-badge-pantomime { color: var(--purple); background: color-mix(in srgb, var(--purple) 14%, transparent); }
+[data-theme="terminal"] .td-badge-vdl       { color: #ff8700; background: rgba(255,135,0,0.15); }
+[data-theme="terminal"] .td-badge-lyrebird  { color: #e4e4e4; background: rgba(255,255,255,0.1); }
 
 .td-card-row1-right {
   display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden;
@@ -643,7 +637,14 @@ body {
 }
 .td-suburb { font-weight: 400; color: var(--muted); white-space: nowrap; }
 [data-theme="dark"]     .td-company { color: rgba(255,255,255,0.85); }
-[data-theme="terminal"] .td-company { color: rgba(255,255,255,0.75); }
+[data-theme="terminal"] .td-company { color: rgba(255,255,255,0.88); }
+[data-theme="terminal"] .td-star-btn { color: rgba(255,255,255,0.3); }
+[data-theme="terminal"] .td-progress-bar { background: rgba(255,255,255,0.1); }
+/* Dark: type badges lifted like the titles, so purple holds up on black. */
+[data-theme="dark"] .td-badge-play,
+[data-theme="dark"] .td-badge-musical,
+[data-theme="dark"] .td-badge-variety,
+[data-theme="dark"] .td-badge-pantomime { color: color-mix(in srgb, var(--purple) 70%, #fff); background: color-mix(in srgb, var(--purple) 20%, transparent); }
 .td-star-btn {
   background: none; border: none; cursor: pointer; padding: 0;
   display: flex; align-items: center;
@@ -667,7 +668,6 @@ body {
 .td-progress-fill {
   height: 100%; background: var(--purple); border-radius: 2px;
 }
-[data-theme="terminal"] .td-progress-fill { background: var(--lime); }
 .td-title-text {
   font-family: 'Bebas Neue', sans-serif;
   font-size: 21px; letter-spacing: 2px;
@@ -677,7 +677,7 @@ body {
 /* Dark mode keeps each show's type colour (purple / pink / teal), lifted a
    little so it holds up against the dark card. */
 [data-theme="dark"]     .td-title-text { color: color-mix(in srgb, var(--purple) 78%, #fff); }
-[data-theme="terminal"] .td-title-text { color: #ffffff; }
+/* Terminal titles take the show's type colour (set per card through --purple). */
 
 
 .td-dates {
@@ -1551,7 +1551,6 @@ button.td-link { background: none; cursor: pointer; }
 /* All mode: the same purple→pink blend as the All toggle, since a company's
    pin can stand for plays and musicals at once. */
 [data-mode="all"] .td-map-pin-dot { background: linear-gradient(135deg, var(--purple) 0%, color-mix(in srgb, var(--purple) 45%, var(--musical)) 50%, var(--musical) 100%); }
-[data-theme="terminal"] .td-map-pin-dot { background: var(--lime); }
 .td-map-user-dot {
   width: 16px; height: 16px; border-radius: 50%;
   background: #e03030; border: 2.5px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,0.5);
@@ -6420,66 +6419,35 @@ const sunSVG    = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18
 /* Sunset glyph for the secret Synthwave theme (sun dipping below the horizon). */
 const sunsetSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="1" y1="22" x2="23" y2="22"/><polyline points="8 6 12 10 16 6"/></svg>`;
 
-const SYNTH_KEY = 'theatredex-synthwave-unlocked';
-function synthUnlocked() { return localStorage.getItem(SYNTH_KEY) === '1'; }
-
+/* Four themes, in the order the theme button cycles through them. The button
+   shows the icon of the theme it will switch TO next. */
+const THEMES = ['light', 'dark', 'terminal', 'synthwave'];
+const THEME_NAMES = { light: 'Light', dark: 'Dark', terminal: 'Terminal', synthwave: 'Synthwave' };
+const moonSVG = '☾';
+const termSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`;
+const NEXT_ICON = { light: moonSVG, dark: termSVG, terminal: sunsetSVG, synthwave: sunSVG };
+function nextTheme(t) { return THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]; }
 function setTheme(theme) {
+  if (THEMES.indexOf(theme) === -1) theme = 'light';
   document.documentElement.setAttribute('data-theme', theme);
-  themeBtn.innerHTML = theme === 'synthwave' ? sunsetSVG : theme === 'dark' ? sunSVG : '☾';
-  localStorage.setItem('theme', theme);
+  const next = nextTheme(theme);
+  themeBtn.innerHTML = NEXT_ICON[theme];
+  themeBtn.setAttribute('aria-label', 'Theme: ' + THEME_NAMES[theme] + '. Switch to ' + THEME_NAMES[next]);
+  themeBtn.title = THEME_NAMES[theme] + ' theme — click for ' + THEME_NAMES[next];
+  try { localStorage.setItem('theme', theme); } catch (e) {}
   /* Defined in the map module further down; absent until Map View has been
      opened at least once, which is exactly when there's nothing to repoint. */
   if (typeof window.refreshMapTiles === 'function') window.refreshMapTiles();
 }
 
-function showSynthToast() {
-  const toast = document.createElement('div');
-  toast.className = 'td-theme-toast';
-  toast.textContent = '🔓 SYNTHWAVE MODE UNLOCKED';
-  document.body.appendChild(toast);
-  requestAnimationFrame(() => {
-    toast.classList.add('show');
-    setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 400);
-    }, 3000);
-  });
-}
-
 (function () {
-  /* Terminal mode has been removed; fold any leftover terminal preference into
-     dark. A stored 'synthwave' preference only applies once actually unlocked
-     (guards against a stale/tampered value). */
-  let saved = sessionStorage.getItem('theme') || localStorage.getItem('theme') || 'light';
-  if (saved === 'terminal') saved = 'dark';
-  if (saved === 'synthwave' && !synthUnlocked()) saved = 'dark';
-  sessionStorage.removeItem('theme');
+  let saved = 'light';
+  try { saved = sessionStorage.getItem('theme') || localStorage.getItem('theme') || 'light'; sessionStorage.removeItem('theme'); } catch (e) {}
   setTheme(saved);
 })();
 
-/* Theme toggle + hidden Synthwave easter egg (20 clicks within 30s). Once
-   unlocked, Synthwave permanently joins the cycle (Light → Dark → Synthwave →
-   Light…) via localStorage — no need to unlock it again on a future visit. */
-let _eggClicks = 0, _eggTimer = null;
 themeBtn.addEventListener('click', () => {
-  const cur = document.documentElement.getAttribute('data-theme') || 'light';
-
-  if (synthUnlocked()) {
-    const order = ['light', 'dark', 'synthwave'];
-    setTheme(order[(order.indexOf(cur) + 1) % order.length]);
-    return;
-  }
-
-  /* Still locked: ordinary light/dark toggle, counting clicks toward the
-     hidden unlock within a rolling 30-second window. */
-  setTheme(cur === 'dark' ? 'light' : 'dark');
-  if (++_eggClicks === 1) { clearTimeout(_eggTimer); _eggTimer = setTimeout(() => { _eggClicks = 0; }, 30000); }
-  if (_eggClicks >= 20) {
-    _eggClicks = 0; clearTimeout(_eggTimer);
-    localStorage.setItem(SYNTH_KEY, '1');
-    setTheme('synthwave');
-    showSynthToast();
-  }
+  setTheme(nextTheme(document.documentElement.getAttribute('data-theme') || 'light'));
 });
 
 /* ── TEXT SIZE TOGGLE ── */
